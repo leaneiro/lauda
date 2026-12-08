@@ -274,7 +274,11 @@ that share a name, one file deleted since). When a version is published,
 record its fixture from the tag:
 `UPGRADE_FIXTURE_OUT=Tests/upgrade/<version> swift test --filter UpgradeFixtureScenario`,
 then write its `estado.md`. The documents go to `/tmp/lauda-upgrade-<version>`,
-always the same path, because the bookmarks keep it. The window's frame is
+always the same path, because the bookmarks keep it. They also keep the
+volume they were made on, its name and UUID, so record on a throwaway
+machine, such as a test VM, never on your own Mac. On another Mac they
+still resolve, by the path (measured with 1.0.0's, made on a VM and
+opened on a Mac). The window's frame is
 left out: AppKit reads it only from the real preferences, which tests never
 touch.
 
