@@ -73,7 +73,7 @@ final class MiddleClickView: EventWatchingView {
 
     /// The shape is SwiftUI's, which counts from the top, as the view does.
     private func contains(_ locationInWindow: NSPoint) -> Bool {
-        let point = convert(locationInWindow, from: nil)
+        guard let point = visiblePoint(locationInWindow) else { return false }
         return shape.path(in: bounds).contains(point)
     }
 }

@@ -50,6 +50,27 @@ class EventWatchingView: NSView {
         nil
     }
 
+    /// Where a point of the window falls in this view, when it falls in the
+    /// part of the view that shows: one scrolled out of sight, or partly, is
+    /// cut by the views around it, and takes nothing there.
+    func visiblePoint(_ locationInWindow: NSPoint) -> NSPoint? {
+        let point = convert(locationInWindow, from: nil)
+        return shownRect.contains(point) ? point : nil
+    }
+
+    /// The view's bounds cut by those of every view around it. AppKit's
+    /// `visibleRect` reaches past the bounds now that views draw past them
+    /// (measured: a point beside the view was in it).
+    private var shownRect: NSRect {
+        var shown = bounds
+        var outer = superview
+        while let view = outer {
+            shown = shown.intersection(convert(view.bounds, from: view))
+            outer = view.superview
+        }
+        return shown
+    }
+
     /// A window under a sheet, or behind a modal one, takes no events. Its
     /// events being watched from outside would get around that.
     func takesEvents(in eventWindow: NSWindow?) -> Bool {
