@@ -3,8 +3,9 @@ import SwiftUI
 
 extension View {
     /// Runs an action on each turn of the mouse's wheel, or swipe of two
-    /// fingers on the trackpad, with the pointer over the view. What it takes
-    /// goes nowhere else. SwiftUI has no such gesture on the Mac.
+    /// fingers on the trackpad, with the pointer over the view, and on the
+    /// rest of a gesture that began over it. What it takes goes nowhere else.
+    /// SwiftUI has no such gesture on the Mac.
     func onScrollWheel(isEnabled: Bool = true, perform action: @escaping (WheelTurn) -> Void) -> some View {
         background {
             ScrollWheelCatcher(isEnabled: isEnabled, action: action)
@@ -33,7 +34,7 @@ struct WheelTurn: Equatable {
         case alone, start, rest
 
         init(phase: NSEvent.Phase, momentumPhase: NSEvent.Phase) {
-            if !phase.isDisjoint(with: [.mayBegin, .began]) {
+            if phase.contains(.began) || phase.contains(.mayBegin) {
                 self = .start
             } else if phase.isEmpty && momentumPhase.isEmpty {
                 self = .alone
@@ -62,7 +63,8 @@ private struct ScrollWheelCatcher: NSViewRepresentable {
     }
 }
 
-/// Takes the turns of the wheel that land in it.
+/// Takes the turns of the wheel that land in it, and the rest of a gesture
+/// that began in it.
 final class ScrollWheelView: EventWatchingView {
     var action: (WheelTurn) -> Void = { _ in }
 

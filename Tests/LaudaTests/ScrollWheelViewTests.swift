@@ -133,6 +133,10 @@ struct ScrollWheelViewTests {
         #expect(view.takes(rest, at: location(300, 14, in: view), in: window))
         #expect(view.takes(rest, at: location(300, 200, in: view), in: window))
         #expect(taken == 3)
+
+        #expect(!view.takes(start, at: location(300, 200, in: view), in: window))
+        #expect(!view.takes(rest, at: location(300, 14, in: view), in: window))
+        #expect(taken == 3)
     }
 
     /// A gesture made over the text whose glide passes under the pointer on
