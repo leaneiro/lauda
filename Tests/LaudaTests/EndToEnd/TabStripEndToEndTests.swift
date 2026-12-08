@@ -118,6 +118,29 @@ struct TabStripEndToEndTests {
         }
     }
 
+    /// What the window draws agrees with the strip's model. Each tab carries
+    /// a view of its own for the wheel's click (MiddleClickView), as wide as
+    /// the tab and where the tab is.
+    @Test("TABS-01.1 every tab in the window keeps the least width and stands where the strip's scroll puts it")
+    func everyTabStandsWhereTheScrollPutsIt() async throws {
+        try await Scene.run { scene in
+            scene.workspace.select(scene.tabs[9])
+            try await Task.sleep(for: .milliseconds(600))
+            let strip = try #require(scene.strip)
+            let model = scene.workspace.tabStrip
+            let frames = Scene.views(under: strip, as: MiddleClickView.self)
+                .map { $0.convert($0.bounds, to: strip) }
+                .sorted { $0.minX < $1.minX }
+
+            #expect(model.offset > 0)
+            #expect(frames.count == 20)
+            for (index, frame) in frames.enumerated() {
+                #expect(abs(frame.width - TabStripScroll.minTabWidth) < 1)
+                #expect(abs(frame.minX - (model.span(ofTab: index).lowerBound - model.offset)) < 1)
+            }
+        }
+    }
+
     @Test("TABS-01.3 20.md stays whole in view when the window gets narrower")
     func theLastTabStaysWholeWhenTheWindowGetsNarrower() async throws {
         try await Scene.run { scene in
