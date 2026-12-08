@@ -141,13 +141,16 @@ Each one is a rule in `.swiftlint.yml`:
   top of `Sources/Lauda`, the renderer in `Preview/` (`HTMLRenderer`,
   `CodeHighlighter`, `RawHTML`, `PreviewTemplate`, `PreviewResources`)
   and the typing rules in `Editor/` (`AutoPairing`, `InlineFormatting`,
-  `ListContinuation`) import Foundation and swift-markdown only, never
-  AppKit, SwiftUI, UIKit or WebKit. They turn text into text, HTML or
-  numbers, and they are what an iOS edition would share. Two ties to the
-  Mac app are left: `Outline.swift` also holds the outline's popover (the
-  rule's one exception), and `InlineFormatting` asks
-  `EditorTextView.isLikelyURL`. Both go when the core becomes a library
-  target of its own, where the compiler checks this boundary instead.
+  `ListContinuation`) import Foundation, `os` and swift-markdown only,
+  never AppKit, SwiftUI, UIKit or WebKit. They turn text into text, HTML
+  or numbers, and they are what an iOS edition would share. The rule sees
+  imports, not the types a file uses from the rest of the module, and
+  three ties to the Mac app are left: `Outline.swift` also holds the
+  outline's popover (the rule's one exception), `InlineFormatting` asks
+  `EditorTextView.isLikelyURL`, and `PreviewTemplate` reads
+  `DocumentSchemeHandler.scheme` for its content policy. All three go
+  when the core becomes a library target of its own, with the preview's
+  resources, where the compiler checks this boundary instead.
 - **WebKit stays in `Preview/` and `Export/`.** The rest of the app
   reaches the preview through `PreviewWebView` and the actions it hands
   out.

@@ -11,10 +11,10 @@ included:
 custom_rules:
   text_core_imports_no_ui:
     name: "The text core imports no UI framework"
-    message: "The text core imports Foundation and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
+    message: "The text core imports Foundation, os and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
     included: 'Sources/Lauda/([^/]+|Sync/[^/]+|Preview/(HTMLRenderer|CodeHighlighter|RawHTML|PreviewTemplate|PreviewResources)|Editor/(AutoPairing|InlineFormatting|ListContinuation))\.swift$'
     # Outline.swift still holds the outline's popover, a SwiftUI view. It
-    # leaves with the library target (TASKS.md, "text core library target").
+    # leaves when the core becomes a library target (CONTRIBUTING.md, Boundaries).
     excluded: 'Sources/Lauda/Outline\.swift$'
     regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?(AppKit|Cocoa|SwiftUI|UIKit|WebKit)\b'
     severity: error
