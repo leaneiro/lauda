@@ -246,9 +246,11 @@ the app, in light and dark and in two window sizes, from the working tree
 and from `ref` (`main` by default), and writes what differs to a folder in
 /tmp. A difference is something to read: it has to be one the change
 meant. The suite behind it, `UIAuditTests`, only runs when `UI_AUDIT_OUT`
-names the folder for the captures. That folder and `CORPUS_OUT` (below)
-are the only places a test writes outside its temporary folder, and only
-when someone names them. It needs the screen unlocked.
+names the folder for the captures. That folder, `CORPUS_OUT` and
+`UPGRADE_FIXTURE_OUT` (below) are the only places a test writes outside
+its temporary folder, and only when someone names them. The one
+temporary folder with a fixed name is the upgrade test's, for the reason
+below. The audit needs the screen unlocked.
 
 `Tests/corpus` holds real Markdown under open licenses and the edge cases
 real files have (encodings, line endings, raw HTML, scripts, fences), each
@@ -260,6 +262,19 @@ A golden changes only with the behaviour it records: run
 that folder, and copy it over the golden only when it is right. A file that
 broke the app joins the corpus, with its golden, before the fix. An output
 that waits for a decision or a fix has a disabled test that says which.
+
+`Tests/upgrade/<version>` keeps what a published version left stored: its
+preferences domain, as a plist, and the documents its session and recent
+files point at. `UpgradeTests` opens the newest one with the code of today
+and checks the reader finds it as it was left (`RichState`: every setting
+away from its default, the tabs with the right one in front, recent files
+that share a name, one file deleted since). When a version is published,
+record its fixture from the tag:
+`UPGRADE_FIXTURE_OUT=Tests/upgrade/<version> swift test --filter UpgradeFixtureScenario`,
+then write its `estado.md`. The documents go to `/tmp/lauda-upgrade-<version>`,
+always the same path, because the bookmarks keep it. The window's frame is
+left out: AppKit reads it only from the real preferences, which tests never
+touch.
 
 ### Probing the app
 
