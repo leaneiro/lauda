@@ -34,53 +34,19 @@ private struct MiddleClickCatcher: NSViewRepresentable {
     }
 }
 
-/// Takes the middle button's clicks that land in it. It watches the app's
-/// events instead of taking part in hit testing: to be hit it would have to
-/// sit in front of the SwiftUI view, in the way of its clicks, of the pointer
-/// hovering over it and of its glass answering the pointer.
-final class MiddleClickView: NSView {
+/// Takes the middle button's clicks that land in it.
+final class MiddleClickView: EventWatchingView {
     var shape = AnyShape(Rectangle())
-    var isEnabled = true
     var action: () -> Void = {}
 
     private var click = ClickInPlace()
-    private var monitor: Any?
 
     private static let middleButton = 2
 
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.otherMouseDown, .otherMouseUp]) { [weak self] event in
-            guard let self else { return event }
-            let isTaken = MainActor.assumeIsolated {
-                self.takes(event.type, button: event.buttonNumber, at: event.locationInWindow, in: event.window)
-            }
-            return isTaken ? nil : event
-        }
-    }
+    override class var watchedEvents: NSEvent.EventTypeMask { [.otherMouseDown, .otherMouseUp] }
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is not used")
-    }
-
-    deinit {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-    }
-
-    func stopWatching() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        monitor = nil
-    }
-
-    /// The shape is SwiftUI's, which counts from the top.
-    override var isFlipped: Bool { true }
-
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        nil
+    override func takes(_ event: NSEvent) -> Bool {
+        takes(event.type, button: event.buttonNumber, at: event.locationInWindow, in: event.window)
     }
 
     /// Whether an event is part of a click here, which nothing else then
@@ -90,7 +56,7 @@ final class MiddleClickView: NSView {
         _ type: NSEvent.EventType, button: Int, at locationInWindow: NSPoint, in eventWindow: NSWindow?
     ) -> Bool {
         guard button == Self.middleButton else { return false }
-        let isInside = canBeClicked(in: eventWindow) && contains(locationInWindow)
+        let isInside = takesEvents(in: eventWindow) && contains(locationInWindow)
         switch type {
         case .otherMouseDown:
             return click.press(inside: isInside)
@@ -105,14 +71,7 @@ final class MiddleClickView: NSView {
         }
     }
 
-    /// A window under a sheet, or behind a modal one, takes no clicks. Its
-    /// events being watched from outside would get around that.
-    private func canBeClicked(in eventWindow: NSWindow?) -> Bool {
-        guard isEnabled, let window, eventWindow === window, !isHiddenOrHasHiddenAncestor else { return false }
-        guard window.attachedSheet == nil else { return false }
-        return NSApp.modalWindow == nil || NSApp.modalWindow === window
-    }
-
+    /// The shape is SwiftUI's, which counts from the top, as the view does.
     private func contains(_ locationInWindow: NSPoint) -> Bool {
         let point = convert(locationInWindow, from: nil)
         return shape.path(in: bounds).contains(point)
