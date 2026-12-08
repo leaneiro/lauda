@@ -107,10 +107,92 @@ swift-format's opinions on indentation, blank lines, line length and the
 semicolons a scanner uses are off (`.swift-format` and `Scripts/lint.sh`
 list what is off and why). The preview's script goes through Biome, with
 the rules that don't fit a script called from Swift turned off in
-`biome.json`.
+`biome.json`. SwiftLint, when it is installed, checks only the
+architecture's boundaries (below), with every built-in rule off.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/),
 for example `fix(preview): …` or `feat(editor): …`.
+
+### Architecture
+
+The app is one executable target, `Lauda`, in `Sources/Lauda`, tested by
+`Tests/LaudaTests`. Its folders follow the parts of the window.
+
+#### Where things live
+
+| Folder | What goes in | What stays out |
+|---|---|---|
+| `App/` | the app's start (`LaudaApp`, `AppDelegate`), the menus and the commands they call, the Open panel | what one document does with its file |
+| `Document/` | `MarkdownDocument`: reading, saving, and following its file when it moves, is renamed or goes to the Trash. What is remembered between launches (`OpenSession`, `RecentDocuments`, `Bookmarks`) and the welcome guide | views |
+| `Workspace/` | the one window and its tabs: `Workspace`, each document's panes (`DocumentStack`), the tab strip | what is drawn around the panes |
+| `Window/` | the views around the panes: toolbar, find bar, status bar, divider, the Trash notice | the panes themselves |
+| `Editor/` | the editor (`MarkdownTextView`, an `NSTextView` on TextKit 1), its highlighting, the typing rules (pairs, lists, inline formatting) and images dropped or pasted | anything of the preview |
+| `Preview/` | the renderer (`HTMLRenderer`, `CodeHighlighter`, `RawHTML`), the page (`PreviewTemplate`, `preview.css`, `preview.js`) and the `WKWebView` that shows it and serves the document's images | anything of the editor |
+| `Sync/` | the source line arithmetic both panes scroll by | views |
+| `Export/` | HTML and PDF export, rendered and styled as the preview is, with the save panel as a sheet on the window | a renderer of its own |
+| `Settings/` | every stored setting (`AppSettings`) and the Settings window | state that is not a setting |
+| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy` | views, except the outline's popover for now |
+
+#### Boundaries
+
+Each one is a rule in `.swiftlint.yml`:
+
+- **The text core imports no UI framework.** `Sync/`, the files at the
+  top of `Sources/Lauda`, the renderer in `Preview/` (`HTMLRenderer`,
+  `CodeHighlighter`, `RawHTML`, `PreviewTemplate`, `PreviewResources`)
+  and the typing rules in `Editor/` (`AutoPairing`, `InlineFormatting`,
+  `ListContinuation`) import Foundation and swift-markdown only, never
+  AppKit, SwiftUI, UIKit or WebKit. They turn text into text, HTML or
+  numbers, and they are what an iOS edition would share. Two ties to the
+  Mac app are left: `Outline.swift` also holds the outline's popover (the
+  rule's one exception), and `InlineFormatting` asks
+  `EditorTextView.isLikelyURL`. Both go when the core becomes a library
+  target of its own, where the compiler checks this boundary instead.
+- **WebKit stays in `Preview/` and `Export/`.** The rest of the app
+  reaches the preview through `PreviewWebView` and the actions it hands
+  out.
+- **Only the renderer and the outline parse Markdown** (`import Markdown`
+  in `HTMLRenderer` and `Outline`), so the preview, the outline and scroll
+  sync count lines on the same tree. The editor highlights with its own
+  regular expressions while typing.
+- **The app's script runs in its own content world** (see Preview
+  security): no `evaluateJavaScript`, never the `.page` world.
+- **Only `Log` writes to the system log:** no `print`, `NSLog`, `os_log`
+  or a `Logger` of its own.
+- **Tests never touch the reader's settings:** no `UserDefaults.standard`
+  and no named suite (see Tests).
+
+#### One way to do each thing
+
+- Settings: declared once in `AppSettings` (see Settings and logs). A
+  type that stores something takes `defaults: UserDefaults = .standard`,
+  and its tests pass a `TestDefaults`.
+- Files remembered between launches: bookmarks (`Bookmarks`), never
+  paths. `RecentDocuments` and `OpenSession` each own their key.
+- Errors: a failure worth diagnosing goes to
+  `Log.<category>.failure(operation, error)`. One the reader has to know
+  about also goes to `NSApp.presentError` or a sheet on the window.
+- State: `Workspace` (tabs, view mode, divider) and each
+  `MarkdownDocument` (its text and its file) are `@Observable`, and views
+  read them rather than keep a copy.
+- Editor and preview: the preview gets its HTML and where to scroll
+  through `callAsyncJavaScript` in `PreviewWebView.contentWorld`, and
+  answers through the script message handler of
+  `PreviewWebView.Coordinator`.
+- Interface text: `Resources/Localizable.xcstrings`, English as the base,
+  through `String(localized:)` or a SwiftUI `Text` with a literal.
+
+#### Avoided on purpose
+
+- TextKit 2 in the editor (see The editor uses TextKit 1 on purpose).
+- A SwiftUI document scene, which is one window per document, and one
+  editor and preview shared by every tab (see The one window).
+- The system's window restoration and its Open Recent list as the
+  source of truth. The system keys that list to the app's code signature,
+  so every rebuilt or updated app started with an empty menu. The session
+  and the recent files are bookmarks of our own (`OpenSession`,
+  `RecentDocuments`).
+- A global `withAnimation` around a tab change (see The one window).
 
 ### Tests
 
