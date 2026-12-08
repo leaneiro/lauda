@@ -1,0 +1,8 @@
+h1 line 1: cmark-gfm
+  h2 line 17: License
+  h2 line 79: Installing
+  h2 line 150: Installing (Windows)
+  h2 line 164: Usage
+  h2 line 170: Security
+  h2 line 182: Contributing
+  h2 line 191: Authors

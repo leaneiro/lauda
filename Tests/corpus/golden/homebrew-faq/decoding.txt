@@ -1,0 +1,7 @@
+bytes: 23442
+characters: 23403
+lines: 360
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+2019 ’, U+201C “, U+201D ”, U+1F609 😉, U+2192 →

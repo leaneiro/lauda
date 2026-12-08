@@ -19,6 +19,13 @@ if [ -n "$found" ]; then
 fi
 echo "OK: swift format lint"
 
+# The architecture's boundaries, one rule each in .swiftlint.yml (see
+# CONTRIBUTING.md, "Boundaries"). Skipped where SwiftLint isn't installed.
+if command -v swiftlint >/dev/null 2>&1; then
+    swiftlint lint --strict --quiet || exit 1
+    echo "OK: swiftlint (boundaries)"
+fi
+
 # The preview's script, with the rules that don't fit it turned off in
 # biome.json. Skipped where there is no npx, so the script still runs on a
 # machine without Node.

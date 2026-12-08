@@ -1,0 +1,36 @@
+styled runs: 35
+1:1 "# Block Directives" bold indigo
+5:1 "```markdown\n@Directive(x: 1, y: 2\n      …" purple
+16:1 "```\nDocument\n└─ BlockDirective name: "Di…" purple
+36:1 "## Names" bold indigo
+38:47 "`@`" purple
+38:247 "`()`" purple
+38:268 "`{}`" purple
+38:281 "`,`" purple
+38:297 "`:`" purple
+40:1 "```\nBlockDirectiveOpening -> @ BlockDire…" purple
+45:1 "## Argument Text" bold indigo
+47:39 "*argument text segments*" italic
+49:1 "```\nArgumentText -> ( ArgumentTextSegmen…" purple
+60:1 "```\n@Directive {\n    - A\n    - B\n    - C…" purple
+68:206 "*literals*" italic
+70:1 "```markdown\n@Directive(x: 1, y: "2")\n```…" purple
+74:70 "`x`" purple
+74:85 "`1`" purple
+74:93 "`y`" purple
+74:108 "`2`" purple
+80:1 "```\nArguments -> FirstArgument Arguments…" purple
+97:1 "> Note: Because of the way Markdown is u…" secondary
+99:1 "## Content" bold indigo
+101:34 "`{}`" purple
+103:1 "```markdown\n@Outer {\n  @Inner {\n    - A\n…" purple
+115:1 "```\n@TOC\n\n# Title\n\n...\n```\n" purple
+123:1 "## Nesting and Indentation" bold indigo
+127:1 "```markdown\n@Outer {\n        @Inner {\n  …" purple
+136:250 "`@Inner`" purple
+138:1 "```markdown\n- A\n  - B\n```\n" purple
+145:1 "## Enabling Block Directive Syntax" bold indigo
+147:10 "`.parseBlockDirectives`" purple
+149:1 "```swift\nlet document = Document(parsing…" purple
+153:1 "## Collecting Diagnostics" bold indigo
+156:61 "`DirectiveArgumentText/ParseError`" purple

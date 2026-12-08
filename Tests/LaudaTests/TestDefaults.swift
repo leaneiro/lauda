@@ -25,6 +25,9 @@ final class TestDefaults: UserDefaults {
     override func set(_ url: URL?, forKey key: String) { stored[key] = url }
     override func removeObject(forKey key: String) { stored[key] = nil }
 
+    /// Everything written so far, as the app's domain on disk would hold it.
+    var written: [String: Any] { stored }
+
     override func array(forKey key: String) -> [Any]? { object(forKey: key) as? [Any] }
     override func string(forKey key: String) -> String? { object(forKey: key) as? String }
     override func data(forKey key: String) -> Data? { object(forKey: key) as? Data }

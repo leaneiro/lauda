@@ -1,0 +1,42 @@
+<h1>Tables, tasks and lists</h1>
+<table>
+<thead>
+<tr><th style="text-align:left">Left</th><th style="text-align:center">Centre</th><th style="text-align:right">Right</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align:left">a</td><td style="text-align:center"><code>b | c</code></td><td style="text-align:right">1.00</td></tr>
+<tr><td style="text-align:left"><strong>bold</strong></td><td style="text-align:center"><a href="https://example.com">link</a></td><td style="text-align:right">22.50</td></tr>
+<tr><td style="text-align:left"><del>gone</del></td><td style="text-align:center"></td><td style="text-align:right">333</td></tr>
+</tbody>
+</table>
+<ul>
+<li class="task"><input type="checkbox" disabled checked> done task</li>
+<li class="task"><input type="checkbox" disabled> open task
+<ul>
+<li class="task"><input type="checkbox" disabled> nested open task</li>
+</ul>
+</li>
+</ul>
+<ol>
+<li>first
+<ol>
+<li>nested first</li>
+<li>nested second
+<ul>
+<li>deeper bullet</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>second</li>
+</ol>
+<p>Loose list:</p>
+<ul>
+<li>one</li>
+<li>two</li>
+</ul>
+<p>Autolink https://example.com and <a href="https://example.org/path?q=1&amp;r=2">https://example.org/path?q=1&amp;r=2</a>.</p>
+<p>Footnote reference[^1] that GFM may not render.</p>
+<p>[^1]: The footnote text.</p>
+<p>Term<br>
+: Definition-list syntax that CommonMark leaves as text.</p>

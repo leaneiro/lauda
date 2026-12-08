@@ -1,0 +1,61 @@
+# The architecture's boundaries, one rule each, as CONTRIBUTING.md
+# ("Architecture", "Boundaries") states them. Style is not checked here:
+# Scripts/lint.sh runs swift-format for slips, so every built-in rule is off.
+only_rules:
+  - custom_rules
+
+included:
+  - Sources
+  - Tests
+
+custom_rules:
+  text_core_imports_no_ui:
+    name: "The text core imports no UI framework"
+    message: "The text core imports Foundation, os and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
+    included: 'Sources/Lauda/([^/]+|Sync/[^/]+|Preview/(HTMLRenderer|CodeHighlighter|RawHTML|PreviewTemplate|PreviewResources)|Editor/(AutoPairing|InlineFormatting|ListContinuation))\.swift$'
+    # Outline.swift still holds the outline's popover, a SwiftUI view. It
+    # leaves when the core becomes a library target (CONTRIBUTING.md, Boundaries).
+    excluded: 'Sources/Lauda/Outline\.swift$'
+    regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?(AppKit|Cocoa|SwiftUI|UIKit|WebKit)\b'
+    severity: error
+
+  webkit_stays_in_preview_and_export:
+    name: "WebKit stays in the preview and the export"
+    message: "Only Preview/ and Export/ import WebKit; the rest reaches the preview through PreviewWebView (CONTRIBUTING.md, Boundaries)."
+    included: 'Sources/Lauda/'
+    excluded: 'Sources/Lauda/(Preview|Export)/'
+    regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?WebKit\b'
+    severity: error
+
+  markdown_parser_in_renderer_and_outline:
+    name: "Only the renderer and the outline parse Markdown"
+    message: "swift-markdown is imported by HTMLRenderer and Outline only, so the preview, the outline and scroll sync read one tree (CONTRIBUTING.md, Boundaries)."
+    included: 'Sources/Lauda/'
+    excluded: 'Sources/Lauda/(Preview/HTMLRenderer|Outline)\.swift$'
+    regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?Markdown\b'
+    severity: error
+
+  preview_script_in_its_own_world:
+    name: "The app's script runs in its own content world"
+    message: "Call the preview with callAsyncJavaScript(..., in: PreviewWebView.contentWorld), never evaluateJavaScript or the .page world (CONTRIBUTING.md, Preview security)."
+    included: 'Sources/'
+    regex: '\bevaluateJavaScript[ \t]*\(|\b(in|contentWorld)[ \t]*:[ \t]*(WKContentWorld)?\.page\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    severity: error
+
+  only_log_writes_the_system_log:
+    name: "Only Log writes to the system log"
+    message: "Log through Log (os.Logger, subsystem com.carneirolabs.lauda), and never with document text or file names (CONTRIBUTING.md, Settings and logs)."
+    included: 'Sources/'
+    excluded: 'Sources/Lauda/Log\.swift$'
+    regex: '\b(print|debugPrint|NSLog|os_log)[ \t]*\(|\bLogger[ \t]*\('
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    severity: error
+
+  tests_keep_their_own_settings:
+    name: "Tests never touch the reader's settings"
+    message: "A test stores settings in TestDefaults: never UserDefaults.standard nor a named suite (CONTRIBUTING.md, Tests)."
+    included: 'Tests/'
+    regex: '\bUserDefaults[ \t]*\.[ \t]*standard\b|\bUserDefaults[ \t]*\([ \t]*suiteName[ \t]*:|\bdefaults[ \t]*:[ \t]*\.standard\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    severity: error

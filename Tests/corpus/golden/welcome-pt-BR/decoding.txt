@@ -1,0 +1,7 @@
+bytes: 2248
+characters: 2160
+lines: 64
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+1F44B 👋, U+00E9 é, U+00EA ê, U+00E0 à, U+00E3 ã, U+2318 ⌘, U+00F3 ó, U+2192 →, U+00E1 á, U+21E7 ⇧, U+00E7 ç, U+2190 ←

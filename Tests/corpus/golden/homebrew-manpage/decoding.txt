@@ -1,0 +1,7 @@
+bytes: 139703
+characters: 139700
+lines: 5331
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+2019 ’, U+0160 Š

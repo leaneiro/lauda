@@ -1,0 +1,151 @@
+<h1>cmark-gfm</h1>
+<p><code>cmark-gfm</code> is an extended version of the C reference implementation of<br>
+<a href="http://commonmark.org">CommonMark</a>, a rationalized version of Markdown syntax with a spec.  This<br>
+repository adds GitHub Flavored Markdown extensions to<br>
+<a href="https://github.com/jgm/cmark">the upstream implementation</a>, as defined in <a href="https://github.github.com/gfm/">the spec</a>.</p>
+<p>Changes upstream in <code>cmark</code> will be pulled into this <code>cmark-gfm</code> project repository<br>
+as the upstream project evolves. The original <code>cmark</code> repository can be found here:<br>
+<a href="https://github.com/commonmark/cmark">https://github.com/commonmark/cmark</a>.</p>
+<p>The rest of the README is preserved as-is from the upstream source.  Note that<br>
+the library and binaries produced by this fork are suffixed with <code>-gfm</code> in<br>
+order to distinguish them from the upstream.</p>
+<h2>License</h2>
+<p>The original <code>cmark</code> code is released under a BSD2 license. This same license<br>
+applies to the Swift code included in this <code>cmark-gfm</code> repository.</p>
+<hr>
+<p>It provides a shared library (<code>libcmark</code>) with functions for parsing<br>
+CommonMark documents to an abstract syntax tree (AST), manipulating<br>
+the AST, and rendering the document to HTML, groff man, LaTeX,<br>
+CommonMark, or an XML representation of the AST.  It also provides a<br>
+command-line program (<code>cmark</code>) for parsing and rendering CommonMark<br>
+documents.</p>
+<p>Advantages of this library:</p>
+<ul>
+<li><strong>Portable.</strong>  The library and program are written in standard<br>
+C99 and have no external dependencies.  They have been tested with<br>
+MSVC, gcc, tcc, and clang.</li>
+<li><strong>Fast.</strong> cmark can render a Markdown version of <em>War and Peace</em> in<br>
+the blink of an eye (127 milliseconds on a ten year old laptop,<br>
+vs. 100-400 milliseconds for an eye blink).  In our <a href="benchmarks.md">benchmarks</a>,<br>
+cmark is 10,000 times faster than the original <code>Markdown.pl</code>, and<br>
+on par with the very fastest available Markdown processors.</li>
+<li><strong>Accurate.</strong> The library passes all CommonMark conformance tests.</li>
+<li><strong>Standardized.</strong> The library can be expected to parse CommonMark<br>
+the same way as any other conforming parser.  So, for example,<br>
+you can use <code>commonmark.js</code> on the client to preview content that<br>
+will be rendered on the server using <code>cmark</code>.</li>
+<li><strong>Robust.</strong> The library has been extensively fuzz-tested using<br>
+<a href="http://lcamtuf.coredump.cx/afl/">american fuzzy lop</a>.  The test suite includes pathological cases<br>
+that bring many other Markdown parsers to a crawl (for example,<br>
+thousands-deep nested bracketed text or block quotes).</li>
+<li><strong>Flexible.</strong> CommonMark input is parsed to an AST which can be<br>
+manipulated programmatically prior to rendering.</li>
+<li><strong>Multiple renderers.</strong>  Output in HTML, groff man, LaTeX, CommonMark,<br>
+and a custom XML format is supported. And it is easy to write new<br>
+renderers to support other formats.</li>
+<li><strong>Free.</strong> BSD2-licensed.</li>
+</ul>
+<p>It is easy to use <code>libcmark</code> in python, lua, ruby, and other dynamic<br>
+languages: see the <code>wrappers/</code> subdirectory for some simple examples.</p>
+<p>There are also libraries that wrap <code>libcmark</code> for<br>
+<a href="https://github.com/rhinoman/go-commonmark">Go</a>,<br>
+<a href="https://hackage.haskell.org/package/cmark">Haskell</a>,<br>
+<a href="https://github.com/gjtorikian/commonmarker">Ruby</a>,<br>
+<a href="https://github.com/jgm/cmark-lua">Lua</a>,<br>
+<a href="https://metacpan.org/release/CommonMark">Perl</a>,<br>
+<a href="https://pypi.python.org/pypi/paka.cmark">Python</a>,<br>
+<a href="https://cran.r-project.org/package=commonmark">R</a>,<br>
+<a href="https://github.com/apnadkarni/tcl-cmark">Tcl</a>,<br>
+<a href="https://github.com/sparsetech/cmark-scala">Scala</a> and<br>
+<a href="https://github.com/killa123/node-cmark">Node.js</a>.</p>
+<h2>Installing</h2>
+<p>Building the C program (<code>cmark</code>) and shared library (<code>libcmark</code>)<br>
+requires <a href="http://www.cmake.org/download/">cmake</a>.  If you modify <code>scanners.re</code>, then you will also<br>
+need <a href="http://re2c.org">re2c</a> (&gt;= 0.14.2), which is used to generate <code>scanners.c</code> from<br>
+<code>scanners.re</code>.  We have included a pre-generated <code>scanners.c</code> in<br>
+the repository to reduce build dependencies.</p>
+<p>If you have GNU make, you can simply <code>make</code>, <code>make test</code>, and <code>make install</code>.  This calls <a href="http://www.cmake.org/download/">cmake</a> to create a <code>Makefile</code> in the <code>build</code><br>
+directory, then uses that <code>Makefile</code> to create the executable and<br>
+library.  The binaries can be found in <code>build/src</code>.  The default<br>
+installation prefix is <code>/usr/local</code>.  To change the installation<br>
+prefix, pass the <code>INSTALL_PREFIX</code> variable if you run <code>make</code> for the<br>
+first time: <code>make INSTALL_PREFIX=path</code>.</p>
+<p>For a more portable method, you can use <a href="http://www.cmake.org/download/">cmake</a> manually. <a href="http://www.cmake.org/download/">cmake</a> knows<br>
+how to create build environments for many build systems.  For example,<br>
+on FreeBSD:</p>
+<pre class="keep"><code>mkdir build
+cd build
+cmake ..  # optionally: -DCMAKE_INSTALL_PREFIX=path
+make      # executable will be created as build/src/cmark
+make test
+make install
+</code></pre>
+<p>Or, to create Xcode project files on OSX:</p>
+<pre class="keep"><code>mkdir build
+cd build
+cmake -G Xcode ..
+open cmark.xcodeproj
+</code></pre>
+<p>The GNU Makefile also provides a few other targets for developers.<br>
+To run a benchmark:</p>
+<pre class="keep"><code>make bench
+</code></pre>
+<p>For more detailed benchmarks:</p>
+<pre class="keep"><code>make newbench
+</code></pre>
+<p>To run a test for memory leaks using <code>valgrind</code>:</p>
+<pre class="keep"><code>make leakcheck
+</code></pre>
+<p>To reformat source code using <code>clang-format</code>:</p>
+<pre class="keep"><code>make format
+</code></pre>
+<p>To run a “fuzz test” against ten long randomly generated inputs:</p>
+<pre class="keep"><code>make fuzztest
+</code></pre>
+<p>To do a more systematic fuzz test with <a href="http://lcamtuf.coredump.cx/afl/">american fuzzy lop</a>:</p>
+<pre class="keep"><code>AFL_PATH=/path/to/afl_directory make afl
+</code></pre>
+<p>Fuzzing with <a href="http://llvm.org/docs/LibFuzzer.html">libFuzzer</a> is also supported but, because libFuzzer is still<br>
+under active development, may not work with your system-installed version of<br>
+clang. Assuming LLVM has been built in <code>$HOME/src/llvm/build</code> the fuzzer can be<br>
+run with:</p>
+<pre class="keep"><code>CC=&quot;$HOME/src/llvm/build/bin/clang&quot; LIB_FUZZER_PATH=&quot;$HOME/src/llvm/lib/Fuzzer/libFuzzer.a&quot; make libFuzzer
+</code></pre>
+<p>To make a release tarball and zip archive:</p>
+<pre class="keep"><code>make archive
+</code></pre>
+<h2>Installing (Windows)</h2>
+<p>To compile with MSVC and NMAKE:</p>
+<pre class="keep"><code>nmake
+</code></pre>
+<p>You can cross-compile a Windows binary and dll on linux if you have the<br>
+<code>mingw32</code> compiler:</p>
+<pre class="keep"><code>make mingw
+</code></pre>
+<p>The binaries will be in <code>build-mingw/windows/bin</code>.</p>
+<h2>Usage</h2>
+<p>Instructions for the use of the command line program and library can<br>
+be found in the man pages in the <code>man</code> subdirectory.</p>
+<h2>Security</h2>
+<p>By default, the library will scrub raw HTML and potentially<br>
+dangerous links (<code>javascript:</code>, <code>vbscript:</code>, <code>data:</code>, <code>file:</code>).</p>
+<p>To allow these, use the option <code>CMARK_OPT_UNSAFE</code> (or<br>
+<code>--unsafe</code>) with the command line program. If doing so, we<br>
+recommend you use a HTML sanitizer specific to your needs to<br>
+protect against <a href="http://en.wikipedia.org/wiki/Cross-site_scripting">XSS<br>
+attacks</a>.</p>
+<h2>Contributing</h2>
+<p>There is a <a href="http://talk.commonmark.org">forum for discussing<br>
+CommonMark</a>; you should use it instead of<br>
+github issues for questions and possibly open-ended discussions.<br>
+Use the <a href="http://github.com/commonmark/CommonMark/issues">github issue tracker</a><br>
+only for simple, clear, actionable issues.</p>
+<h2>Authors</h2>
+<p>John MacFarlane wrote the original library and program.<br>
+The block parsing algorithm was worked out together with David<br>
+Greenspan. Vicent Marti optimized the C implementation for<br>
+performance, increasing its speed tenfold.  Kārlis Gaņģis helped<br>
+work out a better parsing algorithm for links and emphasis,<br>
+eliminating several worst-case performance issues.<br>
+Nick Wellnhofer contributed many improvements, including<br>
+most of the C library’s API and its test harness.</p>

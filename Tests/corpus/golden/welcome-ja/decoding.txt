@@ -1,0 +1,7 @@
+bytes: 2885
+characters: 1417
+lines: 64
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+3078 へ, U+3088 よ, U+3046 う, U+3053 こ, U+305D そ, U+1F44B 👋, U+306F は, U+3064 つ, U+306E の, U+30D1 パ, U+30CD ネ, U+30EB ル

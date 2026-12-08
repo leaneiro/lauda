@@ -1,0 +1,17 @@
+styled runs: 16
+1:1 "# Tables, tasks and lists" bold indigo
+5:7 "`b \| c`" purple
+6:3 "**bold**" bold
+6:15 "link" link
+6:21 "https://example.com" tertiary
+7:3 "~~gone~~" strikethrough
+9:1 "- " indigo
+10:1 "- " indigo
+11:1 "  - " indigo
+13:1 "1. " indigo
+14:1 "   1. " indigo
+15:1 "   2. " indigo
+16:1 "      - " indigo
+17:1 "2. " indigo
+21:1 "- " indigo
+23:1 "- " indigo

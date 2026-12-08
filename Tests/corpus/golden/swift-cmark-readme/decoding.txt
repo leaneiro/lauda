@@ -1,0 +1,7 @@
+bytes: 7616
+characters: 7613
+lines: 214
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+0101 ā, U+0146 ņ, U+0123 ģ

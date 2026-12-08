@@ -1,0 +1,8 @@
+styled runs: 7
+1:1 "# Ata da reunião" bold indigo
+5:1 "1. " indigo
+6:1 "2. " indigo
+7:1 "   - " indigo
+9:1 "## Decisões" bold indigo
+11:1 "```sh\r\necho "linha de código"\r\n```\r\n" purple
+15:11 "**negrito**" bold
