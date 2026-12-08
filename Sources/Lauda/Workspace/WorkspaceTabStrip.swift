@@ -29,6 +29,8 @@ struct WorkspaceTabStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let height: CGFloat = 28
+    /// The keyboard's ring around the selected tab, drawn outside it.
+    private static let focusRing: CGFloat = 3
     private static let spacing = TabStripScroll.spacing
     private static let minTabWidth = TabStripScroll.minTabWidth
     private static let maxTabWidth: CGFloat = 220
@@ -73,8 +75,10 @@ struct WorkspaceTabStrip: View {
             .animation(scroll.slides ? motion : nil, value: scroll.offset)
             .frame(width: width, height: Self.height, alignment: .leading)
             // A tab scrolled partly out of the strip is cut at its edge, never
-            // drawn under the window's buttons or the controls beside it.
-            .clipShape(StripEdges(cutsSides: scroll.scrolls))
+            // drawn under the window's buttons or the controls beside it. The
+            // cut leaves room for the keyboard's ring on a tab brought against
+            // the edge, well short of the controls.
+            .clipShape(StripEdges(sideReach: scroll.scrolls ? Self.focusRing : width))
             .onScrollWheel(isEnabled: scroll.scrolls && workspace.tabsAreIn) { turn in
                 workspace.scrollTabStrip(by: TabStripScroll.distance(of: turn))
             }
@@ -319,8 +323,8 @@ struct WorkspaceTabStrip: View {
         .overlay {
             if isFocused && isSelected && !isLifted {
                 Capsule()
-                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 3)
-                    .padding(-3)
+                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: Self.focusRing)
+                    .padding(-Self.focusRing)
             }
         }
     }
@@ -390,14 +394,13 @@ struct WorkspaceTabStrip: View {
     }
 }
 
-/// What of the tabs shows: within the strip's sides once it scrolls, and
-/// above and below it always, where the glass and the keyboard's ring reach
-/// past the tabs.
+/// What of the tabs shows: `sideReach` past the strip's sides, and above
+/// and below it as far as the glass and the keyboard's ring reach.
 private struct StripEdges: Shape {
-    let cutsSides: Bool
+    let sideReach: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        Path(rect.insetBy(dx: cutsSides ? 0 : -rect.width, dy: -rect.height))
+        Path(rect.insetBy(dx: -sideReach, dy: -rect.height))
     }
 }
 
