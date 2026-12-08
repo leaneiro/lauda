@@ -120,6 +120,44 @@ struct ScrollWheelViewTests {
         #expect(taken == 0)
     }
 
+    /// Two fingers on the strip, then the pointer down over the text: the
+    /// gesture and its glide stay the strip's, and the text doesn't scroll.
+    @Test("TABS-02.1 a gesture that began over the strip keeps every turn, glide included, wherever the pointer goes")
+    func aGestureThatBeganOverTheStripStaysWithIt() {
+        var taken = 0
+        let (view, window) = makeView { _ in taken += 1 }
+        let start = WheelTurn(deltaX: 0, deltaY: -4, isPrecise: true, part: .start)
+        let rest = WheelTurn(deltaX: 0, deltaY: -8, isPrecise: true, part: .rest)
+
+        #expect(view.takes(start, at: location(300, 14, in: view), in: window))
+        #expect(view.takes(rest, at: location(300, 14, in: view), in: window))
+        #expect(view.takes(rest, at: location(300, 200, in: view), in: window))
+        #expect(taken == 3)
+    }
+
+    /// A gesture made over the text whose glide passes under the pointer on
+    /// its way to a tab: the text keeps it, and the strip stays put.
+    @Test("TABS-02.1 a gesture that began elsewhere passes over the strip untouched")
+    func aGestureThatBeganElsewhereIsNotTheStrips() {
+        var taken = 0
+        let (view, window) = makeView { _ in taken += 1 }
+        let start = WheelTurn(deltaX: 0, deltaY: -4, isPrecise: true, part: .start)
+        let rest = WheelTurn(deltaX: 0, deltaY: -8, isPrecise: true, part: .rest)
+
+        #expect(!view.takes(start, at: location(300, 200, in: view), in: window))
+        #expect(!view.takes(rest, at: location(300, 14, in: view), in: window))
+        #expect(taken == 0)
+    }
+
+    @Test func aGestureIsToldFromAWheelThatClicks() {
+        #expect(WheelTurn.Part(phase: [], momentumPhase: []) == .alone)
+        #expect(WheelTurn.Part(phase: .mayBegin, momentumPhase: []) == .start)
+        #expect(WheelTurn.Part(phase: .began, momentumPhase: []) == .start)
+        #expect(WheelTurn.Part(phase: .changed, momentumPhase: []) == .rest)
+        #expect(WheelTurn.Part(phase: .ended, momentumPhase: []) == .rest)
+        #expect(WheelTurn.Part(phase: [], momentumPhase: .changed) == .rest)
+    }
+
     @Test("TABS-01.2 the wheel's view leaves a click to the tab under it")
     func theWheelsViewLeavesAClickToTheTabUnderIt() {
         let (view, _) = makeView { _ in }

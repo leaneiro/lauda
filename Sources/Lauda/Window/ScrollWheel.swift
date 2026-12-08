@@ -23,6 +23,25 @@ struct WheelTurn: Equatable {
     /// In points, as a trackpad or a Magic Mouse gives them; otherwise in
     /// lines, as a wheel that clicks does.
     let isPrecise: Bool
+    var part: Part = .alone
+
+    /// Where the turn falls in a gesture. Fingers on a trackpad make one
+    /// gesture of many turns, its glide after they lift included, and the
+    /// whole gesture belongs where it began, as with the system's scroll
+    /// views; a wheel that clicks turns alone.
+    enum Part {
+        case alone, start, rest
+
+        init(phase: NSEvent.Phase, momentumPhase: NSEvent.Phase) {
+            if !phase.isDisjoint(with: [.mayBegin, .began]) {
+                self = .start
+            } else if phase.isEmpty && momentumPhase.isEmpty {
+                self = .alone
+            } else {
+                self = .rest
+            }
+        }
+    }
 }
 
 private struct ScrollWheelCatcher: NSViewRepresentable {
@@ -47,18 +66,32 @@ private struct ScrollWheelCatcher: NSViewRepresentable {
 final class ScrollWheelView: EventWatchingView {
     var action: (WheelTurn) -> Void = { _ in }
 
+    /// Whether the gesture under way began here.
+    private var holdsGesture = false
+
     override class var watchedEvents: NSEvent.EventTypeMask { .scrollWheel }
 
     override func takes(_ event: NSEvent) -> Bool {
         let turn = WheelTurn(
-            deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY, isPrecise: event.hasPreciseScrollingDeltas)
+            deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY, isPrecise: event.hasPreciseScrollingDeltas,
+            part: WheelTurn.Part(phase: event.phase, momentumPhase: event.momentumPhase))
         return takes(turn, at: event.locationInWindow, in: event.window)
     }
 
     /// Whether a turn with the pointer at `locationInWindow` is this view's,
-    /// which it then acts on.
+    /// which it then acts on: a turn of its own over it, or any turn of a
+    /// gesture that began over it, wherever the pointer has gone since.
     func takes(_ turn: WheelTurn, at locationInWindow: NSPoint, in eventWindow: NSWindow?) -> Bool {
-        guard takesEvents(in: eventWindow), visiblePoint(locationInWindow) != nil else { return false }
+        let isOver = takesEvents(in: eventWindow) && visiblePoint(locationInWindow) != nil
+        switch turn.part {
+        case .alone:
+            guard isOver else { return false }
+        case .start:
+            holdsGesture = isOver
+            guard isOver else { return false }
+        case .rest:
+            guard holdsGesture, takesEvents(in: eventWindow) else { return false }
+        }
         action(turn)
         return true
     }
