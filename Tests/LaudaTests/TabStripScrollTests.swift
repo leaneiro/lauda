@@ -277,6 +277,20 @@ private enum Row {
         #expect(!strip.showsWhole(tab: Row.tab(16)))
         #expect(!strip.showsWhole(tab: Row.tab(17)))
     }
+
+    /// Scrolled by hand to the end, with the active tab out of view on the
+    /// left: a wider strip brings it back without going past the last tab.
+    @Test("TABS-01.3 a wider strip brings back an active tab scrolled out on the left and stops at the last tab")
+    func aWiderStripStopsAtTheLastTab() {
+        var strip = stripShowing(12, width: 1000)
+        strip.scroll(by: 10_000)
+        #expect(!strip.showsWhole(tab: Row.tab(12)))
+
+        strip.resize(to: 1200, keepingInView: Row.tab(12))
+
+        #expect(strip.offset == strip.maxOffset)
+        #expect(strip.showsWhole(tab: Row.tab(12)))
+    }
 }
 
 extension OpenDocumentsSuites {

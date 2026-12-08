@@ -88,7 +88,7 @@ struct TabStripScroll: Equatable {
     private func offset(keepingInView index: Int?) -> CGFloat {
         guard let index, scrolls, (0..<count).contains(index) else { return clamped(offset) }
         let span = span(ofTab: index)
-        if span.lowerBound < offset { return span.lowerBound }
+        if span.lowerBound < offset { return clamped(span.lowerBound) }
         if span.upperBound > offset + width { return clamped(span.upperBound - width) }
         return clamped(offset)
     }
