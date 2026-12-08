@@ -1,0 +1,7 @@
+bytes: 549
+characters: 549
+lines: 33
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: 

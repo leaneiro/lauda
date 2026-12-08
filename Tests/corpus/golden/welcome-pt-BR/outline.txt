@@ -1,0 +1,8 @@
+h1 line 1: Boas-vindas ao Lauda 👋
+  h2 line 7: Escrevendo
+  h2 line 17: Listas
+    h3 line 26: Tarefas
+  h2 line 31: Código
+  h2 line 43: Tabelas
+  h2 line 53: Imagens
+  h2 line 57: Para se localizar

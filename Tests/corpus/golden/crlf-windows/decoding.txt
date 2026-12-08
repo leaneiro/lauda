@@ -1,0 +1,7 @@
+bytes: 174
+characters: 155
+lines: 16
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+00E3 ã, U+00E7 ç, U+00F5 õ, U+00F3 ó

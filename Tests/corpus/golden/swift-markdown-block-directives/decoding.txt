@@ -1,0 +1,7 @@
+bytes: 4456
+characters: 4399
+lines: 159
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+2514 └, U+2500 ─, U+251C ├, U+2502 │, U+03B5 ε

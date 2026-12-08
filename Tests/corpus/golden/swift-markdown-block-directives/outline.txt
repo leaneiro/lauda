@@ -1,0 +1,7 @@
+h1 line 1: Block Directives
+  h2 line 36: Names
+  h2 line 45: Argument Text
+  h2 line 99: Content
+  h2 line 123: Nesting and Indentation
+  h2 line 145: Enabling Block Directive Syntax
+  h2 line 153: Collecting Diagnostics

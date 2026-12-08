@@ -1,0 +1,11 @@
+styled runs: 10
+1:1 "# 旅行記 🗾" bold indigo
+5:1 "## 中文段落" bold indigo
+9:1 "## Emoji" bold indigo
+13:1 "## Combining marks" bold indigo
+19:1 "## العربية" bold indigo
+23:1 "- " indigo
+23:3 "**粗体**" bold
+23:14 "_斜体_" italic
+24:1 "- " indigo
+24:3 "`コード`" purple

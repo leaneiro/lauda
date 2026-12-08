@@ -1,0 +1,7 @@
+bytes: 597
+characters: 381
+lines: 25
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+65C5 旅, U+884C 行, U+8A18 記, U+1F5FE 🗾, U+4ECA 今, U+65E5 日, U+306F は, U+4EAC 京, U+90FD 都, U+306B に, U+304D き, U+307E ま

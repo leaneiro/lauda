@@ -1,0 +1,12 @@
+styled runs: 11
+1:1 "# Scripts and links that must not run" bold indigo
+13:2 "a javascript link" link
+13:21 "javascript:alert(1" tertiary
+15:2 "a data link" link
+15:15 "data:text/html,<script>alert(1" tertiary
+17:2 "a relative link" link
+17:19 "notes/other.md" tertiary
+17:40 "an anchor" link
+17:51 "#scripts-and-links-that-must-not-run" tertiary
+19:3 "an image" link
+19:13 "images/photo%201.png "A title"" tertiary

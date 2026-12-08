@@ -1,0 +1,3045 @@
+<h1>brew(1) – The Package Manager for Everywhere</h1>
+<h2>SYNOPSIS</h2>
+<p><code>brew</code> <code>--version</code><br>
+<code>brew</code> <em><code>command</code></em> [<code>--verbose</code>|<code>-v</code>] [<em><code>options</code></em>] [<em><code>formula</code></em>] …</p>
+<h2>DESCRIPTION</h2>
+<p>Homebrew is the easiest and most flexible way to install the UNIX tools Apple<br>
+didn’t include with macOS. It can also install software not packaged for your<br>
+Linux distribution without requiring <code>sudo</code>.</p>
+<p>Running <code>brew</code> with <code>sudo</code> trusts the Homebrew prefix owner and anyone else who<br>
+can modify Homebrew’s code to run arbitrary code as root. They can modify <code>brew</code><br>
+itself and the code it loads before command-specific checks or switching users.<br>
+This trust also applies to commands that only display information or<br>
+subsequently run as another account. Only use <code>sudo</code> if you trust those accounts<br>
+and any software you ask to run with elevated privileges.</p>
+<h2>TERMINOLOGY</h2>
+<p><strong>formula</strong></p>
+<p>: Homebrew package definition that builds from upstream sources</p>
+<p><strong>cask</strong></p>
+<p>: Homebrew package definition that installs pre-compiled binaries built and<br>
+signed by upstream</p>
+<p><strong>prefix</strong></p>
+<p>: path in which Homebrew is installed, e.g. <code>/opt/homebrew</code> or<br>
+<code>/home/linuxbrew/.linuxbrew</code></p>
+<p><strong>keg</strong></p>
+<p>: installation destination directory of a given <strong>formula</strong> version, e.g.<br>
+<code>/opt/homebrew/Cellar/foo/0.1</code></p>
+<p><strong>rack</strong></p>
+<p>: directory containing one or more versioned <strong>kegs</strong>, e.g.<br>
+<code>/opt/homebrew/Cellar/foo</code></p>
+<p><strong>keg-only</strong></p>
+<p>: a <strong>formula</strong> is <em>keg-only</em> if it is not symlinked into Homebrew’s prefix</p>
+<p><strong>opt prefix</strong></p>
+<p>: a symlink to the active version of a <strong>keg</strong>, e.g. <code>/opt/homebrew/opt/foo</code></p>
+<p><strong>Cellar</strong></p>
+<p>: directory containing one or more named <strong>racks</strong>, e.g. <code>/opt/homebrew/Cellar</code></p>
+<p><strong>Caskroom</strong></p>
+<p>: directory containing one or more named <strong>casks</strong>, e.g.<br>
+<code>/opt/homebrew/Caskroom</code></p>
+<p><strong>external command</strong></p>
+<p>: <code>brew</code> subcommand defined outside of the Homebrew/brew GitHub repository</p>
+<p><strong>tap</strong></p>
+<p>: directory (and usually Git repository) of <strong>formulae</strong>, <strong>casks</strong> and/or<br>
+<strong>external commands</strong></p>
+<p><strong>bottle</strong></p>
+<p>: pre-built <strong>keg</strong> poured into a <strong>rack</strong> of the <strong>Cellar</strong> instead of building<br>
+from upstream sources</p>
+<h2>ESSENTIAL COMMANDS</h2>
+<p>For the full command list, see the <a href="#commands">COMMANDS</a> section.</p>
+<p>With <code>--verbose</code> or <code>--debug</code>, many commands print extra debugging information.<br>
+Note that these options should only appear after a command.</p>
+<p>Some command behaviour can be customised with environment variables; see the<br>
+<a href="#environment">ENVIRONMENT</a> section.</p>
+<h3><code>install</code> <em><code>formula</code></em></h3>
+<p>Install <em><code>formula</code></em>.</p>
+<p><em><code>formula</code></em> is usually the name of the formula to install, but it has other<br>
+syntaxes which are listed in the <a href="#specifying-formulae">SPECIFYING FORMULAE</a><br>
+section.</p>
+<h3><code>uninstall</code> <em><code>formula</code></em></h3>
+<p>Uninstall <em><code>formula</code></em>.</p>
+<h3><code>list</code></h3>
+<p>List all installed formulae.</p>
+<h3><code>search</code> [<em><code>text</code></em>|<code>/</code><em><code>text</code></em><code>/</code>]</h3>
+<p>Perform a substring search of cask tokens and formula names for <em><code>text</code></em>. If<br>
+<em><code>text</code></em> is flanked by slashes, it is interpreted as a regular expression. The<br>
+search for <em><code>text</code></em> is extended online to <code>homebrew/core</code> and <code>homebrew/cask</code>.<br>
+If no search term is provided, all locally available formulae are listed.</p>
+<h2>COMMANDS</h2>
+<h3><code>alias</code> [<code>--edit</code>] [<em><code>alias</code></em>|<em><code>alias</code></em>=<em><code>command</code></em>]</h3>
+<p>Show an alias’s command. If no alias is given, print the whole list.</p>
+<p><code>--edit</code></p>
+<p>: Edit aliases in a text editor. Either one or all aliases may be opened at<br>
+once. If the given alias doesn’t exist it’ll be pre-populated with a template.</p>
+<h3><code>analytics</code> [<em><code>subcommand</code></em>]</h3>
+<p>Control Homebrew’s anonymous aggregate user behaviour analytics. Read more at<br>
+<a href="https://docs.brew.sh/Analytics">https://docs.brew.sh/Analytics</a>.</p>
+<p><code>brew analytics</code> [<code>state</code>]</p>
+<p>: Display the current state of Homebrew’s analytics.</p>
+<p><code>brew analytics on</code></p>
+<p>: Turn Homebrew’s analytics on.</p>
+<p><code>brew analytics off</code></p>
+<p>: Turn Homebrew’s analytics off.</p>
+<h3><code>as-brew-user</code> <em><code>command</code></em> [<em><code>args</code></em> …]</h3>
+<p>Run a Homebrew command as the owner of <code>HOMEBREW_PREFIX</code> on macOS or Linux.</p>
+<p>Use this in administrative scripts and scheduled jobs to manage an existing<br>
+installation, including when no user is logged in.</p>
+<p>Uses the owner’s home and a clean environment, then loads <code>brew.env</code> for that<br>
+account. Changing users requires permission to use <code>sudo</code> or an already-root<br>
+process; running as the owner does not. When <code>sudo</code> is disabled or unavailable,<br>
+root can switch users directly.</p>
+<p>When invoked with <code>sudo</code>, this command trusts the Homebrew prefix owner to run<br>
+arbitrary code as root: they can modify <code>brew</code> itself and the code it loads<br>
+before switching users. Only use <code>sudo</code> if you trust the prefix owner.</p>
+<p>Use <code>brew as-brew-user install --yes</code> <em><code>formula</code></em> for unattended installation.<br>
+On macOS, use <code>as-console-user</code> to select the active desktop user instead.</p>
+<h3><code>as-console-user</code> <em><code>command</code></em> [<em><code>args</code></em> …]</h3>
+<p>Run a Homebrew command as the user logged in to the macOS desktop.</p>
+<p>Use this from administrative scripts when the desktop user manages Homebrew, for<br>
+example <code>brew as-console-user install --yes</code> <em><code>formula</code></em>. Fails if no supported<br>
+desktop user is logged in.</p>
+<p>Uses the user’s home and a clean environment, then loads <code>brew.env</code> for that<br>
+account. Uses <code>sudo</code> when enabled and available; root can also switch users when<br>
+<code>sudo</code> is disabled or unavailable.</p>
+<p>When invoked with <code>sudo</code>, this command trusts the Homebrew prefix owner to run<br>
+arbitrary code as root: they can modify <code>brew</code> itself and the code it loads<br>
+before switching users. Only use <code>sudo</code> if you trust the prefix owner.</p>
+<p>Use <code>as-brew-user</code> to select the installation’s owner on macOS or Linux,<br>
+including when no user is logged in.</p>
+<h3><code>autoremove</code> [<code>--dry-run</code>]</h3>
+<p>Uninstall formulae that were only installed as a dependency of another formula<br>
+and are now no longer needed.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: List what would be uninstalled, but do not actually uninstall anything.</p>
+<h3><code>bundle</code> [<em><code>subcommand</code></em>]</h3>
+<p>Bundler for non-Ruby dependencies from Homebrew formulae, Homebrew casks, Mac<br>
+App Store dependencies, VSCode (and forks/variants) extensions, Go packages,<br>
+Cargo packages, uv tools, Flatpak packages, WinGet packages, Krew plugins and<br>
+npm packages.</p>
+<p>Note: Flatpak support is only available on Linux.</p>
+<p><code>--file</code></p>
+<p>: Read from or write to the <code>Brewfile</code> from this location. Use <code>--file=-</code> to<br>
+pipe to stdin/stdout.</p>
+<p><code>-g</code>, <code>--global</code></p>
+<p>: Read from or write to the <code>Brewfile</code> from <code>$HOMEBREW_BUNDLE_FILE_GLOBAL</code> (if<br>
+set), <code>${XDG_CONFIG_HOME}/homebrew/Brewfile</code> (if <code>$XDG_CONFIG_HOME</code> is set),<br>
+<code>~/.homebrew/Brewfile</code> or <code>~/.Brewfile</code> otherwise.</p>
+<p><code>brew bundle sh</code> [<code>--check</code>] [<code>--no-secrets</code>]</p>
+<p>: Run your shell in a <code>brew bundle exec</code> environment.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before starting the shell.</p>
+<p><code>--services</code></p>
+<p>: Temporarily start services while running the shell. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_SERVICES</code> is set.</p>
+<p><code>--check</code></p>
+<p>: Check that all dependencies in the Brewfile are installed before starting the<br>
+shell. Enabled by default if <code>$HOMEBREW_BUNDLE_CHECK</code> is set.</p>
+<p><code>--no-secrets</code></p>
+<p>: Attempt to remove secrets from the environment before starting the shell.</p>
+<p><code>brew bundle remove</code> <em><code>name</code></em> […]</p>
+<p>: Remove entries that match <code>name</code> from your <code>Brewfile</code>. Use <code>--formula</code>,<br>
+<code>--cask</code>, <code>--tap</code>, <code>--mas</code>, <code>--vscode</code>, <code>--go</code>, <code>--cargo</code>, <code>--uv</code>,<br>
+<code>--flatpak</code>, <code>--winget</code>, <code>--krew</code> and <code>--npm</code> to remove only entries of the<br>
+corresponding type. Passing <code>--formula</code> also removes matches against formula<br>
+aliases and old formula names.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before removing entries.</p>
+<p><code>--formula</code></p>
+<p>: Remove Homebrew formula entries, including matches against formula aliases and<br>
+old names.</p>
+<p><code>--cask</code></p>
+<p>: Remove Homebrew cask entries.</p>
+<p><code>--tap</code></p>
+<p>: Remove Homebrew tap entries.</p>
+<p><code>--mas</code></p>
+<p>: Remove entries for Mac App Store dependencies.</p>
+<p><code>--vscode</code></p>
+<p>: Remove entries for VSCode (and forks/variants) extensions.</p>
+<p><code>--go</code></p>
+<p>: Remove entries for Go packages.</p>
+<p><code>--cargo</code></p>
+<p>: Remove entries for Cargo packages.</p>
+<p><code>--uv</code></p>
+<p>: Remove entries for uv tools.</p>
+<p><code>--flatpak</code></p>
+<p>: Remove entries for Flatpak packages. Note: Linux only.</p>
+<p><code>--winget</code></p>
+<p>: Remove entries for WinGet packages. Note: WSL only.</p>
+<p><code>--krew</code></p>
+<p>: Remove entries for Krew plugins.</p>
+<p><code>--npm</code></p>
+<p>: Remove entries for npm packages.</p>
+<p><code>brew bundle list</code></p>
+<p>: List all dependencies present in the <code>Brewfile</code>.</p>
+<p>By default, only Homebrew formula dependencies are listed.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before listing dependencies.</p>
+<p><code>--all</code></p>
+<p>: List all dependencies.</p>
+<p><code>--formula</code></p>
+<p>: List Homebrew formula dependencies.</p>
+<p><code>--cask</code></p>
+<p>: List Homebrew cask dependencies.</p>
+<p><code>--tap</code></p>
+<p>: List Homebrew tap dependencies.</p>
+<p><code>--mas</code></p>
+<p>: List Mac App Store dependencies.</p>
+<p><code>--vscode</code></p>
+<p>: List VSCode (and forks/variants) extensions.</p>
+<p><code>--go</code></p>
+<p>: List Go packages.</p>
+<p><code>--cargo</code></p>
+<p>: List Cargo packages.</p>
+<p><code>--uv</code></p>
+<p>: List uv tools.</p>
+<p><code>--flatpak</code></p>
+<p>: List Flatpak packages. Note: Linux only.</p>
+<p><code>--winget</code></p>
+<p>: List WinGet packages. Note: WSL only.</p>
+<p><code>--krew</code></p>
+<p>: List Krew plugins.</p>
+<p><code>--npm</code></p>
+<p>: List npm packages.</p>
+<p><code>brew bundle</code> [<code>install</code>|<code>upgrade</code>]</p>
+<p>: Install and upgrade (by default) all dependencies from the <code>Brewfile</code>.</p>
+<p>Use this to restore a recorded installed state from a <code>Brewfile</code>.</p>
+<p><code>brew bundle upgrade</code> is shorthand for <code>brew bundle install --upgrade</code>.</p>
+<p>You can specify the <code>Brewfile</code> location using <code>--file</code> or by setting the<br>
+<code>$HOMEBREW_BUNDLE_FILE</code> environment variable.</p>
+<p>You can skip the installation of dependencies by adding space-separated values<br>
+to one or more of the following environment variables:<br>
+<code>$HOMEBREW_BUNDLE_BREW_SKIP</code>, <code>$HOMEBREW_BUNDLE_CASK_SKIP</code>,<br>
+<code>$HOMEBREW_BUNDLE_MAS_SKIP</code>, <code>$HOMEBREW_BUNDLE_TAP_SKIP</code>.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print output from commands as they are run.</p>
+<p><code>--no-upgrade</code></p>
+<p>: Do not run <code>brew upgrade</code> on outdated dependencies. Note they may still be<br>
+upgraded by <code>brew install</code> if needed. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_NO_UPGRADE</code> is set.</p>
+<p><code>--upgrade</code></p>
+<p>: Run <code>brew upgrade</code> on outdated dependencies, even if<br>
+<code>$HOMEBREW_BUNDLE_NO_UPGRADE</code> is set.</p>
+<p><code>--upgrade-formulae</code></p>
+<p>: Run <code>brew upgrade</code> on any of these comma-separated formulae, even if<br>
+<code>$HOMEBREW_BUNDLE_NO_UPGRADE</code> is set.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Run with <code>--force</code>/<code>--overwrite</code>.</p>
+<p><code>--force-cleanup</code></p>
+<p>: Perform cleanup after installing dependencies without asking.</p>
+<p><code>--zap</code></p>
+<p>: Use <code>zap</code> instead of <code>uninstall</code> when cleaning up casks after installing<br>
+dependencies.</p>
+<p><code>brew bundle exec</code> [<code>--check</code>] [<code>--no-secrets</code>] [<code>--sandbox=</code><em><code>path</code></em>] [<code>--deny-network</code>] <em><code>command</code></em></p>
+<p>: Run an external command in an isolated build environment based on the<br>
+<code>Brewfile</code> dependencies.</p>
+<p>This sanitised build environment ignores unrequested dependencies, which makes<br>
+sure that things you didn’t specify in your <code>Brewfile</code> won’t get picked up by<br>
+commands like <code>bundle install</code>, <code>npm install</code>, etc. It will also add compiler<br>
+flags which will help with finding keg-only dependencies like <code>openssl</code>,<br>
+<code>icu4c</code>, etc.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before executing the command.</p>
+<p><code>--services</code></p>
+<p>: Temporarily start services while executing the command. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_SERVICES</code> is set.</p>
+<p><code>--check</code></p>
+<p>: Check that all dependencies in the Brewfile are installed before executing the<br>
+command. Enabled by default if <code>$HOMEBREW_BUNDLE_CHECK</code> is set.</p>
+<p><code>--no-secrets</code></p>
+<p>: Attempt to remove secrets from the environment before executing the command.</p>
+<p><code>--sandbox</code></p>
+<p>: Run <em><code>command</code></em> in Homebrew’s sandbox, allowing writes to <em><code>path</code></em> and<br>
+Homebrew’s temporary and cache directories.</p>
+<p><code>--deny-network</code></p>
+<p>: Deny network access from inside the sandbox.</p>
+<p><code>brew bundle env</code> [<code>--check</code>] [<code>--no-secrets</code>]</p>
+<p>: Print the environment variables that would be set in a <code>brew bundle exec</code><br>
+environment.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before printing the environment.</p>
+<p><code>--check</code></p>
+<p>: Check that all dependencies in the Brewfile are installed before printing the<br>
+environment. Enabled by default if <code>$HOMEBREW_BUNDLE_CHECK</code> is set.</p>
+<p><code>--no-secrets</code></p>
+<p>: Attempt to remove secrets from the environment before printing it.</p>
+<p><code>brew bundle edit</code></p>
+<p>: Edit the <code>Brewfile</code> in your editor.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before editing the <code>Brewfile</code>.</p>
+<p><code>brew bundle dump</code></p>
+<p>: Write all installed casks/formulae/images/taps into a <code>Brewfile</code> in the<br>
+current directory or to a custom file specified with the <code>--file</code> option. This<br>
+is useful as an installed-state snapshot and can be kept in version control<br>
+and diffed.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before dumping dependencies.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Overwrite an existing <code>Brewfile</code>.</p>
+<p><code>--formula</code></p>
+<p>: Dump Homebrew formula dependencies.</p>
+<p><code>--no-formula</code></p>
+<p>: Dump without Homebrew formula dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_BREW</code> is set.</p>
+<p><code>--no-dump-brew</code></p>
+<p>: Dump without Homebrew formula dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_BREW</code> is set.</p>
+<p><code>--cask</code></p>
+<p>: Dump Homebrew cask dependencies.</p>
+<p><code>--no-cask</code></p>
+<p>: Dump without Homebrew cask dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_CASK</code> is set.</p>
+<p><code>--no-dump-cask</code></p>
+<p>: Dump without Homebrew cask dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_CASK</code> is set.</p>
+<p><code>--tap</code></p>
+<p>: Dump Homebrew tap dependencies.</p>
+<p><code>--no-tap</code></p>
+<p>: Dump without Homebrew tap dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_TAP</code> is set.</p>
+<p><code>--no-dump-tap</code></p>
+<p>: Dump without Homebrew tap dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_TAP</code> is set.</p>
+<p><code>--mas</code></p>
+<p>: Dump Mac App Store dependencies.</p>
+<p><code>--vscode</code></p>
+<p>: Dump VSCode (and forks/variants) extensions.</p>
+<p><code>--go</code></p>
+<p>: Dump Go packages.</p>
+<p><code>--cargo</code></p>
+<p>: Dump Cargo packages.</p>
+<p><code>--uv</code></p>
+<p>: Dump uv tools.</p>
+<p><code>--flatpak</code></p>
+<p>: Dump Flatpak packages. Note: Linux only.</p>
+<p><code>--winget</code></p>
+<p>: Dump WinGet packages. Note: WSL only.</p>
+<p><code>--krew</code></p>
+<p>: Dump Krew plugins.</p>
+<p><code>--npm</code></p>
+<p>: Dump npm packages.</p>
+<p><code>--no-mas</code></p>
+<p>: <code>dump</code> without Mac App Store dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_MAS</code> is set.</p>
+<p><code>--no-dump-mas</code></p>
+<p>: <code>dump</code> without Mac App Store dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_MAS</code> is set.</p>
+<p><code>--no-vscode</code></p>
+<p>: <code>dump</code> without VSCode (and forks/variants) extensions. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_VSCODE</code> is set.</p>
+<p><code>--no-dump-vscode</code></p>
+<p>: <code>dump</code> without VSCode (and forks/variants) extensions. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_VSCODE</code> is set.</p>
+<p><code>--no-go</code></p>
+<p>: <code>dump</code> without Go packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_GO</code> is set.</p>
+<p><code>--no-dump-go</code></p>
+<p>: <code>dump</code> without Go packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_GO</code> is set.</p>
+<p><code>--no-cargo</code></p>
+<p>: <code>dump</code> without Cargo packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_CARGO</code> is set.</p>
+<p><code>--no-dump-cargo</code></p>
+<p>: <code>dump</code> without Cargo packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_CARGO</code> is set.</p>
+<p><code>--no-uv</code></p>
+<p>: <code>dump</code> without uv tools. Enabled by default if <code>$HOMEBREW_BUNDLE_DUMP_NO_UV</code><br>
+is set.</p>
+<p><code>--no-dump-uv</code></p>
+<p>: <code>dump</code> without uv tools. Enabled by default if <code>$HOMEBREW_BUNDLE_DUMP_NO_UV</code><br>
+is set.</p>
+<p><code>--no-flatpak</code></p>
+<p>: <code>dump</code> without Flatpak packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_FLATPAK</code> is set.</p>
+<p><code>--no-dump-flatpak</code></p>
+<p>: <code>dump</code> without Flatpak packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_FLATPAK</code> is set.</p>
+<p><code>--no-winget</code></p>
+<p>: <code>dump</code> without WinGet packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_WINGET</code> is set.</p>
+<p><code>--no-dump-winget</code></p>
+<p>: <code>dump</code> without WinGet packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_WINGET</code> is set.</p>
+<p><code>--no-krew</code></p>
+<p>: <code>dump</code> without Krew plugins. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_KREW</code> is set.</p>
+<p><code>--no-dump-krew</code></p>
+<p>: <code>dump</code> without Krew plugins. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_KREW</code> is set.</p>
+<p><code>--no-npm</code></p>
+<p>: <code>dump</code> without npm packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_NPM</code> is set.</p>
+<p><code>--no-dump-npm</code></p>
+<p>: <code>dump</code> without npm packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_DUMP_NO_NPM</code> is set.</p>
+<p><code>--no-describe</code></p>
+<p>: Do not add description comments above each line. Description comments are the<br>
+default. Enabled by default if <code>$HOMEBREW_BUNDLE_NO_DESCRIBE</code> is set.</p>
+<p><code>--no-restart</code></p>
+<p>: Do not add <code>restart_service</code> to formula lines.</p>
+<p><code>brew bundle cleanup</code></p>
+<p>: Uninstall all dependencies not present in the <code>Brewfile</code>.</p>
+<p>This workflow is useful for maintainers or testers who regularly install lots of<br>
+formulae.</p>
+<p>When cleanup is performed, Homebrew’s global trust store is reset to the trust<br>
+values declared by the <code>Brewfile</code>, removing trust entries not declared there.</p>
+<p>Unless <code>--force</code> is passed, this prompts before removing anything and returns a<br>
+1 exit code if the prompt is declined or cannot be shown.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before cleaning up dependencies.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Actually perform cleanup operations and reset Homebrew’s global trust store to<br>
+the <code>Brewfile</code> values.</p>
+<p><code>--all</code></p>
+<p>: Clean up all supported dependencies.</p>
+<p><code>--formula</code></p>
+<p>: Clean up Homebrew formula dependencies.</p>
+<p><code>--no-formula</code></p>
+<p>: Clean up without Homebrew formula dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_BREW</code> is set.</p>
+<p><code>--no-cleanup-brew</code></p>
+<p>: Clean up without Homebrew formula dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_BREW</code> is set.</p>
+<p><code>--cask</code></p>
+<p>: Clean up Homebrew cask dependencies.</p>
+<p><code>--no-cask</code></p>
+<p>: Clean up without Homebrew cask dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_CASK</code> is set.</p>
+<p><code>--no-cleanup-cask</code></p>
+<p>: Clean up without Homebrew cask dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_CASK</code> is set.</p>
+<p><code>--tap</code></p>
+<p>: Clean up Homebrew tap dependencies.</p>
+<p><code>--no-tap</code></p>
+<p>: Clean up without Homebrew tap dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_TAP</code> is set.</p>
+<p><code>--no-cleanup-tap</code></p>
+<p>: Clean up without Homebrew tap dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_TAP</code> is set.</p>
+<p><code>--mas</code></p>
+<p>: Clean up Mac App Store dependencies.</p>
+<p><code>--no-mas</code></p>
+<p>: <code>cleanup</code> without Mac App Store dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_MAS</code> is set.</p>
+<p><code>--no-cleanup-mas</code></p>
+<p>: <code>cleanup</code> without Mac App Store dependencies. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_MAS</code> is set.</p>
+<p><code>--vscode</code></p>
+<p>: Clean up VSCode (and forks/variants) extensions.</p>
+<p><code>--no-vscode</code></p>
+<p>: <code>cleanup</code> without VSCode (and forks/variants) extensions. Enabled by default<br>
+if <code>$HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE</code> is set.</p>
+<p><code>--no-cleanup-vscode</code></p>
+<p>: <code>cleanup</code> without VSCode (and forks/variants) extensions. Enabled by default<br>
+if <code>$HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE</code> is set.</p>
+<p><code>--go</code></p>
+<p>: Clean up Go packages.</p>
+<p><code>--no-go</code></p>
+<p>: <code>cleanup</code> without Go packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_GO</code> is set.</p>
+<p><code>--no-cleanup-go</code></p>
+<p>: <code>cleanup</code> without Go packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_GO</code> is set.</p>
+<p><code>--cargo</code></p>
+<p>: Clean up Cargo packages.</p>
+<p><code>--no-cargo</code></p>
+<p>: <code>cleanup</code> without Cargo packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_CARGO</code> is set.</p>
+<p><code>--no-cleanup-cargo</code></p>
+<p>: <code>cleanup</code> without Cargo packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_CARGO</code> is set.</p>
+<p><code>--uv</code></p>
+<p>: Clean up uv tools.</p>
+<p><code>--no-uv</code></p>
+<p>: <code>cleanup</code> without uv tools. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_UV</code> is set.</p>
+<p><code>--no-cleanup-uv</code></p>
+<p>: <code>cleanup</code> without uv tools. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_UV</code> is set.</p>
+<p><code>--flatpak</code></p>
+<p>: Clean up Flatpak packages. Note: Linux only.</p>
+<p><code>--no-flatpak</code></p>
+<p>: <code>cleanup</code> without Flatpak packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK</code> is set.</p>
+<p><code>--no-cleanup-flatpak</code></p>
+<p>: <code>cleanup</code> without Flatpak packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK</code> is set.</p>
+<p><code>--winget</code></p>
+<p>: Clean up WinGet packages. Note: WSL only.</p>
+<p><code>--no-winget</code></p>
+<p>: <code>cleanup</code> without WinGet packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_WINGET</code> is set.</p>
+<p><code>--no-cleanup-winget</code></p>
+<p>: <code>cleanup</code> without WinGet packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_WINGET</code> is set.</p>
+<p><code>--krew</code></p>
+<p>: Clean up Krew plugins.</p>
+<p><code>--no-krew</code></p>
+<p>: <code>cleanup</code> without Krew plugins. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_KREW</code> is set.</p>
+<p><code>--no-cleanup-krew</code></p>
+<p>: <code>cleanup</code> without Krew plugins. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_KREW</code> is set.</p>
+<p><code>--npm</code></p>
+<p>: Clean up npm packages.</p>
+<p><code>--no-npm</code></p>
+<p>: <code>cleanup</code> without npm packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_NPM</code> is set.</p>
+<p><code>--no-cleanup-npm</code></p>
+<p>: <code>cleanup</code> without npm packages. Enabled by default if<br>
+<code>$HOMEBREW_BUNDLE_CLEANUP_NO_NPM</code> is set.</p>
+<p><code>--zap</code></p>
+<p>: Clean up casks using the <code>zap</code> command instead of <code>uninstall</code>.</p>
+<p><code>brew bundle check</code></p>
+<p>: Check if all dependencies present in the <code>Brewfile</code> are installed.</p>
+<p>This provides a successful exit code if everything is up-to-date, making it<br>
+useful for scripting. Use <code>--verbose</code> to list unmet dependencies.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: List all missing dependencies.</p>
+<p><code>--no-upgrade</code></p>
+<p>: Do not check for outdated dependencies. Note they may still be upgraded by<br>
+<code>brew install</code> if needed. Enabled by default if <code>$HOMEBREW_BUNDLE_NO_UPGRADE</code><br>
+is set.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before checking dependencies.</p>
+<p><code>brew bundle add</code> <em><code>name</code></em> […]</p>
+<p>: Add entries to your <code>Brewfile</code>. Adds formulae by default. Use <code>--cask</code>,<br>
+<code>--tap</code>, <code>--vscode</code>, <code>--go</code>, <code>--cargo</code>, <code>--uv</code>, <code>--flatpak</code>, <code>--krew</code> and<br>
+<code>--npm</code> to add the corresponding entry instead.</p>
+<p><code>--install</code></p>
+<p>: Run <code>install</code> before adding entries.</p>
+<p><code>--formula</code></p>
+<p>: Add Homebrew formula entries.</p>
+<p><code>--cask</code></p>
+<p>: Add Homebrew cask entries.</p>
+<p><code>--tap</code></p>
+<p>: Add Homebrew tap entries.</p>
+<p><code>--vscode</code></p>
+<p>: Add entries for VSCode (and forks/variants) extensions.</p>
+<p><code>--go</code></p>
+<p>: Add entries for Go packages.</p>
+<p><code>--cargo</code></p>
+<p>: Add entries for Cargo packages.</p>
+<p><code>--uv</code></p>
+<p>: Add entries for uv tools.</p>
+<p><code>--flatpak</code></p>
+<p>: Add entries for Flatpak packages. Note: Linux only.</p>
+<p><code>--krew</code></p>
+<p>: Add entries for Krew plugins.</p>
+<p><code>--npm</code></p>
+<p>: Add entries for npm packages.</p>
+<p><code>--no-describe</code></p>
+<p>: Do not add description comments above each line. Description comments are the<br>
+default. Enabled by default if <code>$HOMEBREW_BUNDLE_NO_DESCRIBE</code> is set.</p>
+<h3><code>casks</code></h3>
+<p>List all locally installable casks including short names.</p>
+<h3><code>cleanup</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Remove stale lock files and outdated downloads for all formulae and casks, and<br>
+remove old versions of installed formulae. If arguments are specified, only do<br>
+this for the given formulae and casks. Removes all downloads more than 120 days<br>
+old. This can be adjusted with <code>$HOMEBREW_CLEANUP_MAX_AGE_DAYS</code>.</p>
+<p><code>--prune</code></p>
+<p>: Remove all cache files older than specified <em><code>days</code></em>. If you want to remove<br>
+everything, use <code>--prune=all</code>.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Show what would be removed, but do not actually remove anything.</p>
+<p><code>-s</code>, <code>--scrub</code></p>
+<p>: Scrub the cache, including downloads for even the latest versions. Note that<br>
+downloads for any installed formulae or casks will still not be deleted. If<br>
+you want to delete those too: <code>rm -rf &quot;$(brew --cache)&quot;</code></p>
+<p><code>--prune-prefix</code></p>
+<p>: Only prune the symlinks and directories from the prefix and remove no other<br>
+files.</p>
+<h3><code>command</code> <em><code>command</code></em> […]</h3>
+<p>Display the path to the file being used when invoking <code>brew</code> <em><code>cmd</code></em>.</p>
+<h3><code>command-not-found-init</code></h3>
+<p>Print instructions for setting up the command-not-found hook for your shell. If<br>
+the output is not to a tty, print the appropriate handler script for your shell.</p>
+<p>For more information, see: https://docs.brew.sh/Command-Not-Found</p>
+<h3><code>commands</code> [<code>--quiet</code>] [<code>--include-aliases</code>]</h3>
+<p>Show lists of built-in and external commands.</p>
+<p><code>-q</code>, <code>--quiet</code></p>
+<p>: List only the names of commands without category headers.</p>
+<p><code>--include-aliases</code></p>
+<p>: Include aliases of internal commands.</p>
+<h3><code>completions</code> [<em><code>subcommand</code></em>]</h3>
+<p>Control whether Homebrew automatically links external tap shell completion<br>
+files. Read more at <a href="https://docs.brew.sh/Shell-Completion">https://docs.brew.sh/Shell-Completion</a>.</p>
+<p><code>brew completions unlink</code></p>
+<p>: Unlink Homebrew’s completions.</p>
+<p><code>brew completions</code> [<code>state</code>]</p>
+<p>: Display the current state of Homebrew’s completions.</p>
+<p><code>brew completions link</code></p>
+<p>: Link Homebrew’s completions.</p>
+<h3><code>config</code>, <code>--config</code></h3>
+<p>Show Homebrew and system configuration info useful for debugging. If you file a<br>
+bug report, you will be required to provide this information.</p>
+<h3><code>deps</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Show dependencies for <em><code>formula</code></em>. When given multiple formula arguments, show<br>
+the intersection of dependencies for each formula. By default, <code>deps</code> shows all<br>
+required and recommended dependencies.</p>
+<p>If any version of each formula argument is installed and no other options are<br>
+passed, this command displays their actual runtime dependencies (similar to<br>
+<code>brew linkage</code>), which may differ from a formula’s declared dependencies.</p>
+<p><em>Note:</em> <code>--missing</code> and <code>--skip-recommended</code> have precedence over <code>--include-*</code>.</p>
+<p><code>-n</code>, <code>--topological</code></p>
+<p>: Sort dependencies in topological order.</p>
+<p><code>-1</code>, <code>--direct</code></p>
+<p>: Show only the direct dependencies declared in the formula.</p>
+<p><code>--union</code></p>
+<p>: Show the union of dependencies for multiple <em><code>formula</code></em>, instead of the<br>
+intersection.</p>
+<p><code>--full-name</code></p>
+<p>: List dependencies by their full name.</p>
+<p><code>--include-implicit</code></p>
+<p>: Include implicit dependencies used to download and unpack source files.</p>
+<p><code>--include-build</code></p>
+<p>: Include <code>:build</code> dependencies for <em><code>formula</code></em>.</p>
+<p><code>--include-optional</code></p>
+<p>: Include <code>:optional</code> dependencies for <em><code>formula</code></em>.</p>
+<p><code>--include-test</code></p>
+<p>: Include <code>:test</code> dependencies for <em><code>formula</code></em> (non-recursive unless <code>--graph</code><br>
+or <code>--tree</code>).</p>
+<p><code>--skip-recommended</code></p>
+<p>: Skip <code>:recommended</code> dependencies for <em><code>formula</code></em>.</p>
+<p><code>--include-requirements</code></p>
+<p>: Include requirements in addition to dependencies for <em><code>formula</code></em>.</p>
+<p><code>--tree</code></p>
+<p>: Show dependencies as a tree. When given multiple formula arguments, show<br>
+individual trees for each formula.</p>
+<p><code>--prune</code></p>
+<p>: Prune parts of tree already seen.</p>
+<p><code>--graph</code></p>
+<p>: Show dependencies as a directed graph.</p>
+<p><code>--dot</code></p>
+<p>: Show text-based graph description in DOT format.</p>
+<p><code>--annotate</code></p>
+<p>: Mark any build, test, implicit, optional, or recommended dependencies as such<br>
+in the output.</p>
+<p><code>--installed</code></p>
+<p>: List dependencies for formulae that are currently installed. If <em><code>formula</code></em> is<br>
+specified, list only its dependencies that are currently installed.</p>
+<p><code>--brewfile</code></p>
+<p>: Use formulae and casks listed in a Brewfile as inputs. Defaults to<br>
+<code>./Brewfile</code>; use <code>--brewfile=</code><em><code>path</code></em> to specify another.</p>
+<p><code>--missing</code></p>
+<p>: Show only missing dependencies.</p>
+<p><code>--for-each</code></p>
+<p>: Switch into the mode used when evaluating all formulae and casks, but only<br>
+list dependencies for each provided <em><code>formula</code></em>, one formula per line.</p>
+<p><code>--HEAD</code></p>
+<p>: Show dependencies for HEAD version instead of stable version.</p>
+<p><code>--os</code></p>
+<p>: Show dependencies for the given operating system.</p>
+<p><code>--arch</code></p>
+<p>: Show dependencies for the given CPU architecture.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>desc</code> [<em><code>options</code></em>] <em><code>formula</code></em>|<em><code>cask</code></em>|<em><code>text</code></em>|<code>/</code><em><code>regex</code></em><code>/</code> […]</h3>
+<p>Display <em><code>formula</code></em>’s name and one-line description. The cache is created on the<br>
+first search, making that search slower than subsequent ones.</p>
+<p><code>-s</code>, <code>--search</code></p>
+<p>: Search both names and descriptions for <em><code>text</code></em>. If <em><code>text</code></em> is flanked by<br>
+slashes, it is interpreted as a regular expression.</p>
+<p><code>-n</code>, <code>--name</code></p>
+<p>: Search just names for <em><code>text</code></em>. If <em><code>text</code></em> is flanked by slashes, it is<br>
+interpreted as a regular expression.</p>
+<p><code>-d</code>, <code>--description</code></p>
+<p>: Search just descriptions for <em><code>text</code></em>. If <em><code>text</code></em> is flanked by slashes, it<br>
+is interpreted as a regular expression.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>developer</code> [<em><code>subcommand</code></em>]</h3>
+<p>Control Homebrew’s developer mode. When developer mode is enabled, <code>brew update</code><br>
+will update Homebrew to the latest commit on the <code>main</code> branch instead of the<br>
+latest stable version along with some other behaviour changes.</p>
+<p><code>brew developer</code> [<code>state</code>]</p>
+<p>: Display the current state of Homebrew’s developer mode.</p>
+<p><code>brew developer on</code></p>
+<p>: Turn Homebrew’s developer mode on.</p>
+<p><code>brew developer off</code></p>
+<p>: Turn Homebrew’s developer mode off.</p>
+<h3><code>docs</code></h3>
+<p>Open Homebrew’s online documentation at <a href="https://docs.brew.sh">https://docs.brew.sh</a> in a browser.</p>
+<h3><code>doctor</code>, <code>dr</code> [<code>--list-checks</code>] [<code>--audit-debug</code>] [<em><code>diagnostic_check</code></em> …]</h3>
+<p>Check your system for potential problems. Will exit with a non-zero status if<br>
+any potential problems are found.</p>
+<p>Please note that these warnings are just used to help the Homebrew maintainers<br>
+with debugging if you file an issue. If everything you use Homebrew for is<br>
+working fine: please don’t worry or file an issue; just ignore this.</p>
+<p><code>--list-checks</code></p>
+<p>: List all audit methods, which can be run individually if provided as<br>
+arguments.</p>
+<p><code>-D</code>, <code>--audit-debug</code></p>
+<p>: Enable debugging and profiling of audit methods.</p>
+<h3><code>exec</code>, <code>x</code> [<code>--formulae=</code><em><code>formulae</code></em>] [<code>--sandbox=</code><em><code>path</code></em>] [<code>--deny-network</code>] [<code>--</code>] <em><code>command</code></em> [<em><code>args</code></em> …]</h3>
+<p>Run <em><code>command</code></em> in an environment populated by Homebrew formulae.</p>
+<p>If <code>--formulae</code> is passed, Homebrew installs those comma-separated formulae if<br>
+needed, prepends their executable directories and those of their dependencies to<br>
+<code>PATH</code> and runs <em><code>command</code></em>. This allows <em><code>command</code></em> to be a script path such as<br>
+<code>./script.sh</code>.</p>
+<p>If <code>--formulae</code> is omitted, Homebrew finds a formula that provides <em><code>command</code></em>,<br>
+installs it if needed and runs that executable.</p>
+<p>Example: <code>brew exec --formulae=jq,yq -- ./script.sh</code></p>
+<p>Scripts can also use a shebang on systems with <code>env -S</code>: <code>#!/usr/bin/env -S brew exec --formulae=jq,yq --</code></p>
+<p><code>--formulae</code></p>
+<p>: Comma-separated formulae to install and add to <code>PATH</code> before running<br>
+<em><code>command</code></em>.</p>
+<p><code>--sandbox</code></p>
+<p>: Run <em><code>command</code></em> in Homebrew’s sandbox, allowing writes to <em><code>path</code></em> and<br>
+Homebrew’s temporary and cache directories.</p>
+<p><code>--deny-network</code></p>
+<p>: Deny network access from inside the sandbox.</p>
+<h3><code>fetch</code> [<em><code>options</code></em>] <em><code>formula</code></em>|<em><code>cask</code></em> […]</h3>
+<p>Download a bottle (if available) or source packages for *<code>formula</code>*e and<br>
+binaries for *<code>cask</code>*s. For files, also print SHA-256 checksums.</p>
+<p><code>--os</code></p>
+<p>: Download for <code>macos</code>, <code>linux</code>, a macOS release name (e.g. <code>tahoe</code>) or <code>all</code><br>
+operating systems.</p>
+<p><code>--arch</code></p>
+<p>: Download for the given CPU architecture. Use <code>arm</code> for ARM64, <code>intel</code> for<br>
+x86-64 or <code>all</code> for both.</p>
+<p><code>--all-platforms</code></p>
+<p>: Download for every supported operating system and architecture, plus each<br>
+language for *<code>cask</code>*s, fetching each distinct URL once.</p>
+<p><code>--bottle-tag</code></p>
+<p>: Download a bottle for the given tag (e.g. <code>arm64_tahoe</code>).</p>
+<p><code>--HEAD</code></p>
+<p>: Fetch HEAD version instead of stable version.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Remove a previously cached version and re-fetch.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print download locations and show VCS checkout details.</p>
+<p><code>--retry</code></p>
+<p>: Retry if downloading fails or re-download if the checksum of a previously<br>
+cached version no longer matches. Tries at most 5 times with exponential<br>
+backoff.</p>
+<p><code>--deps</code></p>
+<p>: Also download dependencies for any listed <em><code>formula</code></em>.</p>
+<p><code>--test</code></p>
+<p>: Also download test resources and their patches for each <em><code>formula</code></em>.</p>
+<p><code>-s</code>, <code>--build-from-source</code></p>
+<p>: Download source packages rather than a bottle.</p>
+<p><code>--build-bottle</code></p>
+<p>: Download source packages (for eventual bottling) rather than a bottle.</p>
+<p><code>--force-bottle</code></p>
+<p>: Download a bottle if it exists for the current or newest version of macOS,<br>
+even if it would not be used during installation.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>formulae</code></h3>
+<p>List all locally installable formulae including short names.</p>
+<h3><code>gist-logs</code> [<code>--new-issue</code>] [<code>--private</code>] <em><code>formula</code></em></h3>
+<p>Upload logs for a failed build of <em><code>formula</code></em> to a new Gist. Presents an error<br>
+message if no logs are found.</p>
+<p><code>-n</code>, <code>--new-issue</code></p>
+<p>: Automatically create a new issue in the appropriate GitHub repository after<br>
+creating the Gist.</p>
+<p><code>-p</code>, <code>--private</code></p>
+<p>: The Gist will be marked private and will not appear in listings but will be<br>
+accessible with its link.</p>
+<h3><code>help</code> [<em><code>command</code></em> …]</h3>
+<p>Outputs the usage instructions for <code>brew</code> <em><code>command</code></em>. Equivalent to <code>brew --help</code> <em><code>command</code></em>.</p>
+<h3><code>home</code>, <code>homepage</code> [<code>--formula</code>] [<code>--cask</code>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Open a <em><code>formula</code></em> or <em><code>cask</code></em>‘s homepage in a browser, or open Homebrew’s own<br>
+homepage if no argument is provided.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>info</code>, <code>abv</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Display brief statistics for your Homebrew installation. If a <em><code>formula</code></em> or<br>
+<em><code>cask</code></em> is provided, show summary of information about it.</p>
+<p><code>--analytics</code></p>
+<p>: List global Homebrew analytics data or, if specified, installation and build<br>
+error data for <em><code>formula</code></em> (provided neither <code>$HOMEBREW_NO_ANALYTICS</code> nor<br>
+<code>$HOMEBREW_NO_GITHUB_API</code> are set).</p>
+<p><code>--days</code></p>
+<p>: How many days of analytics data to retrieve. The value for <em><code>days</code></em> must be<br>
+<code>30</code>, <code>90</code> or <code>365</code>. The default is <code>30</code>.</p>
+<p><code>--category</code></p>
+<p>: Which type of analytics data to retrieve. The value for <em><code>category</code></em> must be<br>
+<code>install</code>, <code>install-on-request</code> or <code>build-error</code>; <code>cask-install</code> or<br>
+<code>os-version</code> may be specified if <em><code>formula</code></em> is not. The default is <code>install</code>.</p>
+<p><code>--github</code></p>
+<p>: Open the GitHub source page for <em><code>formula</code></em> and <em><code>cask</code></em> in a browser. To view<br>
+the history locally: <code>brew log -p</code> <em><code>formula</code></em> or <em><code>cask</code></em></p>
+<p><code>--json</code></p>
+<p>: Print a JSON representation. Currently the default value for <em><code>version</code></em> is<br>
+<code>v1</code>.<code>v1</code> is valid for <em><code>formula</code></em> only. <code>v2</code> is valid for both <em><code>formula</code></em><br>
+and <em><code>cask</code></em>.See the docs for examples of using the JSON output:<br>
+<a href="https://docs.brew.sh/Querying-Brew">https://docs.brew.sh/Querying-Brew</a></p>
+<p><code>--installed</code></p>
+<p>: Output a human-readable inventory of installed formulae and casks. If <code>--json</code><br>
+is passed, print JSON for installed formulae and, with <code>--json=v2</code>, installed<br>
+casks.</p>
+<p><code>--variations</code></p>
+<p>: Include the variations hash in each formula’s JSON output.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Show more verbose data for <em><code>formula</code></em>, or full information with<br>
+<code>--installed</code>.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<p><code>--sizes</code></p>
+<p>: Show the size of installed formulae and casks.</p>
+<h3><code>install</code> [<em><code>options</code></em>] <em><code>formula</code></em>|<em><code>cask</code></em> […]</h3>
+<p>Install a <em><code>formula</code></em> or <em><code>cask</code></em>. Additional options specific to a <em><code>formula</code></em><br>
+may be appended to the command.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK</code> is set, <code>brew upgrade</code> or <code>brew reinstall</code> will be run for outdated dependents and dependents with broken<br>
+linkage, respectively.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALL_CLEANUP</code> is set, <code>brew cleanup</code> will then be run<br>
+for the installed formulae and casks or, every 30 days, for all packages.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALL_UPGRADE</code> is set, <code>brew install</code> <em><code>formula</code></em> will<br>
+upgrade <em><code>formula</code></em> if it is already installed but outdated.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: If brewing fails, open an interactive debugging session with access to IRB or<br>
+a shell inside the temporary build directory.</p>
+<p><code>--display-times</code></p>
+<p>: Print install times for each package at the end of the run. Enabled by default<br>
+if <code>$HOMEBREW_DISPLAY_INSTALL_TIMES</code> is set.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Install formulae without checking for previously installed keg-only or<br>
+non-migrated versions. When installing casks, overwrite existing files<br>
+(binaries and symlinks are excluded, unless originally from the same cask).</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print the verification and post-install steps.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Show what would be installed, but do not actually install anything.</p>
+<p><code>--as-dependency</code></p>
+<p>: Install <em><code>formula</code></em> or <em><code>cask</code></em> as a dependency without marking it as<br>
+installed on request. Previously requested packages retain their status.</p>
+<p><code>-y</code>, <code>--no-ask</code></p>
+<p>: Do not ask for confirmation before downloading and installing. Ask mode is the<br>
+default. Enabled by default if <code>$HOMEBREW_NO_ASK</code> is set.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--ignore-dependencies</code></p>
+<p>: An unsupported Homebrew development option to skip installing any dependencies<br>
+of any kind. If the dependencies are not already present, the formula will<br>
+have issues. If you’re not developing Homebrew, consider adjusting your PATH<br>
+rather than using this option.</p>
+<p><code>--only-dependencies</code></p>
+<p>: Install the dependencies with specified options but do not install the formula<br>
+itself.</p>
+<p><code>--cc</code></p>
+<p>: Attempt to compile using the specified <em><code>compiler</code></em>, which should be the name<br>
+of the compiler’s executable, e.g. <code>gcc-9</code> for GCC 9. In order to use LLVM’s<br>
+clang, specify <code>llvm_clang</code>. To use the Apple-provided clang, specify <code>clang</code>.<br>
+This option will only accept compilers that are provided by Homebrew or<br>
+bundled with macOS. Please do not file issues if you encounter errors while<br>
+using this option.</p>
+<p><code>-s</code>, <code>--build-from-source</code></p>
+<p>: Compile <em><code>formula</code></em> from source even if a bottle is provided. Dependencies<br>
+will still be installed from bottles if they are available.</p>
+<p><code>--force-bottle</code></p>
+<p>: Install from a bottle if it exists for the current or newest version of macOS,<br>
+even if it would not normally be used for installation.</p>
+<p><code>--include-test</code></p>
+<p>: Install testing dependencies required to run <code>brew test</code> <em><code>formula</code></em>.</p>
+<p><code>--HEAD</code></p>
+<p>: If <em><code>formula</code></em> defines it, install the HEAD version, aka. main, trunk,<br>
+unstable, master.</p>
+<p><code>--fetch-HEAD</code></p>
+<p>: Fetch the upstream repository to detect if the HEAD installation of the<br>
+formula is outdated. Otherwise, the repository’s HEAD will only be checked for<br>
+updates when a new stable or development version has been released.</p>
+<p><code>--keep-tmp</code></p>
+<p>: Retain the temporary files created during installation.</p>
+<p><code>--debug-symbols</code></p>
+<p>: Generate debug symbols on build. Source will be retained in a cache directory.</p>
+<p><code>--build-bottle</code></p>
+<p>: Prepare the formula for eventual bottling during installation, skipping any<br>
+post-install steps.</p>
+<p><code>--skip-post-install</code></p>
+<p>: Install but skip any post-install steps.</p>
+<p><code>--skip-link</code></p>
+<p>: Install but skip linking the keg into the prefix.</p>
+<p><code>--bottle-arch</code></p>
+<p>: Optimise bottles for the specified architecture rather than the oldest<br>
+architecture supported by the version of macOS the bottles are built on.</p>
+<p><code>-i</code>, <code>--interactive</code></p>
+<p>: Download and patch <em><code>formula</code></em>, then open a shell. This allows the user to run<br>
+<code>./configure --help</code> and otherwise determine how to turn the software package<br>
+into a Homebrew package. If <em><code>formula</code></em> has a <code>fetch</code> block, first open a<br>
+shell with network access after it runs.</p>
+<p><code>-g</code>, <code>--git</code></p>
+<p>: Create a Git repository, useful for creating patches to the software.</p>
+<p><code>--overwrite</code></p>
+<p>: Delete files that already exist in the prefix while linking.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<p><code>--[no-]binaries</code></p>
+<p>: Disable/enable linking of helper executables (default: enabled).</p>
+<p><code>--require-sha</code></p>
+<p>: Require all casks to have a checksum.</p>
+<p><code>--adopt</code></p>
+<p>: Adopt existing artifacts in the destination that are identical to those being<br>
+installed. Cannot be combined with <code>--force</code>.</p>
+<p><code>--skip-cask-deps</code></p>
+<p>: Skip installing cask dependencies.</p>
+<p><code>--zap</code></p>
+<p>: For use with <code>brew reinstall --cask</code>. Remove all files associated with a cask.<br>
+<em>May remove files which are shared between applications.</em></p>
+<h3><code>leaves</code> [<code>--installed-on-request</code>] [<code>--installed-as-dependency</code>]</h3>
+<p>List installed formulae that are not dependencies of another installed formula<br>
+or cask.</p>
+<p><code>-r</code>, <code>--installed-on-request</code></p>
+<p>: Only list leaves that were manually installed.</p>
+<p><code>-p</code>, <code>--installed-as-dependency</code></p>
+<p>: Only list leaves that were installed as dependencies.</p>
+<h3><code>link</code>, <code>ln</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Symlink all of <em><code>formula</code></em>’s installed files or <em><code>cask</code></em>‘s binaries, manpages<br>
+and shell completions into Homebrew’s prefix. This is done automatically when<br>
+you install formulae and casks but can be useful for manual installations.</p>
+<p><code>--overwrite</code></p>
+<p>: Delete files that already exist in the prefix while linking.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: List files which would be linked or deleted by <code>brew link --overwrite</code> without<br>
+actually linking or deleting any files.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Allow keg-only formulae to be linked. When linking casks, overwrite existing<br>
+symlinks originally from the same cask.</p>
+<p><code>--HEAD</code></p>
+<p>: Link the HEAD version of the formula if it is installed.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>list</code>, <code>ls</code> [<em><code>options</code></em>] [<em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> …]</h3>
+<p>List all installed formulae and casks. If <em><code>formula</code></em> is provided, summarise the<br>
+paths within its current keg. If <em><code>cask</code></em> is provided, list its artifacts.</p>
+<p><code>--formula</code></p>
+<p>: List only formulae, or treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: List only casks, or treat all named arguments as casks.</p>
+<p><code>--full-name</code></p>
+<p>: Print formulae with fully-qualified names. Unless <code>--full-name</code>, <code>--versions</code><br>
+or <code>--pinned</code> are passed, other options (i.e. <code>-1</code>, <code>-l</code>, <code>-r</code> and <code>-t</code>) are<br>
+passed to <code>ls</code>(1) which produces the actual output.</p>
+<p><code>--versions</code></p>
+<p>: Show the version number for installed formulae, or only the specified formulae<br>
+if <em><code>formula</code></em> are provided.</p>
+<p><code>--json</code></p>
+<p>: Output installed formulae and casks with versions, linked and opt-linked<br>
+formula versions and pinned versions as JSON using the fast Bash command path.<br>
+Requires <code>--versions</code>, no named arguments and <code>jq</code>.</p>
+<p><code>--multiple</code></p>
+<p>: Only show formulae with multiple versions installed. Implies <code>--versions</code>.</p>
+<p><code>--pinned</code></p>
+<p>: List only pinned packages, or only the specified (pinned) packages if<br>
+<em><code>formula</code></em> or <em><code>cask</code></em> are provided. See also <code>pin</code>, <code>unpin</code>.</p>
+<p><code>--installed-on-request</code></p>
+<p>: List the formulae installed on request.</p>
+<p><code>--no-installed-on-request</code></p>
+<p>: List the formulae not installed on request (i.e. installed as dependencies).</p>
+<p><code>--poured-from-bottle</code></p>
+<p>: List the formulae installed from a bottle.</p>
+<p><code>--built-from-source</code></p>
+<p>: List the formulae compiled from source.</p>
+<p><code>-1</code></p>
+<p>: Force output to be one entry per line. This is the default when output is not<br>
+to a terminal.</p>
+<p><code>-l</code></p>
+<p>: List formulae and/or casks in long format. Has no effect when a formula or<br>
+cask name is passed as an argument.</p>
+<p><code>-r</code></p>
+<p>: Reverse the order of formula and/or cask sorting to list the oldest entries<br>
+first. Has no effect when a formula or cask name is passed as an argument.</p>
+<p><code>-t</code></p>
+<p>: Sort formulae and/or casks by time modified, listing most recently modified<br>
+first. Has no effect when a formula or cask name is passed as an argument.</p>
+<h3><code>log</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em>]</h3>
+<p>Show the <code>git log</code> for <em><code>formula</code></em> or <em><code>cask</code></em>, or show the log for the Homebrew<br>
+repository if no formula or cask is provided.</p>
+<p><code>-p</code>, <code>--patch</code></p>
+<p>: Also print patch from commit.</p>
+<p><code>--stat</code></p>
+<p>: Also print diffstat from commit.</p>
+<p><code>--oneline</code></p>
+<p>: Print only one line per commit.</p>
+<p><code>-1</code></p>
+<p>: Print only one commit.</p>
+<p><code>-n</code>, <code>--max-count</code></p>
+<p>: Print only a specified number of commits.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>mcp-server</code> [<code>--debug</code>]</h3>
+<p>Starts the Homebrew MCP (Model Context Protocol) server.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: Enable debug logging to stderr.</p>
+<h3><code>migrate</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Migrate renamed packages to new names, where <em><code>formula</code></em> are old names of<br>
+packages.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Treat installed <em><code>formula</code></em> and provided <em><code>formula</code></em> as if they are from the<br>
+same taps and migrate them anyway.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Show what would be migrated, but do not actually migrate anything.</p>
+<p><code>--formula</code></p>
+<p>: Only migrate formulae.</p>
+<p><code>--cask</code></p>
+<p>: Only migrate casks.</p>
+<h3><code>missing</code> [<code>--hide=</code>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Check the given <em><code>formula</code></em> kegs and <em><code>cask</code></em> installations for missing<br>
+dependencies. If no <em><code>formula</code></em> or <em><code>cask</code></em> are provided, check all kegs and<br>
+casks. Will exit with a non-zero status if any kegs or casks are found to be<br>
+missing dependencies. Print installation instructions to standard error unless<br>
+<code>--hide</code> is used.</p>
+<p><code>--hide</code></p>
+<p>: Act as if none of the specified <em><code>hidden</code></em> are installed. <em><code>hidden</code></em> should be<br>
+a comma-separated list of formulae or casks.</p>
+<h3><code>nodenv-sync</code></h3>
+<p>Create symlinks for Homebrew’s installed NodeJS versions in<br>
+<code>~/.nodenv/versions</code>.</p>
+<p>Note that older version symlinks will also be created so e.g. NodeJS 19.1.0 will<br>
+also be symlinked to 19.0.0.</p>
+<h3><code>options</code> [<code>--compact</code>] [<code>--installed</code>] [<em><code>formula</code></em> …]</h3>
+<p>Show install options specific to <em><code>formula</code></em>.</p>
+<p><code>--compact</code></p>
+<p>: Show all options on a single line separated by spaces.</p>
+<p><code>--installed</code></p>
+<p>: Show options for formulae that are currently installed.</p>
+<h3><code>outdated</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>List installed casks and formulae that have an updated version available. By<br>
+default, version information is displayed in interactive shells and suppressed<br>
+otherwise.</p>
+<p><code>-q</code>, <code>--quiet</code></p>
+<p>: List only the names of outdated kegs (takes precedence over <code>--verbose</code>).</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Include detailed version information.</p>
+<p><code>--formula</code></p>
+<p>: List only outdated formulae.</p>
+<p><code>--cask</code></p>
+<p>: List only outdated casks.</p>
+<p><code>--json</code></p>
+<p>: Print outdated formulae and casks in JSON format. The default and only<br>
+supported version is <code>v2</code>.</p>
+<p><code>--minimum-version</code></p>
+<p>: Only list a named formula or cask with an installed version below the given<br>
+minimum version.</p>
+<p><code>--vulnerable</code></p>
+<p>: Only list outdated formulae with open vulnerabilities from OSV.dev. Stop if<br>
+any candidate cannot be reliably scanned. Implies <code>--formula</code>.</p>
+<p><code>--severity</code></p>
+<p>: Only select findings at or above <code>low</code>, <code>medium</code>, <code>high</code> or <code>critical</code>.</p>
+<p><code>--fetch-HEAD</code></p>
+<p>: Fetch the upstream repository to detect if the HEAD installation of the<br>
+formula is outdated. Otherwise, the repository’s HEAD will only be checked for<br>
+updates when a new stable or development version has been released.</p>
+<p><code>-g</code>, <code>--greedy</code></p>
+<p>: Also include outdated casks with <code>version :latest</code> and <code>auto_updates true</code><br>
+casks that would otherwise be skipped. Enabled by default if<br>
+<code>$HOMEBREW_UPGRADE_GREEDY</code> is set.</p>
+<p><code>--greedy-latest</code></p>
+<p>: Also include outdated casks including those with <code>version :latest</code>.</p>
+<p><code>--greedy-auto-updates</code></p>
+<p>: Also include outdated <code>auto_updates true</code> casks that would otherwise be<br>
+skipped.</p>
+<h3><code>pin</code> [<code>--formula</code>] [<code>--cask</code>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Pin the specified package, preventing it from being upgraded when issuing the<br>
+<code>brew upgrade</code> <em><code>formula</code></em> or <em><code>cask</code></em> command. See also <code>unpin</code>.</p>
+<p><em>Note:</em> Other packages which depend on newer versions of a pinned formula might<br>
+not install or run correctly. Pinned casks with <code>auto_updates true</code> may update<br>
+themselves outside Homebrew.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>postinstall</code>, <code>post_install</code> <em><code>installed_formula</code></em> […]</h3>
+<p>Rerun the post-install steps for <em><code>formula</code></em>.</p>
+<h3><code>pyenv-sync</code></h3>
+<p>Create symlinks for Homebrew’s installed Python versions in <code>~/.pyenv/versions</code>.</p>
+<p>Note that older patch version symlinks will be created and linked to the minor<br>
+version so e.g. Python 3.11.0 will also be symlinked to 3.11.3.</p>
+<h3><code>rbenv-sync</code></h3>
+<p>Create symlinks for Homebrew’s installed Ruby versions in <code>~/.rbenv/versions</code>.</p>
+<p>Note that older version symlinks will also be created so e.g. Ruby 3.2.1 will<br>
+also be symlinked to 3.2.0.</p>
+<h3><code>readall</code> [<em><code>options</code></em>] [<em><code>tap</code></em> …]</h3>
+<p>Import all items from the specified <em><code>tap</code></em>, or from all installed taps if none<br>
+is provided. This can be useful for debugging issues across all items when<br>
+making significant changes to <code>formula.rb</code>, testing the performance of loading<br>
+all items or checking if any current formulae/casks have Ruby issues.</p>
+<p><code>--os</code></p>
+<p>: Read using the given operating system. (Pass <code>all</code> to simulate all operating<br>
+systems.)</p>
+<p><code>--arch</code></p>
+<p>: Read using the given CPU architecture. (Pass <code>all</code> to simulate all<br>
+architectures.)</p>
+<p><code>--aliases</code></p>
+<p>: Verify any alias symlinks in each tap.</p>
+<p><code>--syntax</code></p>
+<p>: Syntax-check all of Homebrew’s Ruby files (if no <em><code>tap</code></em> is passed).</p>
+<p><code>--no-simulate</code></p>
+<p>: Don’t simulate other system configurations when checking formulae and casks.</p>
+<h3><code>reinstall</code> [<em><code>options</code></em>] <em><code>formula</code></em>|<em><code>cask</code></em> […]</h3>
+<p>Uninstall and then reinstall a <em><code>formula</code></em> or <em><code>cask</code></em> using the same options it<br>
+was originally installed with, plus any appended options specific to a<br>
+<em><code>formula</code></em>.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK</code> is set, <code>brew upgrade</code> or <code>brew reinstall</code> will be run for outdated dependents and dependents with broken<br>
+linkage, respectively.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALL_CLEANUP</code> is set, <code>brew cleanup</code> will then be run<br>
+for the reinstalled formulae and casks or, every 30 days, for all packages.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: If brewing fails, open an interactive debugging session with access to IRB or<br>
+a shell inside the temporary build directory.</p>
+<p><code>--display-times</code></p>
+<p>: Print install times for each package at the end of the run. Enabled by default<br>
+if <code>$HOMEBREW_DISPLAY_INSTALL_TIMES</code> is set.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Install without checking for previously installed keg-only or non-migrated<br>
+versions.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print the verification and post-install steps.</p>
+<p><code>-y</code>, <code>--no-ask</code></p>
+<p>: Do not ask for confirmation before downloading and reinstalling. Ask mode is<br>
+the default. Enabled by default if <code>$HOMEBREW_NO_ASK</code> is set.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>-s</code>, <code>--build-from-source</code></p>
+<p>: Compile <em><code>formula</code></em> from source even if a bottle is available.</p>
+<p><code>-i</code>, <code>--interactive</code></p>
+<p>: Download and patch <em><code>formula</code></em>, then open a shell. This allows the user to run<br>
+<code>./configure --help</code> and otherwise determine how to turn the software package<br>
+into a Homebrew package. If <em><code>formula</code></em> has a <code>fetch</code> block, first open a<br>
+shell with network access after it runs.</p>
+<p><code>--force-bottle</code></p>
+<p>: Install from a bottle if it exists for the current or newest version of macOS,<br>
+even if it would not normally be used for installation.</p>
+<p><code>--keep-tmp</code></p>
+<p>: Retain the temporary files created during installation.</p>
+<p><code>--debug-symbols</code></p>
+<p>: Generate debug symbols on build. Source will be retained in a cache directory.</p>
+<p><code>-g</code>, <code>--git</code></p>
+<p>: Create a Git repository, useful for creating patches to the software.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<p><code>--[no-]binaries</code></p>
+<p>: Disable/enable linking of helper executables (default: enabled).</p>
+<p><code>--require-sha</code></p>
+<p>: Require all casks to have a checksum.</p>
+<p><code>--adopt</code></p>
+<p>: Adopt existing artifacts in the destination that are identical to those being<br>
+installed. Cannot be combined with <code>--force</code>.</p>
+<p><code>--skip-cask-deps</code></p>
+<p>: Skip installing cask dependencies.</p>
+<p><code>--zap</code></p>
+<p>: For use with <code>brew reinstall --cask</code>. Remove all files associated with a cask.<br>
+<em>May remove files which are shared between applications.</em></p>
+<h3><code>sandbox-exec</code> [<code>--deny-network</code>] <em><code>writable-path</code></em> [<code>--</code>] <em><code>command</code></em> [<em><code>args</code></em> …]</h3>
+<p>Run <em><code>command</code></em> in Homebrew’s sandbox, allowing writes to <em><code>writable-path</code></em> and<br>
+Homebrew’s temporary and cache directories.</p>
+<p>Example: <code>brew sandbox-exec . -- make test</code></p>
+<p><code>--deny-network</code></p>
+<p>: Deny network access from inside the sandbox.</p>
+<h3><code>search</code>, <code>-S</code> [<em><code>options</code></em>] <em><code>text</code></em>|<code>/</code><em><code>regex</code></em><code>/</code> […]</h3>
+<p>Perform a substring search of cask tokens and formula names for <em><code>text</code></em>. If<br>
+<em><code>text</code></em> is flanked by slashes, it is interpreted as a regular expression.</p>
+<p><code>--formula</code></p>
+<p>: Search for formulae.</p>
+<p><code>--cask</code></p>
+<p>: Search for casks.</p>
+<p><code>--desc</code></p>
+<p>: Search for formulae with a description matching <em><code>text</code></em> and casks with a name<br>
+or description matching <em><code>text</code></em>.</p>
+<p><code>--pull-request</code></p>
+<p>: Search for GitHub pull requests containing <em><code>text</code></em>.</p>
+<p><code>--open</code></p>
+<p>: Search for only open GitHub pull requests.</p>
+<p><code>--closed</code></p>
+<p>: Search for only closed GitHub pull requests.</p>
+<p><code>--alpine</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--repology</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--macports</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--fink</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--opensuse</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--fedora</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--archlinux</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--debian</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<p><code>--ubuntu</code></p>
+<p>: Search for <em><code>text</code></em> in the given database.</p>
+<h3><code>services</code> [<em><code>subcommand</code></em>]</h3>
+<p>Manage background services with macOS’ <code>launchctl</code>(1) daemon manager or Linux’s<br>
+<code>systemctl</code>(1) service manager.</p>
+<p>If <code>sudo</code> is passed, operate on <code>/Library/LaunchDaemons</code> or<br>
+<code>/usr/lib/systemd/system</code> (started at boot). Otherwise, operate on<br>
+<code>~/Library/LaunchAgents</code> or <code>~/.config/systemd/user</code> (started at login).</p>
+<p>Services started with <code>sudo</code> will run as root unless configured otherwise.<br>
+Running <code>brew</code> with <code>sudo</code> also trusts the Homebrew prefix owner to run<br>
+arbitrary code as root: they can modify <code>brew</code> itself and the code it loads.<br>
+Only use <code>sudo</code> if you trust the prefix owner and the service software.</p>
+<p>Environment variables can be added or overridden for a service by creating<br>
+<code>$HOMEBREW_USER_CONFIG_HOME/services/&lt;formula&gt;.env</code> (defaults to<br>
+<code>~/.homebrew/services/&lt;formula&gt;.env</code>). The file uses <code>KEY=value</code> format, one per<br>
+line; lines starting with <code>#</code> are comments. Changes take effect on the next<br>
+<code>brew services restart</code> and persist across upgrades.</p>
+<p><code>--sudo-service-user</code></p>
+<p>: When run as root on macOS, run the service(s) as this user.</p>
+<p>[<code>sudo</code>] <code>brew services stop</code> [<code>--keep</code>] [<code>--no-wait</code>|<code>--max-wait=</code>] (<em><code>formula</code></em>|<code>--all</code>)</p>
+<p>: Stop the service <em><code>formula</code></em> immediately and unregister it from launching at<br>
+login (or boot), unless <code>--keep</code> is specified.</p>
+<p><code>--max-wait</code></p>
+<p>: Wait at most this many seconds for <code>stop</code> to finish stopping a service.<br>
+Defaults to 60. Set this to zero (0) seconds to wait indefinitely.</p>
+<p><code>--no-wait</code></p>
+<p>: Don’t wait for <code>stop</code> to finish stopping the service.</p>
+<p><code>--keep</code></p>
+<p>: When stopped, don’t unregister the service from launching at login (or boot).</p>
+<p><code>--all</code></p>
+<p>: Stop all services and unregister them from launching at login (or boot),<br>
+unless <code>--keep</code> is specified.</p>
+<p>[<code>sudo</code>] <code>brew services start</code> (<em><code>formula</code></em>|<code>--all</code>) [<code>--file=</code>]</p>
+<p>: Start the service <em><code>formula</code></em> immediately and register it to launch at login<br>
+(or boot).</p>
+<p><code>--file</code></p>
+<p>: Use the service file from this location to <code>start</code> the service.</p>
+<p><code>--all</code></p>
+<p>: Start all services and register them to launch at login (or boot).</p>
+<p>[<code>sudo</code>] <code>brew services run</code> (<em><code>formula</code></em>|<code>--all</code>) [<code>--file=</code>]</p>
+<p>: Run the service <em><code>formula</code></em> without registering to launch at login (or boot).</p>
+<p><code>--file</code></p>
+<p>: Use the service file from this location to <code>run</code> the service.</p>
+<p><code>--all</code></p>
+<p>: Run all services without registering them to launch at login (or boot).</p>
+<p>[<code>sudo</code>] <code>brew services restart</code> (<em><code>formula</code></em>|<code>--all</code>) [<code>--file=</code>]</p>
+<p>: Stop (if necessary) and start the service <em><code>formula</code></em> immediately and register<br>
+it to launch at login (or boot).</p>
+<p><code>--file</code></p>
+<p>: Use the service file from this location to <code>start</code> the service.</p>
+<p><code>--all</code></p>
+<p>: Restart all services.</p>
+<p>[<code>sudo</code>] <code>brew services</code> [<code>list</code>] [<code>--json</code>] [<code>--debug</code>]</p>
+<p>: List information about all managed services for the current user (or root).<br>
+Provides more output from Homebrew and <code>launchctl</code>(1) or <code>systemctl</code>(1) if run<br>
+with <code>--debug</code>.</p>
+<p><code>--json</code></p>
+<p>: Output as JSON.</p>
+<p>[<code>sudo</code>] <code>brew services kill</code> (<em><code>formula</code></em>|<code>--all</code>)</p>
+<p>: Stop the service <em><code>formula</code></em> immediately but keep it registered to launch at<br>
+login (or boot).</p>
+<p><code>--all</code></p>
+<p>: Stop all services immediately but keep them registered to launch at login (or<br>
+boot).</p>
+<p>[<code>sudo</code>] <code>brew services info</code> (<em><code>formula</code></em>|<code>--all</code>) [<code>--json</code>]</p>
+<p>: List all managed services for the current user (or root).</p>
+<p><code>--all</code></p>
+<p>: List all managed services.</p>
+<p><code>--json</code></p>
+<p>: Output as JSON.</p>
+<p>[<code>sudo</code>] <code>brew services cleanup</code></p>
+<p>: Remove all unused services.</p>
+<h3><code>setup-ruby</code> [<em><code>command</code></em> …]</h3>
+<p>Installs and configures Homebrew’s Ruby. If <code>command</code> is passed, it will only<br>
+run Bundler if necessary for that command.</p>
+<h3><code>shellenv</code> [<em><code>shell</code></em> …]</h3>
+<p>Valid shells: bash|csh|fish|pwsh|sh|tcsh|zsh</p>
+<p>Print export statements. When run in a shell, this installation of Homebrew will<br>
+be added to your <code>$PATH</code>, <code>$MANPATH</code>, and <code>$INFOPATH</code>.</p>
+<p>The variables <code>$HOMEBREW_PREFIX</code>, <code>$HOMEBREW_CELLAR</code> and <code>$HOMEBREW_REPOSITORY</code><br>
+are also exported to avoid querying them multiple times. To help guarantee<br>
+idempotence, this command produces no output when Homebrew’s <code>bin</code> and <code>sbin</code><br>
+directories are first and second respectively in your <code>$PATH</code>. Consider adding<br>
+evaluation of this command’s output to your dotfiles (e.g. <code>~/.bash_profile</code> or<br>
+<code>~/.zprofile</code> on macOS and <code>~/.bashrc</code> or <code>~/.zshrc</code> on Linux) with e.g.: <code>eval &quot;$(brew shellenv zsh)&quot;</code> or <code>eval &quot;$(brew shellenv bash)&quot;</code></p>
+<p>The shell should be specified explicitly with a supported shell name parameter<br>
+but will be detected automatically if not provided (but this may not be<br>
+correct). Unknown shells will output POSIX exports.</p>
+<h3><code>source</code> [<em><code>formula</code></em> …]</h3>
+<p>Open a <em><code>formula</code></em>‘s source repository in a browser, or open Homebrew’s own<br>
+repository if no argument is provided.</p>
+<p>The repository URL is determined from the formula’s head URL, stable URL, or<br>
+homepage. Supports GitHub, GitLab, Bitbucket, Codeberg and SourceHut<br>
+repositories.</p>
+<h3><code>tab</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Edit tab information for installed formulae or casks.</p>
+<p>This can be useful when you want to control whether an installed formula should<br>
+be removed by <code>brew autoremove</code>. To prevent removal, mark the formula as<br>
+installed on request; to allow removal, mark the formula as not installed on<br>
+request.</p>
+<p><code>--installed-on-request</code></p>
+<p>: Mark <em><code>installed_formula</code></em> or <em><code>installed_cask</code></em> as installed on request.</p>
+<p><code>--no-installed-on-request</code></p>
+<p>: Mark <em><code>installed_formula</code></em> or <em><code>installed_cask</code></em> as not installed on request.</p>
+<p><code>--formula</code></p>
+<p>: Only mark formulae.</p>
+<p><code>--cask</code></p>
+<p>: Only mark casks.</p>
+<h3><code>tap</code> [<em><code>options</code></em>] [<em><code>user</code></em><code>/</code><em><code>repo</code></em>] [<em><code>URL</code></em>]</h3>
+<p>Tap a repository containing formulae, casks, or external commands. If no<br>
+arguments are provided, list all installed taps.</p>
+<p>With <em><code>URL</code></em> unspecified, tap a repository from GitHub using HTTPS. Since so<br>
+many taps are hosted on GitHub, this command is a shortcut for:</p>
+<p><code>brew tap</code> <em><code>user</code></em><code>/</code><em><code>repo</code></em> <code>https://github.com/</code><em><code>user</code></em><code>/homebrew-</code><em><code>repo</code></em></p>
+<p>With <em><code>URL</code></em> specified, tap a repository from anywhere, using any transport<br>
+protocol that <code>git</code>(1) handles. Unlike the one-argument form of <code>tap</code> which<br>
+simplifies things, the two-argument form makes no assumptions, so taps can be<br>
+cloned from places other than GitHub and using protocols other than HTTPS, e.g.<br>
+SSH, git, HTTP, FTP(S), rsync.</p>
+<p><code>--custom-remote</code></p>
+<p>: Install or change a tap with a custom remote. Useful for mirrors.</p>
+<p><code>--repair</code></p>
+<p>: Add missing symlinks to tap manpages and shell completions. Correct git remote<br>
+refs for any taps where upstream HEAD branch has been renamed.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Force install core taps even under API mode.</p>
+<h3><code>tap-info</code> [<code>--installed</code>] [<code>--json</code>] [<em><code>tap</code></em> …]</h3>
+<p>Show detailed information about one or more *<code>tap</code>*s. If no <em><code>tap</code></em> names are<br>
+provided, display brief statistics for all installed taps.</p>
+<p><code>--installed</code></p>
+<p>: Show information on each installed tap.</p>
+<p><code>--json</code></p>
+<p>: Print a JSON representation of <em><code>tap</code></em>. Currently the default and only<br>
+accepted value for <em><code>version</code></em> is <code>v1</code>. See the docs for examples of using the<br>
+JSON output: <a href="https://docs.brew.sh/Querying-Brew">https://docs.brew.sh/Querying-Brew</a></p>
+<h3><code>trust</code> [<em><code>options</code></em>] [<em><code>target</code></em> …]</h3>
+<p>Trust non-official tap formulae, casks or commands so Homebrew may load them.<br>
+Trusted entries are stored in <code>${XDG_CONFIG_HOME}/homebrew/trust.json</code> if<br>
+<code>$XDG_CONFIG_HOME</code> is set or <code>~/.homebrew/trust.json</code> otherwise.</p>
+<p><code>--tap</code></p>
+<p>: Trust the named tap.</p>
+<p><code>--formula</code></p>
+<p>: Trust the named formula.</p>
+<p><code>--cask</code></p>
+<p>: Trust the named cask.</p>
+<p><code>--command</code></p>
+<p>: Trust the named external command.</p>
+<p><code>--json</code></p>
+<p>: Print trusted entries as JSON. A <em><code>version</code></em> number is required. The only<br>
+accepted value for <em><code>version</code></em> is <code>v1</code>.</p>
+<h3><code>unalias</code> <em><code>alias</code></em> […]</h3>
+<p>Remove aliases.</p>
+<h3><code>uninstall</code>, <code>remove</code>, <code>rm</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Uninstall a <em><code>formula</code></em> or <em><code>cask</code></em>.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Delete all installed versions of <em><code>formula</code></em>. Uninstall even if <em><code>cask</code></em> is<br>
+not installed, overwrite existing files and ignore errors when removing files.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Show what would be uninstalled and autoremoved, but do not actually remove<br>
+anything.</p>
+<p><code>--zap</code></p>
+<p>: Remove all files associated with a <em><code>cask</code></em>. <em>May remove files which are<br>
+shared between applications.</em></p>
+<p><code>--ignore-dependencies</code></p>
+<p>: Don’t fail uninstall, even if <em><code>formula</code></em> is a dependency of any installed<br>
+formulae.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>unlink</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Remove symlinks for <em><code>formula</code></em> or <em><code>cask</code></em> from Homebrew’s prefix. This can be<br>
+useful for temporarily disabling a formula: <code>brew unlink</code> <em><code>formula</code></em> <code>&amp;&amp;</code><br>
+<em><code>commands</code></em> <code>&amp;&amp; brew link</code> <em><code>formula</code></em></p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: List files which would be unlinked without actually unlinking or deleting any<br>
+files.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>unpin</code> [<code>--formula</code>] [<code>--cask</code>] <em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> […]</h3>
+<p>Unpin the specified package, allowing it to be upgraded by <code>brew upgrade</code><br>
+<em><code>formula</code></em> or <em><code>cask</code></em>. See also <code>pin</code>.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>untap</code> [<code>--force</code>] <em><code>tap</code></em> […]</h3>
+<p>Remove a tapped formula repository.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Uninstall all formulae and casks from this tap with <code>--force</code> before<br>
+untapping.</p>
+<h3><code>untrust</code> [<em><code>options</code></em>] [<em><code>target</code></em> …]</h3>
+<p>Stop trusting non-official tap formulae, casks or commands. Trusted entries are<br>
+stored in <code>${XDG_CONFIG_HOME}/homebrew/trust.json</code> if <code>$XDG_CONFIG_HOME</code> is set<br>
+or <code>~/.homebrew/trust.json</code> otherwise.</p>
+<p><code>--tap</code></p>
+<p>: Untrust the named tap.</p>
+<p><code>--formula</code></p>
+<p>: Untrust the named formula.</p>
+<p><code>--cask</code></p>
+<p>: Untrust the named cask.</p>
+<p><code>--command</code></p>
+<p>: Untrust the named external command.</p>
+<h3><code>update</code>, <code>up</code> [<em><code>options</code></em>]</h3>
+<p>Fetch the newest version of Homebrew and all formulae from GitHub using <code>git</code>(1)<br>
+and perform any necessary migrations.</p>
+<p><code>--auto-update</code></p>
+<p>: Run on auto-updates (e.g. before <code>brew install</code>). Skips some slower steps.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Always do a slower, full update check (even if unnecessary).</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print the directories checked and <code>git</code> operations performed.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: Display a trace of all shell commands as they are executed.</p>
+<h3><code>update-if-needed</code></h3>
+<p>Runs <code>brew update --auto-update</code> only if needed. This is a good replacement for<br>
+<code>brew update</code> in scripts where you want the no-op case to be both possible and<br>
+really fast.</p>
+<h3><code>update-reset</code> [<em><code>repository</code></em> …]</h3>
+<p>Fetch and reset Homebrew and all tap repositories (or any specified<br>
+<em><code>repository</code></em>) using <code>git</code>(1) to their latest <code>origin/HEAD</code>.</p>
+<p><em>Note:</em> this will destroy all your uncommitted or committed changes.</p>
+<h3><code>upgrade</code> [<em><code>options</code></em>] [<em><code>installed_formula</code></em>|<em><code>installed_cask</code></em> …]</h3>
+<p>Upgrade outdated, unpinned packages using the same options they were originally<br>
+installed with, plus any appended brew formula options. If <em><code>cask</code></em> or<br>
+<em><code>formula</code></em> are specified, upgrade only the given <em><code>cask</code></em> or <em><code>formula</code></em><br>
+(unless they are pinned; see <code>pin</code>, <code>unpin</code>).</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK</code> is set, <code>brew upgrade</code> or <code>brew reinstall</code> will be run for outdated dependents and dependents with broken<br>
+linkage, respectively.</p>
+<p>Unless <code>$HOMEBREW_NO_INSTALL_CLEANUP</code> is set, <code>brew cleanup</code> will then be run<br>
+for the upgraded formulae and casks or, every 30 days, for all packages.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: If brewing fails, open an interactive debugging session with access to IRB or<br>
+a shell inside the temporary build directory.</p>
+<p><code>--display-times</code></p>
+<p>: Print install times for each package at the end of the run. Enabled by default<br>
+if <code>$HOMEBREW_DISPLAY_INSTALL_TIMES</code> is set.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Install formulae without checking for previously installed keg-only or<br>
+non-migrated versions. When installing casks, overwrite existing files<br>
+(binaries and symlinks are excluded, unless originally from the same cask).</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print the verification and post-install steps.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Show what would be upgraded, but do not actually upgrade anything.</p>
+<p><code>--minimum-version</code></p>
+<p>: Only upgrade a named formula or cask with an installed version below the given<br>
+minimum version.</p>
+<p><code>--vulnerable</code></p>
+<p>: Only select outdated formulae with open vulnerabilities from OSV.dev. Stop if<br>
+any candidate cannot be reliably scanned. Implies <code>--formula</code>; dependencies<br>
+and dependants may also be upgraded. The available version is not guaranteed<br>
+to fix every finding.</p>
+<p><code>--severity</code></p>
+<p>: Only select findings at or above <code>low</code>, <code>medium</code>, <code>high</code> or <code>critical</code>.</p>
+<p><code>-y</code>, <code>--no-ask</code></p>
+<p>: Do not ask for confirmation before downloading and upgrading. Ask mode is the<br>
+default. Enabled by default if <code>$HOMEBREW_NO_ASK</code> is set.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae. If no named arguments are specified,<br>
+upgrade only outdated formulae.</p>
+<p><code>-s</code>, <code>--build-from-source</code></p>
+<p>: Compile <em><code>formula</code></em> from source even if a bottle is available.</p>
+<p><code>-i</code>, <code>--interactive</code></p>
+<p>: Download and patch <em><code>formula</code></em>, then open a shell. This allows the user to run<br>
+<code>./configure --help</code> and otherwise determine how to turn the software package<br>
+into a Homebrew package. If <em><code>formula</code></em> has a <code>fetch</code> block, first open a<br>
+shell with network access after it runs.</p>
+<p><code>--force-bottle</code></p>
+<p>: Install from a bottle if it exists for the current or newest version of macOS,<br>
+even if it would not normally be used for installation.</p>
+<p><code>--fetch-HEAD</code></p>
+<p>: Fetch the upstream repository to detect if the HEAD installation of the<br>
+formula is outdated. Otherwise, the repository’s HEAD will only be checked for<br>
+updates when a new stable or development version has been released.</p>
+<p><code>--keep-tmp</code></p>
+<p>: Retain the temporary files created during installation.</p>
+<p><code>--debug-symbols</code></p>
+<p>: Generate debug symbols on build. Source will be retained in a cache directory.</p>
+<p><code>--overwrite</code></p>
+<p>: Delete files that already exist in the prefix while linking.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks. If no named arguments are specified,<br>
+upgrade only outdated casks.</p>
+<p><code>--skip-cask-deps</code></p>
+<p>: Skip installing cask dependencies.</p>
+<p><code>--no-quit</code></p>
+<p>: Prevent running cask applications from being quit during upgrade. Enabled by<br>
+default if <code>$HOMEBREW_NO_UPGRADE_QUIT_CASKS</code> is set.</p>
+<p><code>-g</code>, <code>--greedy</code></p>
+<p>: Also include casks with <code>version :latest</code> and <code>auto_updates true</code> casks that<br>
+would otherwise be skipped. Enabled by default if <code>$HOMEBREW_UPGRADE_GREEDY</code><br>
+is set.</p>
+<p><code>--greedy-latest</code></p>
+<p>: Also include casks with <code>version :latest</code>.</p>
+<p><code>--greedy-auto-updates</code></p>
+<p>: Also include <code>auto_updates true</code> casks that would otherwise be skipped.</p>
+<p><code>--[no-]binaries</code></p>
+<p>: Disable/enable linking of helper executables (default: enabled).</p>
+<p><code>--require-sha</code></p>
+<p>: Require all casks to have a checksum.</p>
+<h3><code>uses</code> [<em><code>options</code></em>] <em><code>formula</code></em> […]</h3>
+<p>Show formulae and casks that specify <em><code>formula</code></em> as a dependency; that is, show<br>
+dependents of <em><code>formula</code></em>. When given multiple formula arguments, show the<br>
+intersection of formulae that use <em><code>formula</code></em>. By default, <code>uses</code> shows all<br>
+formulae and casks that specify <em><code>formula</code></em> as a required or recommended<br>
+dependency for their stable builds.</p>
+<p><em>Note:</em> <code>--missing</code> and <code>--skip-recommended</code> have precedence over <code>--include-*</code>.</p>
+<p><code>--recursive</code></p>
+<p>: Resolve more than one level of dependencies.</p>
+<p><code>--installed</code></p>
+<p>: Only list formulae and casks that are currently installed.</p>
+<p><code>--missing</code></p>
+<p>: Only list formulae and casks that are not currently installed.</p>
+<p><code>--include-implicit</code></p>
+<p>: Include formulae that have <em><code>formula</code></em> as an implicit dependency for<br>
+downloading and unpacking source files.</p>
+<p><code>--include-build</code></p>
+<p>: Include formulae that specify <em><code>formula</code></em> as a <code>:build</code> dependency.</p>
+<p><code>--include-test</code></p>
+<p>: Include formulae that specify <em><code>formula</code></em> as a <code>:test</code> dependency.</p>
+<p><code>--include-optional</code></p>
+<p>: Include formulae that specify <em><code>formula</code></em> as an <code>:optional</code> dependency.</p>
+<p><code>--skip-recommended</code></p>
+<p>: Skip all formulae that specify <em><code>formula</code></em> as a <code>:recommended</code> dependency.</p>
+<p><code>--formula</code></p>
+<p>: Include only formulae.</p>
+<p><code>--cask</code></p>
+<p>: Include only casks.</p>
+<h3><code>version-install</code> <em><code>formula</code></em>[@<em><code>version</code></em>] [<em><code>version</code></em>]</h3>
+<p>Extract a specific <em><code>version</code></em> of <em><code>formula</code></em> into a personal tap and install<br>
+it. The default tap is <em><code>user</code></em>/versions. <em><code>user</code></em> uses the GitHub username if<br>
+available and the local username otherwise.</p>
+<h3><code>vulns</code> [<em><code>options</code></em>] [<em><code>formula</code></em> …]</h3>
+<p>Check <em><code>formula</code></em> for known security vulnerabilities using the OSV.dev database.</p>
+<p>With no arguments, all installed formulae are checked. Casks and packages<br>
+installed by other package managers are not scanned.</p>
+<p><code>-d</code>, <code>--deps</code></p>
+<p>: Also check the dependencies of named formulae.</p>
+<p><code>--no-ignore-patches</code></p>
+<p>: Report vulnerabilities even when a formula patch resolves them.</p>
+<p><code>--brewfile</code></p>
+<p>: Check formulae listed in a Brewfile. Defaults to <code>./Brewfile</code>; use<br>
+<code>--brewfile=</code><em><code>path</code></em> to specify another.</p>
+<p><code>--fix-available</code></p>
+<p>: Only report vulnerabilities that have a released version fix available.<br>
+Shortcut for <code>--fix-type=released</code>.</p>
+<p><code>--no-fix-available</code></p>
+<p>: Only report vulnerabilities that do not have a released version fix available<br>
+(includes unreleased commit SHA patches). Shortcut for<br>
+<code>--fix-type=unreleased</code>.</p>
+<p><code>--fix-type</code></p>
+<p>: Filter findings by fix type: <code>released</code> (official version release), <code>patch</code><br>
+(unreleased commit SHA), <code>any</code> (either), <code>none</code> (neither), <code>unreleased</code> (no<br>
+released version fix).</p>
+<p><code>--list-skipped</code></p>
+<p>: List packages skipped due to missing or unsupported source URL.</p>
+<p><code>-s</code>, <code>--severity</code></p>
+<p>: Only report findings at or above: <code>low</code>, <code>medium</code>, <code>high</code>, <code>critical</code>.</p>
+<p><code>-m</code>, <code>--max-summary</code></p>
+<p>: Truncate summaries to <em><code>n</code></em> characters (default 60, 0 for no limit).</p>
+<p><code>-j</code>, <code>--json</code></p>
+<p>: Output findings and scan coverage as JSON. A complete scan does not guarantee<br>
+the absence of vulnerabilities.</p>
+<h3><code>which-formula</code> [<code>--explain</code>] <em><code>command</code></em> […]</h3>
+<p>Show which formula(e) provides the given command.</p>
+<p><code>--explain</code></p>
+<p>: Output explanation of how to get <em><code>command</code></em> by installing one of the<br>
+providing formulae.</p>
+<h3><code>--cache</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Display Homebrew’s download cache. See also <code>$HOMEBREW_CACHE</code>.</p>
+<p>If a <em><code>formula</code></em> or <em><code>cask</code></em> is provided, display the file or directory used to<br>
+cache it.</p>
+<p><code>--os</code></p>
+<p>: Show cache file for the given operating system. (Pass <code>all</code> to show cache<br>
+files for all operating systems.)</p>
+<p><code>--arch</code></p>
+<p>: Show cache file for the given CPU architecture. (Pass <code>all</code> to show cache<br>
+files for all architectures.)</p>
+<p><code>-s</code>, <code>--build-from-source</code></p>
+<p>: Show the cache file used when building from source.</p>
+<p><code>--force-bottle</code></p>
+<p>: Show the cache file used when pouring a bottle.</p>
+<p><code>--bottle-tag</code></p>
+<p>: Show the cache file used when pouring a bottle for the given tag.</p>
+<p><code>--HEAD</code></p>
+<p>: Show the cache file used when building from HEAD.</p>
+<p><code>--formula</code></p>
+<p>: Only show cache files for formulae.</p>
+<p><code>--cask</code></p>
+<p>: Only show cache files for casks.</p>
+<h3><code>--caskroom</code> [<em><code>cask</code></em> …]</h3>
+<p>Display Homebrew’s Caskroom path.</p>
+<p>If <em><code>cask</code></em> is provided, display the location in the Caskroom where <em><code>cask</code></em><br>
+would be installed, without any sort of versioned directory as the last path.</p>
+<h3><code>--cellar</code> [<em><code>formula</code></em> …]</h3>
+<p>Display Homebrew’s Cellar path. <em>Default:</em> <code>$(brew --prefix)/Cellar</code>, or if that<br>
+directory doesn’t exist, <code>$(brew --repository)/Cellar</code>.</p>
+<p>If <em><code>formula</code></em> is provided, display the location in the Cellar where <em><code>formula</code></em><br>
+would be installed, without any sort of versioned directory as the last path.</p>
+<h3><code>--env</code>, <code>environment</code> [<code>--shell=</code>] [<code>--plain</code>] [<em><code>formula</code></em> …]</h3>
+<p>Summarise Homebrew’s build environment as a plain list.</p>
+<p>If the command’s output is sent through a pipe and no shell is specified, the<br>
+list is formatted for export to <code>bash</code>(1) unless <code>--plain</code> is passed.</p>
+<p><code>--shell</code></p>
+<p>: Generate a list of environment variables for the specified shell, or<br>
+<code>--shell=auto</code> to detect the current shell.</p>
+<p><code>--plain</code></p>
+<p>: Generate plain output even when piped.</p>
+<h3><code>--prefix</code> [<code>--unbrewed</code>] [<code>--installed</code>] [<em><code>formula</code></em> …]</h3>
+<p>Display Homebrew’s install path. <em>Default:</em></p>
+<ul>
+<li>macOS ARM: <code>/opt/homebrew</code></li>
+<li>macOS Intel: <code>/usr/local</code></li>
+<li>Linux: <code>/home/linuxbrew/.linuxbrew</code></li>
+</ul>
+<p>If <em><code>formula</code></em> is provided, display the location where <em><code>formula</code></em> is or would<br>
+be installed.</p>
+<p>When invoked with <code>sudo</code>, this command trusts the Homebrew prefix owner to run<br>
+arbitrary code as root: they can modify <code>brew</code> itself and the code it loads.<br>
+Only use <code>sudo</code> if you trust the prefix owner.</p>
+<p><code>--unbrewed</code></p>
+<p>: List files in Homebrew’s prefix not installed by Homebrew.</p>
+<p><code>--installed</code></p>
+<p>: Outputs nothing and returns a failing status code if <em><code>formula</code></em> is not<br>
+installed.</p>
+<h3><code>--repository</code>, <code>--repo</code> [<em><code>tap</code></em> …]</h3>
+<p>Display where Homebrew’s Git repository is located.</p>
+<p>If <em><code>user</code></em><code>/</code><em><code>repo</code></em> are provided, display where tap <em><code>user</code></em><code>/</code><em><code>repo</code></em>’s<br>
+directory is located.</p>
+<h3><code>--taps</code></h3>
+<p>Display the path to Homebrew’s Taps directory.</p>
+<h3><code>--version</code>, <code>-v</code></h3>
+<p>Print the version numbers of Homebrew, Homebrew/homebrew-core and<br>
+Homebrew/homebrew-cask (if tapped) to standard output.</p>
+<h2>DEVELOPER COMMANDS</h2>
+<h3><code>audit</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Check <em><code>formula</code></em> or <em><code>cask</code></em> for Homebrew coding style violations. This should<br>
+be run before submitting a new formula or cask. If no <em><code>formula</code></em> or <em><code>cask</code></em><br>
+are provided, check all locally available formulae and casks and skip style<br>
+checks. Will exit with a non-zero status if any errors are found.</p>
+<p><code>--os</code></p>
+<p>: Audit the given operating system. (Pass <code>all</code> to audit all operating systems.)</p>
+<p><code>--arch</code></p>
+<p>: Audit the given CPU architecture. (Pass <code>all</code> to audit all architectures.)</p>
+<p><code>--strict</code></p>
+<p>: Run additional, stricter style checks.</p>
+<p><code>--git</code></p>
+<p>: Run additional, slower style checks that navigate the Git repository.</p>
+<p><code>--online</code></p>
+<p>: Run additional, slower style checks that require a network connection.</p>
+<p><code>--installed</code></p>
+<p>: Only check formulae and casks that are currently installed.</p>
+<p><code>--new</code></p>
+<p>: Run various additional style checks to determine if a new formula or cask is<br>
+eligible for Homebrew. This should be used when creating new formulae or casks<br>
+and implies <code>--strict</code> and <code>--online</code>.</p>
+<p><code>--changed</code></p>
+<p>: Check files that were changed from the <code>main</code> branch.</p>
+<p><code>--tap</code></p>
+<p>: Check formulae and casks within the given tap, specified as<br>
+<em><code>user</code></em><code>/</code><em><code>repo</code></em>.</p>
+<p><code>--fix</code></p>
+<p>: Fix style violations automatically using RuboCop’s auto-correct feature. When<br>
+passed with <code>--online</code> for casks, also correct the <code>depends_on macos:</code> stanza<br>
+and the case of artifact stanzas.</p>
+<p><code>--display-filename</code></p>
+<p>: Prefix every line of output with the file or formula name being audited, to<br>
+make output easy to grep.</p>
+<p><code>--skip-style</code></p>
+<p>: Skip running non-RuboCop style checks. Useful if you plan on running <code>brew style</code> separately. Enabled by default unless a formula is specified by name.</p>
+<p><code>-D</code>, <code>--audit-debug</code></p>
+<p>: Enable debugging and profiling of audit methods.</p>
+<p><code>--only</code></p>
+<p>: Specify a comma-separated <em><code>method</code></em> list to only run the methods named<br>
+<code>audit_</code><em><code>method</code></em>.</p>
+<p><code>--except</code></p>
+<p>: Specify a comma-separated <em><code>method</code></em> list to skip running the methods named<br>
+<code>audit_</code><em><code>method</code></em>.</p>
+<p><code>--only-cops</code></p>
+<p>: Specify a comma-separated <em><code>cops</code></em> list to check for violations of only the<br>
+listed RuboCop cops.</p>
+<p><code>--except-cops</code></p>
+<p>: Specify a comma-separated <em><code>cops</code></em> list to skip checking for violations of the<br>
+listed RuboCop cops.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>benchmark</code> [<code>--exec</code>] [<code>--runs=</code>] <em><code>formula</code></em> […]</h3>
+<p>Benchmark this <code>brew</code> with <code>hyperfine</code>, installing <code>hyperfine</code> first if it is<br>
+missing. Each of the metadata-cold, archive-cold, archive-warm and fully-warm<br>
+<code>brew install</code> workloads is measured separately, as are the metadata-cold,<br>
+archive-cold and archive-warm <code>brew fetch</code> workloads for each of 1, 10, 50 and<br>
+100 *<code>formula</code>*e that are available: pass 100 *<code>formula</code>*e for full coverage and<br>
+fewer for a shorter run.</p>
+<p>The first <em><code>formula</code></em> is used for the install workloads: its dependencies are<br>
+installed once up front and left behind. All *<code>formula</code>*e must initially be<br>
+uninstalled and the archive-cold workloads re-download every bottle in the<br>
+batch. Mean wall times and <code>$HOMEBREW_PHASE_TIMINGS</code> phase totals are printed<br>
+and written to <code>benchmark/results.json</code>.</p>
+<p><code>--exec</code></p>
+<p>: Run <code>hyperfine</code> with the arguments given after <code>--</code> instead of Homebrew’s own<br>
+workloads, e.g. <code>brew benchmark --exec -- 'brew --version'</code>.</p>
+<p><code>--runs</code></p>
+<p>: Number of repetitions of each workload. Defaults to 3.</p>
+<h3><code>bottle</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em>|<em><code>file</code></em> […]</h3>
+<p>Generate a bottle (binary package) from a formula that was installed with<br>
+<code>--build-bottle</code>. If the formula specifies a rebuild version, it will be<br>
+incremented in the generated DSL. Passing <code>--keep-old</code> will attempt to keep it<br>
+at its original value, while <code>--no-rebuild</code> will remove it.</p>
+<p><code>--skip-relocation</code></p>
+<p>: Do not check if the bottle can be marked as relocatable.</p>
+<p><code>--force-core-tap</code></p>
+<p>: Build a bottle even if <em><code>formula</code></em> is not in <code>homebrew/core</code> or any installed<br>
+taps.</p>
+<p><code>--no-rebuild</code></p>
+<p>: If the formula specifies a rebuild version, remove it from the generated DSL.</p>
+<p><code>--keep-old</code></p>
+<p>: If the formula specifies a rebuild version, attempt to preserve its value in<br>
+the generated DSL.</p>
+<p><code>--json</code></p>
+<p>: Write bottle information to a JSON file, which can be used as the value for<br>
+<code>--merge</code>.</p>
+<p><code>--merge</code></p>
+<p>: Generate an updated bottle block for a formula and optionally merge it into<br>
+the formula file. Instead of a formula name, requires the path to a JSON file<br>
+generated with <code>brew bottle --json</code> <em><code>formula</code></em>.</p>
+<p><code>--write</code></p>
+<p>: Write changes to the formula file. A new commit will be generated unless<br>
+<code>--no-commit</code> is passed.</p>
+<p><code>--no-commit</code></p>
+<p>: When passed with <code>--write</code>, a new commit will not generated after writing<br>
+changes to the formula file.</p>
+<p><code>--only-json-tab</code></p>
+<p>: When passed with <code>--json</code>, the tab will be written to the JSON file but not<br>
+the bottle.</p>
+<p><code>--no-all-checks</code></p>
+<p>: Don’t try to create an <code>all</code> bottle or stop a no-change upload.</p>
+<p><code>--root-url</code></p>
+<p>: Use the specified <em><code>URL</code></em> as the root of the bottle’s URL instead of<br>
+Homebrew’s default.</p>
+<p><code>--root-url-using</code></p>
+<p>: Use the specified download strategy class for downloading the bottle’s URL<br>
+instead of Homebrew’s default.</p>
+<h3><code>bump</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Displays out-of-date packages and the latest version available. If the returned<br>
+current and livecheck versions differ or when querying specific packages, also<br>
+displays whether a pull request has been opened with the URL.</p>
+<p><code>--full-name</code></p>
+<p>: Print formulae/casks with fully-qualified names.</p>
+<p><code>--no-pull-requests</code></p>
+<p>: Do not retrieve pull requests from GitHub.</p>
+<p><code>--no-autobump</code></p>
+<p>: Ignore formulae/casks in autobump list (official repositories only).</p>
+<p><code>--formula</code></p>
+<p>: Check only formulae.</p>
+<p><code>--cask</code></p>
+<p>: Check only casks.</p>
+<p><code>--repology</code></p>
+<p>: Use Repology to check for outdated packages.</p>
+<p><code>--tap</code></p>
+<p>: Check formulae and casks within the given tap, specified as<br>
+<em><code>user</code></em><code>/</code><em><code>repo</code></em>.</p>
+<p><code>--installed</code></p>
+<p>: Check formulae and casks that are currently installed.</p>
+<p><code>--no-fork</code></p>
+<p>: Don’t try to fork the repository.</p>
+<p><code>--open-pr</code></p>
+<p>: Open a pull request for the new version if none have been opened yet.</p>
+<p><code>--write-pr-to</code></p>
+<p>: With <code>--formula</code> or <code>--cask</code>, write one JSON file per proposed pull request in<br>
+<em><code>directory</code></em> for later publication.</p>
+<p><code>--start-with</code></p>
+<p>: Letter or word that the list of package results should alphabetically follow.</p>
+<p><code>--bump-synced</code></p>
+<p>: Bump additional formulae marked as synced with the given formulae.</p>
+<h3><code>bump-cask-pr</code> [<em><code>options</code></em>] <em><code>cask</code></em></h3>
+<p>Create a pull request to update <em><code>cask</code></em> with a new version.</p>
+<p>A best effort to determine the <em><code>SHA-256</code></em> will be made if the value is not<br>
+supplied by the user.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Print what would be done rather than doing it.</p>
+<p><code>--write-pr-to</code></p>
+<p>: Write the proposed cask changes and pull request details as JSON in<br>
+<em><code>directory</code></em> for publication in a separate step.</p>
+<p><code>--write-only</code></p>
+<p>: Make the expected file modifications without taking any Git actions.</p>
+<p><code>--commit</code></p>
+<p>: When passed with <code>--write-only</code>, generate a new commit after writing changes<br>
+to the cask file.</p>
+<p><code>--no-audit</code></p>
+<p>: Don’t run <code>brew audit</code> before opening the PR.</p>
+<p><code>--no-style</code></p>
+<p>: Don’t run <code>brew style --fix</code> before opening the PR.</p>
+<p><code>--no-browse</code></p>
+<p>: Print the pull request URL instead of opening in a browser.</p>
+<p><code>--no-fork</code></p>
+<p>: Don’t try to fork the repository.</p>
+<p><code>--version</code></p>
+<p>: Specify the new <em><code>version</code></em> for the cask.</p>
+<p><code>--version-arm</code></p>
+<p>: Specify the new cask <em><code>version</code></em> for macOS on ARM.</p>
+<p><code>--version-intel</code></p>
+<p>: Specify the new cask <em><code>version</code></em> for macOS on Intel.</p>
+<p><code>--version-linux-arm</code></p>
+<p>: Specify the new cask <em><code>version</code></em> for Linux on ARM.</p>
+<p><code>--version-linux-intel</code></p>
+<p>: Specify the new cask <em><code>version</code></em> for Linux on Intel.</p>
+<p><code>--message</code></p>
+<p>: Prepend <em><code>message</code></em> to the default pull request message.</p>
+<p><code>--url</code></p>
+<p>: Specify the <em><code>URL</code></em> for the new download.</p>
+<p><code>--sha256</code></p>
+<p>: Specify the <em><code>SHA-256</code></em> checksum of the new download.</p>
+<p><code>--fork-org</code></p>
+<p>: Use the specified GitHub organisation for forking.</p>
+<h3><code>bump-compatibility-version</code> [<em><code>options</code></em>] <em><code>formula</code></em> […]</h3>
+<p>Create a commit to increment the compatibility_version of <em><code>formula</code></em>. If no<br>
+compatibility_version is present, “compatibility_version 1” will be added.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Print what would be done rather than doing it.</p>
+<p><code>--write-only</code></p>
+<p>: Make the expected file modifications without taking any Git actions.</p>
+<p><code>--message</code></p>
+<p>: Append <em><code>message</code></em> to the default commit message.</p>
+<h3><code>bump-formula-pr</code> [<em><code>options</code></em>] [<em><code>formula</code></em>]</h3>
+<p>Create a pull request to update <em><code>formula</code></em> with a new URL or a new tag.</p>
+<p>If a <em><code>URL</code></em> is specified, the <em><code>SHA-256</code></em> checksum of the new download should<br>
+also be specified. A best effort to determine the <em><code>SHA-256</code></em> will be made if<br>
+not supplied by the user.</p>
+<p>If a <em><code>tag</code></em> is specified, the Git commit <em><code>revision</code></em> corresponding to that tag<br>
+should also be specified. A best effort to determine the <em><code>revision</code></em> will be<br>
+made if the value is not supplied by the user.</p>
+<p>If a <em><code>version</code></em> is specified, a best effort to determine the <em><code>URL</code></em> and<br>
+<em><code>SHA-256</code></em> or the <em><code>tag</code></em> and <em><code>revision</code></em> will be made if both values are not<br>
+supplied by the user.</p>
+<p><em>Note:</em> this command cannot be used to transition a formula from a<br>
+URL-and-SHA-256 style specification into a tag-and-revision style specification,<br>
+nor vice versa. It must use whichever style specification the formula already<br>
+uses.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Print what would be done rather than doing it.</p>
+<p><code>--write-pr-to</code></p>
+<p>: Write the proposed formula changes and pull request details as JSON in<br>
+<em><code>directory</code></em> for publication in a separate step.</p>
+<p><code>--write-only</code></p>
+<p>: Make the expected file modifications without taking any Git actions.</p>
+<p><code>--commit</code></p>
+<p>: When passed with <code>--write-only</code>, generate a new commit after writing changes<br>
+to the formula file.</p>
+<p><code>--no-audit</code></p>
+<p>: Don’t run <code>brew audit</code> before opening the PR.</p>
+<p><code>--strict</code></p>
+<p>: Run <code>brew audit --strict</code> before opening the PR.</p>
+<p><code>--online</code></p>
+<p>: Run <code>brew audit --online</code> before opening the PR.</p>
+<p><code>--no-browse</code></p>
+<p>: Print the pull request URL instead of opening in a browser.</p>
+<p><code>--no-fork</code></p>
+<p>: Don’t try to fork the repository.</p>
+<p><code>--mirror</code></p>
+<p>: Use the specified <em><code>URL</code></em> as a mirror URL. If <em><code>URL</code></em> is a comma-separated<br>
+list of URLs, multiple mirrors will be added.</p>
+<p><code>--fork-org</code></p>
+<p>: Use the specified GitHub organisation for forking.</p>
+<p><code>--version</code></p>
+<p>: Use the specified <em><code>version</code></em> to override the value parsed from the URL or<br>
+tag. Note that <code>--version=0</code> can be used to delete an existing version<br>
+override from a formula if it has become redundant.</p>
+<p><code>--message</code></p>
+<p>: Prepend <em><code>message</code></em> to the default pull request message.</p>
+<p><code>--url</code></p>
+<p>: Specify the <em><code>URL</code></em> for the new download. If a <em><code>URL</code></em> is specified, the<br>
+<em><code>SHA-256</code></em> checksum of the new download should also be specified.</p>
+<p><code>--sha256</code></p>
+<p>: Specify the <em><code>SHA-256</code></em> checksum of the new download.</p>
+<p><code>--tag</code></p>
+<p>: Specify the new git commit <em><code>tag</code></em> for the formula.</p>
+<p><code>--revision</code></p>
+<p>: Specify the new commit <em><code>revision</code></em> corresponding to the specified git <em><code>tag</code></em><br>
+or specified <em><code>version</code></em>.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Remove all mirrors if <code>--mirror</code> was not specified.</p>
+<p><code>--install-dependencies</code></p>
+<p>: Install missing dependencies required to update resources.</p>
+<p><code>--python-package-name</code></p>
+<p>: Use the specified <em><code>package-name</code></em> when finding Python resources for<br>
+<em><code>formula</code></em>. If no package name is specified, it will be inferred from the<br>
+formula’s stable URL.</p>
+<p><code>--python-extra-packages</code></p>
+<p>: Include these additional Python packages when finding resources.</p>
+<p><code>--python-exclude-packages</code></p>
+<p>: Exclude these Python packages when finding resources.</p>
+<h3><code>bump-revision</code> [<em><code>options</code></em>] <em><code>formula</code></em> […]</h3>
+<p>Create a commit to increment the revision of <em><code>formula</code></em>. If no revision is<br>
+present, “revision 1” will be added.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Print what would be done rather than doing it.</p>
+<p><code>--remove-bottle-block</code></p>
+<p>: Remove the bottle block in addition to bumping the revision.</p>
+<p><code>--write-only</code></p>
+<p>: Make the expected file modifications without taking any Git actions.</p>
+<p><code>--message</code></p>
+<p>: Append <em><code>message</code></em> to the default commit message.</p>
+<h3><code>bump-unversioned-casks</code> [<em><code>options</code></em>] <em><code>cask</code></em>|<em><code>tap</code></em> […]</h3>
+<p>Check all casks with unversioned URLs in a given <em><code>tap</code></em> for updates.</p>
+<p><code>-n</code>, <code>--dry-run</code></p>
+<p>: Do everything except caching state and opening pull requests.</p>
+<p><code>--limit</code></p>
+<p>: Maximum runtime in minutes.</p>
+<p><code>--state-file</code></p>
+<p>: File for caching state.</p>
+<h3><code>cat</code> [<code>--formula</code>] [<code>--cask</code>] <em><code>formula</code></em>|<em><code>cask</code></em> […]</h3>
+<p>Display the source of a <em><code>formula</code></em> or <em><code>cask</code></em>.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>contributions</code> [<code>--user=</code>] [<code>--repositories=</code>] [<code>--quarter=</code>] [<code>--from=</code>] [<code>--to=</code>] [<code>--csv</code>] [<code>--maintainer-report-csv</code>]</h3>
+<p>Summarise contributions to Homebrew repositories.</p>
+<p><code>--user</code></p>
+<p>: Specify a comma-separated list of GitHub usernames or email addresses to find<br>
+contributions from. Omitting this flag searches Homebrew maintainers and<br>
+requires access to the <code>Homebrew/maintainers</code> team. With<br>
+<code>--maintainer-report-csv</code>, only matching period-end Maintainers are included.</p>
+<p><code>--repositories</code></p>
+<p>: Specify a comma-separated list of repositories to search. All repositories<br>
+must be under the same user or organisation. Omitting this flag, or specifying<br>
+<code>--repositories=primary</code>, searches only the main repositories:<br>
+<code>Homebrew/brew</code>, <code>Homebrew/homebrew-core</code>, <code>Homebrew/homebrew-cask</code>.</p>
+<p><code>--organisation</code></p>
+<p>: Specify the organisation to populate sources repositories from. Omitting this<br>
+flag searches the Homebrew primary repositories.</p>
+<p><code>--team</code></p>
+<p>: Specify the team to populate users from. The first part of the team name will<br>
+be used as the organisation.</p>
+<p><code>--quarter</code></p>
+<p>: Homebrew contributions quarter to search (1-4). Omitting this flag searches<br>
+the past year. If <code>--from</code> or <code>--to</code> are set, they take precedence.</p>
+<p><code>--from</code></p>
+<p>: Date (ISO 8601 format) to start searching contributions. Omitting this flag<br>
+searches the past year.</p>
+<p><code>--to</code></p>
+<p>: Date (ISO 8601 format) to stop searching contributions.</p>
+<p><code>--csv</code></p>
+<p>: Print a CSV of contributions across repositories over the time period.</p>
+<p><code>--maintainer-report-csv</code></p>
+<p>: Print a CSV of Maintainer and Lead Maintainer activity criteria using fetched<br>
+Git histories, verified GitHub approvals and issue closures for the Homebrew<br>
+governance quarter, for example <code>--maintainer-report-csv=2026-2</code>.<br>
+Alternatively, omit the value and set <code>--from</code> and <code>--to</code> for any reporting<br>
+period. Also write it in the current directory as<br>
+<code>brew-contributions-FROM-to-TO.csv</code>, or<br>
+<code>brew-contributions-FROM-to-TO-USER.csv</code> when filtered with <code>--user</code>, beside a<br>
+matching <code>.md</code> summary of activity in the latest completed and current<br>
+quarters with each Maintainer’s numerical gap. Only Maintainers listed at the<br>
+end of that period are included. Activity checks use the latest completed<br>
+governance quarter; role recommendations use up to four full quarters of<br>
+reports. Counts are capped at 500 per repository and contribution type. Merge<br>
+and approval checks stop once the activity thresholds are met. Historical<br>
+reports using older criteria must be regenerated. Completed-period GitHub<br>
+searches are cached in Homebrew’s cache and removed by normal cache pruning.<br>
+<code>YEAR-1</code> is December of the previous year through February, <code>YEAR-2</code> is March<br>
+through May, <code>YEAR-3</code> is June through August and <code>YEAR-4</code> is September through<br>
+November.</p>
+<p><code>--maintainer-exempt</code></p>
+<p>: GitHub usernames exempt from Maintainer inactivity removal, such as Security<br>
+Team members. Lead Maintainer activity requirements still apply.</p>
+<h3><code>create</code> [<em><code>options</code></em>] <em><code>URL</code></em></h3>
+<p>Generate a formula or, with <code>--cask</code>, a cask for the downloadable file at<br>
+<em><code>URL</code></em> and open it in the editor. Homebrew will attempt to automatically derive<br>
+the formula name and version, but if it fails, you’ll have to make your own<br>
+template. The <code>wget</code> formula serves as a simple example. For the complete API,<br>
+see: <a href="https://docs.brew.sh/rubydoc/Formula">https://docs.brew.sh/rubydoc/Formula</a></p>
+<p><code>--autotools</code></p>
+<p>: Create a basic template for an Autotools-style build.</p>
+<p><code>--cabal</code></p>
+<p>: Create a basic template for a Cabal build.</p>
+<p><code>--cask</code></p>
+<p>: Create a basic template for a cask.</p>
+<p><code>--cmake</code></p>
+<p>: Create a basic template for a CMake-style build.</p>
+<p><code>--crystal</code></p>
+<p>: Create a basic template for a Crystal build.</p>
+<p><code>--go</code></p>
+<p>: Create a basic template for a Go build.</p>
+<p><code>--meson</code></p>
+<p>: Create a basic template for a Meson-style build.</p>
+<p><code>--node</code></p>
+<p>: Create a basic template for a Node build.</p>
+<p><code>--perl</code></p>
+<p>: Create a basic template for a Perl build.</p>
+<p><code>--python</code></p>
+<p>: Create a basic template for a Python build.</p>
+<p><code>--ruby</code></p>
+<p>: Create a basic template for a Ruby build.</p>
+<p><code>--rust</code></p>
+<p>: Create a basic template for a Rust build.</p>
+<p><code>--zig</code></p>
+<p>: Create a basic template for a Zig build.</p>
+<p><code>--no-fetch</code></p>
+<p>: Homebrew will not download <em><code>URL</code></em> to the cache and will thus not add its<br>
+SHA-256 to the formula for you, nor will it check the GitHub API for GitHub<br>
+projects (to fill out its description and homepage).</p>
+<p><code>--HEAD</code></p>
+<p>: Indicate that <em><code>URL</code></em> points to the package’s repository rather than a file.</p>
+<p><code>--set-name</code></p>
+<p>: Explicitly set the <em><code>name</code></em> of the new formula or cask.</p>
+<p><code>--set-version</code></p>
+<p>: Explicitly set the <em><code>version</code></em> of the new formula or cask.</p>
+<p><code>--set-license</code></p>
+<p>: Explicitly set the <em><code>license</code></em> of the new formula.</p>
+<p><code>--tap</code></p>
+<p>: Generate the new formula within the given tap, specified as<br>
+<em><code>user</code></em><code>/</code><em><code>repo</code></em>.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Ignore errors for disallowed formula names and names that shadow aliases.</p>
+<h3><code>debugger</code> [<code>--open</code>] <em><code>command</code></em> […]</h3>
+<p>Run the specified Homebrew command in debug mode.</p>
+<p>To pass flags to the command, use <code>--</code> to separate them from the <code>brew</code> flags.<br>
+For example: <code>brew debugger -- list --formula</code>.</p>
+<p><code>-O</code>, <code>--open</code></p>
+<p>: Start remote debugging over a Unix socket.</p>
+<h3><code>edit</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em>|<em><code>tap</code></em> …]</h3>
+<p>Open a <em><code>formula</code></em>, <em><code>cask</code></em> or <em><code>tap</code></em> in the editor set by <code>$EDITOR</code> or<br>
+<code>$HOMEBREW_EDITOR</code>, or open the Homebrew repository for editing if no argument<br>
+is provided.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<p><code>--print-path</code></p>
+<p>: Print the file path to be edited, without opening an editor.</p>
+<h3><code>extract</code> [<code>--version=</code>] [<code>--git-revision=</code>] [<code>--force</code>] <em><code>formula</code></em> <em><code>tap</code></em></h3>
+<p>Look through repository history to find the most recent version of <em><code>formula</code></em><br>
+and create a copy in <em><code>tap</code></em>. Specifically, the command will create the new<br>
+formula file at <em><code>tap</code></em><code>/Formula/</code><em><code>formula</code></em><code>@</code><em><code>version</code></em><code>.rb</code>. If the tap is<br>
+not installed yet, attempt to install/clone the tap before continuing. To<br>
+extract a formula from a tap that is not <code>homebrew/core</code> use its fully-qualified<br>
+form of <em><code>user</code></em><code>/</code><em><code>repo</code></em><code>/</code><em><code>formula</code></em>.</p>
+<p><code>--git-revision</code></p>
+<p>: Search for the specified <em><code>version</code></em> of <em><code>formula</code></em> starting at <em><code>revision</code></em><br>
+instead of HEAD.</p>
+<p><code>--version</code></p>
+<p>: Extract the specified <em><code>version</code></em> of <em><code>formula</code></em> instead of the most recent.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Overwrite the destination formula if it already exists.</p>
+<h3><code>find-appcast</code> <em><code>app_path</code></em></h3>
+<p>Find the appcast of the app bundle at <em><code>app_path</code></em>, for use in a cask<br>
+<code>livecheck</code> block.</p>
+<p>Checks for a Sparkle <code>SUFeedURL</code> and Electron Builder update metadata.</p>
+<h3><code>formula</code> <em><code>formula</code></em> […]</h3>
+<p>Display the path where <em><code>formula</code></em> is located.</p>
+<h3><code>generate-cask-token</code> <em><code>app_or_name</code></em></h3>
+<p>Generate a cask token, filename and header line for an application, following<br>
+the token conventions described in the Cask Cookbook.</p>
+<p>The argument may be either a path to an application bundle (e.g.<br>
+<code>/Applications/Example App.app</code>) or the vendor’s name for the software (e.g.<br>
+<code>Example App</code>).</p>
+<h3><code>generate-man-completions</code> [<code>--no-exit-code</code>]</h3>
+<p>Generate Homebrew’s manpages and shell completions.</p>
+<p><code>--no-exit-code</code></p>
+<p>: Exit with code 0 even if no changes were made.</p>
+<h3><code>generate-zap</code> [<code>--name</code>] <em><code>cask_or_name</code></em></h3>
+<p>Generate a <code>zap</code> stanza for a cask by scanning the system for associated files<br>
+and directories.</p>
+<p>Accepts a cask token (e.g. <code>firefox</code>) or, with <code>--name</code>, a raw application name<br>
+string (e.g. <code>Firefox</code>). When a cask token is given, the application name is<br>
+resolved from the cask’s <code>app</code> artifact.</p>
+<p>The target application should have been launched at least once so that<br>
+preference files and caches exist on disk.</p>
+<p>Outputs <code>trash</code>, <code>delete</code> and <code>rmdir</code> directives suitable for pasting into a<br>
+cask definition, or <code>zap :not_required</code> if nothing is found.</p>
+<p><code>--name</code></p>
+<p>: Treat the argument as a raw application name instead of a cask token. Also<br>
+matches the app’s bundle identifier if it is installed in <code>/Applications</code>.</p>
+<h3><code>install-bundler-gems</code> [<code>--groups=</code>] [<code>--add-groups=</code>]</h3>
+<p>Install Homebrew’s Bundler gems.</p>
+<p><code>--groups</code></p>
+<p>: Installs the specified comma-separated list of gem groups (default: last<br>
+used). Replaces any previously installed groups.</p>
+<p><code>--add-groups</code></p>
+<p>: Installs the specified comma-separated list of gem groups, in addition to<br>
+those already installed.</p>
+<h3><code>irb</code> [<code>--examples</code>]</h3>
+<p>Enter the interactive Homebrew Ruby shell.</p>
+<p><code>--examples</code></p>
+<p>: Show several examples.</p>
+<h3><code>lgtm</code> [<code>--online</code>]</h3>
+<p>Run <code>brew typecheck</code>, <code>brew style --changed</code> and the relevant <code>brew tests</code>,<br>
+<code>brew audit</code> and <code>brew test</code> checks in one go.</p>
+<p><code>--online</code></p>
+<p>: Run additional, slower checks that require a network connection.</p>
+<h3><code>linkage</code> [<em><code>options</code></em>] [<em><code>installed_formula</code></em> …]</h3>
+<p>Check the library links from the given <em><code>formula</code></em> kegs. If no <em><code>formula</code></em> are<br>
+provided, check all kegs. Raises an error if run on uninstalled formulae.</p>
+<p><code>--test</code></p>
+<p>: Show only missing libraries and exit with a non-zero status if any missing<br>
+libraries are found.</p>
+<p><code>--strict</code></p>
+<p>: Exit with a non-zero status if any undeclared dependencies with linkage are<br>
+found.</p>
+<p><code>--reverse</code></p>
+<p>: For every library that a keg references, print its dylib path followed by the<br>
+binaries that link to it.</p>
+<p><code>--cached</code></p>
+<p>: Print the cached linkage values stored in <code>$HOMEBREW_CACHE</code>, set by a previous<br>
+<code>brew linkage</code> run.</p>
+<h3><code>livecheck</code>, <code>lc</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Check for newer versions of formulae and/or casks from upstream. If no formula<br>
+or cask argument is passed, the list of formulae and casks to check is taken<br>
+from <code>$HOMEBREW_LIVECHECK_WATCHLIST</code> or<br>
+<code>${XDG_CONFIG_HOME}/homebrew/livecheck_watchlist.txt</code> if <code>$XDG_CONFIG_HOME</code> is<br>
+set or <code>~/.homebrew/livecheck_watchlist.txt</code> otherwise.</p>
+<p><code>--full-name</code></p>
+<p>: Print formulae and casks with fully-qualified names.</p>
+<p><code>--tap</code></p>
+<p>: Check formulae and casks within the given tap, specified as<br>
+<em><code>user</code></em><code>/</code><em><code>repo</code></em>.</p>
+<p><code>--installed</code></p>
+<p>: Check formulae and casks that are currently installed.</p>
+<p><code>--newer-only</code></p>
+<p>: Show the latest version only if it’s newer than the current formula or cask<br>
+version.</p>
+<p><code>--json</code></p>
+<p>: Output information in JSON format.</p>
+<p><code>-r</code>, <code>--resources</code></p>
+<p>: Also check resources for formulae.</p>
+<p><code>-q</code>, <code>--quiet</code></p>
+<p>: Suppress warnings, don’t print a progress bar for JSON output.</p>
+<p><code>--formula</code></p>
+<p>: Only check formulae.</p>
+<p><code>--cask</code></p>
+<p>: Only check casks.</p>
+<p><code>--extract-plist</code></p>
+<p>: Enable checking multiple casks with ExtractPlist strategy.</p>
+<p><code>--autobump</code></p>
+<p>: Include packages that are autobumped by BrewTestBot. By default these are<br>
+skipped.</p>
+<h3><code>prof</code> [<em><code>options</code></em>] <em><code>command</code></em> […]</h3>
+<p>Run Homebrew with a Ruby profiler. For example, <code>brew prof readall</code>.</p>
+<p><code>--stackprof</code></p>
+<p>: Use <code>stackprof</code> instead of <code>ruby-prof</code> (the default).</p>
+<p><code>--vernier</code></p>
+<p>: Use <code>vernier</code> instead of <code>ruby-prof</code> (the default).</p>
+<p><code>--timings</code></p>
+<p>: Record machine-readable timings for Homebrew command phases.</p>
+<h3><code>rubocop</code></h3>
+<p>Installs, configures and runs Homebrew’s <code>rubocop</code>.</p>
+<h3><code>ruby</code> [<em><code>options</code></em>] (<code>-e</code> <em><code>text</code></em>|<em><code>file</code></em>)</h3>
+<p>Run a Ruby instance with Homebrew’s libraries loaded. For example, <code>brew ruby -e &quot;puts :gcc.f.deps&quot;</code> or <code>brew ruby script.rb</code>.</p>
+<p>Run e.g. <code>brew ruby -- --version</code> to pass arbitrary arguments to <code>ruby</code>.</p>
+<p><code>-r</code></p>
+<p>: Load a library using <code>require</code>.</p>
+<p><code>-e</code></p>
+<p>: Execute the given text string as a script.</p>
+<h3><code>rubydoc</code> [<code>--only-public</code>] [<code>--open</code>]</h3>
+<p>Generate Homebrew’s RubyDoc documentation.</p>
+<p><code>--only-public</code></p>
+<p>: Only generate public API documentation.</p>
+<p><code>--open</code></p>
+<p>: Open generated documentation in a browser.</p>
+<h3><code>sh</code> [<em><code>options</code></em>] [<em><code>file</code></em>]</h3>
+<p>Enter an interactive shell for Homebrew’s build environment. Use<br>
+years-battle-hardened build logic to help your <code>./configure &amp;&amp; make &amp;&amp; make install</code> and even your <code>gem install</code> succeed. Especially handy if you run<br>
+Homebrew in an Xcode-only configuration since it adds tools like <code>make</code> to your<br>
+<code>$PATH</code> which build systems would not find otherwise.</p>
+<p>With <code>--ruby</code>, enter an interactive shell for Homebrew’s Ruby environment. This<br>
+sets up the correct Ruby paths, <code>$GEM_HOME</code> and bundle configuration used by<br>
+Homebrew’s development tools. The environment includes gems from the installed<br>
+groups, making tools like RuboCop, Sorbet and RSpec available via <code>bundle exec</code>.</p>
+<p><code>-r</code>, <code>--ruby</code></p>
+<p>: Set up Homebrew’s Ruby environment.</p>
+<p><code>--env</code></p>
+<p>: Use the standard <code>$PATH</code> instead of superenv’s when <code>std</code> is passed.</p>
+<p><code>-c</code>, <code>--cmd</code></p>
+<p>: Execute commands in a non-interactive shell.</p>
+<h3><code>style</code> [<em><code>options</code></em>] [<em><code>file</code></em>|<em><code>tap</code></em>|<em><code>formula</code></em>|<em><code>cask</code></em> …]</h3>
+<p>Check formulae or files for conformance to Homebrew style guidelines.</p>
+<p>Lists of <em><code>file</code></em>, <em><code>tap</code></em> and <em><code>formula</code></em> may not be combined. If none are<br>
+provided, <code>style</code> will run style checks on the whole Homebrew library, including<br>
+core code and all formulae.</p>
+<p><code>--fix</code></p>
+<p>: Fix style violations automatically using RuboCop’s auto-correct feature.</p>
+<p><code>--todo</code></p>
+<p>: Add <code>rubocop:todo</code> comments for RuboCop violations that remain after<br>
+auto-correction. Requires <code>--fix</code>.</p>
+<p><code>--reset-cache</code></p>
+<p>: Reset the RuboCop cache.</p>
+<p><code>--changed</code></p>
+<p>: Check files that were changed from the <code>main</code> branch.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<p><code>--only-cops</code></p>
+<p>: Specify a comma-separated <em><code>cops</code></em> list to check for violations of only the<br>
+listed RuboCop cops.</p>
+<p><code>--except-cops</code></p>
+<p>: Specify a comma-separated <em><code>cops</code></em> list to skip checking for violations of the<br>
+listed RuboCop cops.</p>
+<h3><code>tap-new</code> [<em><code>options</code></em>] <em><code>user</code></em><code>/</code><em><code>repo</code></em></h3>
+<p>Generate a new tap with GitHub Actions workflows for testing formulae and casks.</p>
+<p><code>--no-git</code></p>
+<p>: Don’t initialise a Git repository for the tap.</p>
+<p><code>--branch</code></p>
+<p>: Initialise a Git repository and set up GitHub Actions workflows with the<br>
+specified branch name (default: <code>main</code>).</p>
+<p><code>--github-packages</code></p>
+<p>: Upload bottles to GitHub Packages.</p>
+<h3><code>test</code> [<em><code>options</code></em>] <em><code>installed_formula</code></em> […]</h3>
+<p>Run the test method provided by an installed formula. There is no standard<br>
+output or return code, but generally it should notify the user if something is<br>
+wrong with the installed formula.</p>
+<p><em>Example:</em> <code>brew install jruby &amp;&amp; brew test jruby</code></p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Test formulae even if they are unlinked.</p>
+<p><code>--HEAD</code></p>
+<p>: Test the HEAD version of a formula.</p>
+<p><code>--keep-tmp</code></p>
+<p>: Retain the temporary files created for the test.</p>
+<p><code>--retry</code></p>
+<p>: Retry if a testing fails.</p>
+<h3><code>test-bot</code> [<em><code>options</code></em>] [<em><code>formula</code></em>|<em><code>cask</code></em>]</h3>
+<p>Tests the full lifecycle of a Homebrew change to a tap (Git repository). For<br>
+example, for a GitHub Actions pull request that changes a formula <code>brew test-bot</code> will ensure the system is cleaned and set up to test the formula,<br>
+install the formula, run various tests and checks on it, bottle (package) the<br>
+binaries and test formulae that depend on it to ensure they aren’t broken by<br>
+these changes.</p>
+<p>For cask changes, it fetches and audits the cask, then tests installation and<br>
+uninstallation on supported platforms.</p>
+<p>Only supports GitHub Actions as a CI provider. This is because Homebrew uses<br>
+GitHub Actions and it’s freely available for public and private use with macOS<br>
+and Linux workers.</p>
+<p><code>--dry-run</code></p>
+<p>: Print what would be done rather than doing it.</p>
+<p><code>--cleanup</code></p>
+<p>: Clean all state from the Homebrew directory. Use with care!</p>
+<p><code>--skip-setup</code></p>
+<p>: Don’t check if the local system is set up correctly.</p>
+<p><code>--build-from-source</code></p>
+<p>: Build from source rather than building bottles.</p>
+<p><code>--build-dependents-from-source</code></p>
+<p>: Build a limited set of dependents from source in addition to testing bottles.<br>
+Up to 10 per formula per shard, prioritising popular dependents in a sharded<br>
+group.</p>
+<p><code>--junit</code></p>
+<p>: generate a JUnit XML test results file.</p>
+<p><code>--keep-old</code></p>
+<p>: Run <code>brew bottle --keep-old</code> to build new bottles for a single platform.</p>
+<p><code>--skip-relocation</code></p>
+<p>: Run <code>brew bottle --skip-relocation</code> to build new bottles that don’t require<br>
+relocation.</p>
+<p><code>--only-json-tab</code></p>
+<p>: Run <code>brew bottle --only-json-tab</code> to build new bottles that do not contain a<br>
+tab.</p>
+<p><code>--local</code></p>
+<p>: Ask Homebrew to write verbose logs under <code>./logs/</code> and set <code>$HOME</code> to<br>
+<code>./home/</code></p>
+<p><code>--tap</code></p>
+<p>: Use the given tap. Defaults to the current tap, or the core tap for syntax<br>
+checking.</p>
+<p><code>--fail-fast</code></p>
+<p>: Immediately exit on a failing step.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Print test step output in real time. Has the side effect of passing output as<br>
+raw bytes instead of re-encoding in UTF-8.</p>
+<p><code>--test-default-formula</code></p>
+<p>: Use a default testing formula when not building a tap and no other formulae<br>
+are specified.</p>
+<p><code>--root-url</code></p>
+<p>: Use the specified <em><code>URL</code></em> as the root of the bottle’s URL instead of<br>
+Homebrew’s default.</p>
+<p><code>--git-name</code></p>
+<p>: Set the Git author/committer names to the given name.</p>
+<p><code>--git-email</code></p>
+<p>: Set the Git author/committer email to the given email.</p>
+<p><code>--publish</code></p>
+<p>: Publish the uploaded bottles.</p>
+<p><code>--skip-online-checks</code></p>
+<p>: Skip online audit checks and livecheck, including for new packages.</p>
+<p><code>--skip-new</code></p>
+<p>: Don’t pass <code>--new</code> to <code>brew audit</code> for new packages.</p>
+<p><code>--skip-new-strict</code></p>
+<p>: Don’t pass <code>--strict</code> to <code>brew audit</code> for new packages.</p>
+<p><code>--skip-dependents</code></p>
+<p>: Don’t test any dependents.</p>
+<p><code>--skip-livecheck</code></p>
+<p>: Skip livecheck for formulae and casks.</p>
+<p><code>--skip-checksum-only-audit</code></p>
+<p>: Don’t audit checksum-only changes.</p>
+<p><code>--skip-stable-version-audit</code></p>
+<p>: Don’t audit the stable version.</p>
+<p><code>--skip-revision-audit</code></p>
+<p>: Don’t audit the revision.</p>
+<p><code>--except</code></p>
+<p>: Skip the listed <code>brew audit</code> methods for formulae and casks.</p>
+<p><code>--only-cleanup-before</code></p>
+<p>: Only run the pre-cleanup step. Needs <code>--cleanup</code>, except in GitHub Actions.</p>
+<p><code>--only-setup</code></p>
+<p>: Only run the local system setup check step.</p>
+<p><code>--only-tap-syntax</code></p>
+<p>: Only run the tap syntax check step.</p>
+<p><code>--stable</code></p>
+<p>: Only run the tap syntax checks needed on stable brew.</p>
+<p><code>--only-casks</code></p>
+<p>: Only fetch, audit and test changed or named casks.</p>
+<p><code>--skip-install</code></p>
+<p>: With <code>--only-casks</code>, fetch and audit casks without installing them.</p>
+<p><code>--only-formulae</code></p>
+<p>: Only run the formulae steps.</p>
+<p><code>--only-packages-detect</code></p>
+<p>: Only detect added, modified and deleted formulae and casks.</p>
+<p><code>--only-formulae-dependents</code></p>
+<p>: Only run the formulae dependents steps.</p>
+<p><code>--only-bottles-fetch</code></p>
+<p>: Only run the bottles fetch steps. This optional post-upload test checks that<br>
+all the bottles were uploaded correctly. It is not run unless requested and<br>
+only needs to be run on a single machine. The bottle commit to be tested must<br>
+be on the tested branch.</p>
+<p><code>--only-cleanup-after</code></p>
+<p>: Only run the post-cleanup step. Needs <code>--cleanup</code>, except in GitHub Actions.</p>
+<p><code>--testing-formulae</code></p>
+<p>: Use these testing formulae rather than running package detection.</p>
+<p><code>--added-formulae</code></p>
+<p>: Use these added formulae rather than running package detection.</p>
+<p><code>--deleted-formulae</code></p>
+<p>: Use these deleted formulae rather than running package detection.</p>
+<p><code>--testing-casks</code></p>
+<p>: Use these testing casks rather than running package detection.</p>
+<p><code>--added-casks</code></p>
+<p>: Treat these testing casks as newly added.</p>
+<p><code>--skipped-or-failed-formulae</code></p>
+<p>: Use these skipped or failed formulae from formulae steps for a formulae<br>
+dependents step.</p>
+<p><code>--tested-formulae</code></p>
+<p>: Use these tested formulae from formulae steps for a formulae dependents step.</p>
+<h3><code>tests</code> [<em><code>options</code></em>]</h3>
+<p>Run Homebrew’s unit and integration tests.</p>
+<p><code>--coverage</code></p>
+<p>: Generate code coverage reports.</p>
+<p><code>--generic</code></p>
+<p>: Run only OS-agnostic tests.</p>
+<p><code>--online</code></p>
+<p>: Include tests that use the GitHub API and tests that use any of the taps for<br>
+official external commands.</p>
+<p><code>--debug</code></p>
+<p>: Enable debugging using <code>ruby/debug</code>, or surface the standard <code>odebug</code> output.</p>
+<p><code>--changed</code></p>
+<p>: Only runs tests on files that were changed from the <code>main</code> branch.</p>
+<p><code>--fail-fast</code></p>
+<p>: Exit early on the first failing test.</p>
+<p><code>--load-only</code></p>
+<p>: Load each test file independently without running its examples.</p>
+<p><code>--no-parallel</code></p>
+<p>: Run tests serially.</p>
+<p><code>--stackprof</code></p>
+<p>: Use <code>stackprof</code> to profile tests.</p>
+<p><code>--vernier</code></p>
+<p>: Use <code>vernier</code> to profile tests.</p>
+<p><code>--ruby-prof</code></p>
+<p>: Use <code>ruby-prof</code> to profile tests.</p>
+<p><code>--only</code></p>
+<p>: Run only <code>&lt;test_script&gt;_spec.rb</code>. Appending <code>:&lt;line_number&gt;</code> will start at a<br>
+specific line.</p>
+<p><code>--shard</code></p>
+<p>: Run only <code>&lt;index&gt;</code> of <code>&lt;total&gt;</code> test shards.</p>
+<p><code>--profile</code></p>
+<p>: Output the <em><code>n</code></em> slowest tests. When run without <code>--no-parallel</code> this will<br>
+output the slowest tests for each parallel test process.</p>
+<p><code>--seed</code></p>
+<p>: Randomise tests with the specified <em><code>value</code></em> instead of a random seed.</p>
+<h3><code>typecheck</code>, <code>tc</code> [<em><code>options</code></em>] [<em><code>tap</code></em> …]</h3>
+<p>Check for typechecking errors using Sorbet.</p>
+<p><code>--fix</code></p>
+<p>: Automatically fix type errors.</p>
+<p><code>-q</code>, <code>--quiet</code></p>
+<p>: Silence all non-critical errors.</p>
+<p><code>--update</code></p>
+<p>: Update RBI files.</p>
+<p><code>--update-all</code></p>
+<p>: Update all RBI files rather than just updated gems.</p>
+<p><code>--suggest-typed</code></p>
+<p>: Try upgrading <code>typed</code> sigils.</p>
+<p><code>--lsp</code></p>
+<p>: Start the Sorbet LSP server.</p>
+<p><code>--dir</code></p>
+<p>: Typecheck all files in a specific directory.</p>
+<p><code>--file</code></p>
+<p>: Typecheck a single file.</p>
+<p><code>--ignore</code></p>
+<p>: Ignores input files that contain the given string in their paths (relative to<br>
+the input path passed to Sorbet).</p>
+<h3><code>unbottled</code> [<em><code>options</code></em>] [<em><code>formula</code></em> …]</h3>
+<p>Show the unbottled dependents of formulae.</p>
+<p><code>--tag</code></p>
+<p>: Use the specified bottle tag (e.g. <code>big_sur</code>) instead of the current OS.</p>
+<p><code>--dependents</code></p>
+<p>: Skip getting analytics data and sort by number of dependents instead.</p>
+<p><code>--total</code></p>
+<p>: Print the number of unbottled and total formulae.</p>
+<p><code>--lost</code></p>
+<p>: Print the <code>homebrew/core</code> commits where bottles were lost in the last week.</p>
+<h3><code>unpack</code> [<em><code>options</code></em>] <em><code>formula</code></em>|<em><code>cask</code></em> […]</h3>
+<p>Unpack the files for the <em><code>formula</code></em> or <em><code>cask</code></em> into subdirectories of the<br>
+current working directory.</p>
+<p><code>--destdir</code></p>
+<p>: Create subdirectories in the directory named by <em><code>path</code></em> instead.</p>
+<p><code>--patch</code></p>
+<p>: Patches for <em><code>formula</code></em> will be applied to the unpacked source.</p>
+<p><code>-g</code>, <code>--git</code></p>
+<p>: Initialise a Git repository in the unpacked source. This is useful for<br>
+creating patches for the software.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Overwrite the destination directory if it already exists.</p>
+<p><code>--formula</code></p>
+<p>: Treat all named arguments as formulae.</p>
+<p><code>--cask</code></p>
+<p>: Treat all named arguments as casks.</p>
+<h3><code>update-perl-resources</code> [<code>--print-only</code>] [<code>--ignore-errors</code>] <em><code>formula</code></em> […]</h3>
+<p>Update versions for CPAN resource blocks in <em><code>formula</code></em>.</p>
+<p><code>-p</code>, <code>--print-only</code></p>
+<p>: Print the updated resource blocks instead of changing <em><code>formula</code></em>.</p>
+<p><code>--ignore-errors</code></p>
+<p>: Continue processing even if some resources can’t be resolved.</p>
+<h3><code>update-python-resources</code> [<em><code>options</code></em>] <em><code>formula</code></em> […]</h3>
+<p>Update versions for PyPI resource blocks in <em><code>formula</code></em>.</p>
+<p><code>-p</code>, <code>--print-only</code></p>
+<p>: Print the updated resource blocks instead of changing <em><code>formula</code></em>.</p>
+<p><code>--ignore-errors</code></p>
+<p>: Record all discovered resources, even those that can’t be resolved<br>
+successfully. This option is ignored for homebrew/core formulae.</p>
+<p><code>--ignore-non-pypi-packages</code></p>
+<p>: Don’t fail if <em><code>formula</code></em> is not a PyPI package.</p>
+<p><code>--ignore-main-package-cooldown</code></p>
+<p>: Bypass the release cooldown for <em><code>formula</code></em>’s own package when resolving<br>
+resources. Its dependencies still respect the cooldown. This option is ignored<br>
+for official taps.</p>
+<p><code>--install-dependencies</code></p>
+<p>: Install missing dependencies required to update resources.</p>
+<p><code>--version</code></p>
+<p>: Use the specified <em><code>version</code></em> when finding resources for <em><code>formula</code></em>. If no<br>
+version is specified, the current version for <em><code>formula</code></em> will be used.</p>
+<p><code>--package-name</code></p>
+<p>: Use the specified <em><code>package-name</code></em> when finding resources for <em><code>formula</code></em>. If<br>
+no package name is specified, it will be inferred from the formula’s stable<br>
+URL.</p>
+<p><code>--extra-packages</code></p>
+<p>: Include these additional packages when finding resources.</p>
+<p><code>--exclude-packages</code></p>
+<p>: Exclude these packages when finding resources.</p>
+<h3><code>update-test</code> [<em><code>options</code></em>]</h3>
+<p>Run a test of <code>brew update</code> with a new repository clone. If no options are<br>
+passed, use <code>origin/main</code> as the start commit.</p>
+<p><code>--to-tag</code></p>
+<p>: Set <code>$HOMEBREW_UPDATE_TO_TAG</code> to test updating between tags.</p>
+<p><code>--keep-tmp</code></p>
+<p>: Retain the temporary directory containing the new repository clone.</p>
+<p><code>--commit</code></p>
+<p>: Use the specified <em><code>commit</code></em> as the start commit.</p>
+<p><code>--before</code></p>
+<p>: Use the commit at the specified <em><code>date</code></em> as the start commit.</p>
+<h3><code>vendor-gems</code> [<code>--update=</code>] [<code>--no-commit</code>]</h3>
+<p>Install and commit Homebrew’s vendored gems.</p>
+<p><code>--update</code></p>
+<p>: Update the specified list of vendored gems to the latest version.</p>
+<p><code>--no-commit</code></p>
+<p>: Do not generate a new commit upon completion.</p>
+<h3><code>verify</code> [<em><code>options</code></em>] <em><code>formula</code></em> […]</h3>
+<p>Verify the build provenance of bottles using GitHub’s attestation tools. This is<br>
+done by first fetching the given bottles and then verifying their provenance for<br>
+<code>homebrew/core</code> and third-party taps that provide attestations.</p>
+<p>Note that this command depends on the GitHub CLI. Run <code>brew install gh</code>.</p>
+<p><code>--os</code></p>
+<p>: Download for the given operating system. (Pass <code>all</code> to download for all<br>
+operating systems.)</p>
+<p><code>--arch</code></p>
+<p>: Download for the given CPU architecture. (Pass <code>all</code> to download for all<br>
+architectures.)</p>
+<p><code>--bottle-tag</code></p>
+<p>: Download a bottle for given tag.</p>
+<p><code>--deps</code></p>
+<p>: Also download dependencies for any listed <em><code>formula</code></em>.</p>
+<p><code>-f</code>, <code>--force</code></p>
+<p>: Remove a previously cached version and re-fetch.</p>
+<p><code>-j</code>, <code>--json</code></p>
+<p>: Return JSON for the attestation data for each bottle.</p>
+<h3><code>which-update</code> [<em><code>options</code></em>] <em><code>database</code></em></h3>
+<p>Database update for <code>brew which-formula</code>.</p>
+<p><code>--bottle-json-dir</code></p>
+<p>: Use generated bottle JSON files in the given directory to update formula<br>
+entries.</p>
+<p><code>--removed-formulae-file</code></p>
+<p>: Remove database entries for formulae listed in the given file.</p>
+<p><code>--pull-request</code></p>
+<p>: Update entries for formula changes in the given pull request number.</p>
+<p><code>--repository</code></p>
+<p>: GitHub repository for <code>--pull-request</code> (default: <code>$GITHUB_REPOSITORY</code>).</p>
+<p><code>--summary-file</code></p>
+<p>: Output a summary of the changes to a file.</p>
+<h2>GLOBAL CASK OPTIONS</h2>
+<p>These options are applicable to the <code>install</code>, <code>reinstall</code> and <code>upgrade</code><br>
+subcommands with the <code>--cask</code> switch.</p>
+<p><code>--appdir</code></p>
+<p>: Target location for Applications (default: <code>/Applications</code>).</p>
+<p><code>--appimagedir</code></p>
+<p>: Target location for AppImages (default: <code>~/Applications</code>).</p>
+<p><code>--keyboard-layoutdir</code></p>
+<p>: Target location for Keyboard Layouts (default: <code>/Library/Keyboard Layouts</code>).</p>
+<p><code>--colorpickerdir</code></p>
+<p>: Target location for Color Pickers (default: <code>~/Library/ColorPickers</code>).</p>
+<p><code>--prefpanedir</code></p>
+<p>: Target location for Preference Panes (default: <code>~/Library/PreferencePanes</code>).</p>
+<p><code>--qlplugindir</code></p>
+<p>: Target location for Quick Look Plugins (default: <code>~/Library/QuickLook</code>).</p>
+<p><code>--mdimporterdir</code></p>
+<p>: Target location for Spotlight Plugins (default: <code>~/Library/Spotlight</code>).</p>
+<p><code>--dictionarydir</code></p>
+<p>: Target location for Dictionaries (default: <code>~/Library/Dictionaries</code>).</p>
+<p><code>--fontdir</code></p>
+<p>: Target location for Fonts (default: <code>~/Library/Fonts</code>).</p>
+<p><code>--servicedir</code></p>
+<p>: Target location for Services (default: <code>~/Library/Services</code>).</p>
+<p><code>--input-methoddir</code></p>
+<p>: Target location for Input Methods (default: <code>~/Library/Input Methods</code>).</p>
+<p><code>--internet-plugindir</code></p>
+<p>: Target location for Internet Plugins (default: <code>~/Library/Internet Plug-Ins</code>).</p>
+<p><code>--audio-unit-plugindir</code></p>
+<p>: Target location for Audio Unit Plugins (default:<br>
+<code>~/Library/Audio/Plug-Ins/Components</code>).</p>
+<p><code>--vst-plugindir</code></p>
+<p>: Target location for VST Plugins (default: <code>~/Library/Audio/Plug-Ins/VST</code>).</p>
+<p><code>--vst3-plugindir</code></p>
+<p>: Target location for VST3 Plugins (default: <code>~/Library/Audio/Plug-Ins/VST3</code>).</p>
+<p><code>--screen-saverdir</code></p>
+<p>: Target location for Screen Savers (default: <code>~/Library/Screen Savers</code>).</p>
+<p><code>--language</code></p>
+<p>: Comma-separated list of language codes to prefer for cask installation. The<br>
+first matching language is used, otherwise it reverts to the cask’s default<br>
+language. The default value is the language of your system.</p>
+<h2>GLOBAL OPTIONS</h2>
+<p>These options are applicable across multiple subcommands.</p>
+<p><code>-d</code>, <code>--debug</code></p>
+<p>: Display any debugging information.</p>
+<p><code>-q</code>, <code>--quiet</code></p>
+<p>: Make some output more quiet.</p>
+<p><code>-v</code>, <code>--verbose</code></p>
+<p>: Make some output more verbose.</p>
+<p><code>-h</code>, <code>--help</code></p>
+<p>: Show this message.</p>
+<h2>CUSTOM EXTERNAL COMMANDS</h2>
+<p>Homebrew, like <code>git</code>(1), supports external commands. These are executable<br>
+scripts that reside somewhere in the <code>$PATH</code>, named <code>brew-</code><em><code>cmdname</code></em> or<br>
+<code>brew-</code><em><code>cmdname</code></em><code>.rb</code>, which can be invoked like <code>brew</code> <em><code>cmdname</code></em>. This<br>
+allows you to create your own commands without modifying Homebrew’s internals.</p>
+<p>Instructions for creating your own commands can be found in the docs:<br>
+<a href="https://docs.brew.sh/External-Commands">https://docs.brew.sh/External-Commands</a></p>
+<h2>SPECIFYING FORMULAE</h2>
+<p>Many Homebrew commands accept one or more <em><code>formula</code></em> arguments. These arguments<br>
+can take several different forms:</p>
+<ul>
+<li>The name of a formula: e.g. <code>git</code>, <code>node</code>, <code>wget</code>.</li>
+<li>The fully-qualified name of a tapped formula: Sometimes a formula from a<br>
+tapped repository may conflict with one in <code>homebrew/core</code>. You can still<br>
+access these formulae by using a special syntax, e.g. <code>homebrew/dupes/vim</code> or<br>
+<code>homebrew/versions/node4</code>.</li>
+</ul>
+<h2>SPECIFYING CASKS</h2>
+<p>Many commands that work with casks accept one or more <em><code>cask</code></em> arguments. These<br>
+can be specified the same way as the <em><code>formula</code></em> arguments described in<br>
+<code>SPECIFYING FORMULAE</code> above.</p>
+<h2>ENVIRONMENT</h2>
+<p>Note that environment variables must have a value set to be detected. For<br>
+example, run <code>export HOMEBREW_NO_INSECURE_REDIRECT=1</code> rather than just <code>export HOMEBREW_NO_INSECURE_REDIRECT</code>.</p>
+<p><code>HOMEBREW_*</code> environment variables can also be set in Homebrew’s environment<br>
+files:</p>
+<ul>
+<li><code>/etc/homebrew/brew.env</code> (system-wide)</li>
+<li><code>${HOMEBREW_PREFIX}/etc/homebrew/brew.env</code> (prefix-specific)</li>
+<li><code>$XDG_CONFIG_HOME/homebrew/brew.env</code> if <code>$XDG_CONFIG_HOME</code> is set or<br>
+<code>~/.homebrew/brew.env</code> otherwise (user-specific)</li>
+</ul>
+<p>User-specific environment files take precedence over prefix-specific files and<br>
+prefix-specific files take precedence over system-wide files (unless<br>
+<code>$HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY</code> is set, see below).</p>
+<p>Note that these files do not support shell variable expansion (e.g. <code>$HOME</code>) or<br>
+command execution (e.g. <code>$(cat file)</code>).</p>
+<p>For MDM configuration, package restrictions and policy ownership, see:</p>
+<p><a href="https://docs.brew.sh/Homebrew-for-Mac-Admins">Homebrew for Mac Admins</a></p>
+<p><a href="https://docs.brew.sh/Homebrew-Package-Policies">Homebrew Package Policies</a></p>
+<p><code>HOMEBREW_API_AUTO_UPDATE_SECS</code></p>
+<p>: Check Homebrew’s API for new formulae or cask data every<br>
+<code>$HOMEBREW_API_AUTO_UPDATE_SECS</code> seconds. Alternatively, disable API<br>
+auto-update checks entirely with <code>$HOMEBREW_NO_AUTO_UPDATE</code>.</p>
+<p><em>Default:</em> <code>450</code>.</p>
+<p><code>HOMEBREW_API_DOMAIN</code></p>
+<p>: Use this URL as the download mirror for Homebrew JSON API. If metadata files<br>
+at that URL are temporarily unavailable, the default API domain will be used<br>
+as a fallback mirror.</p>
+<p><em>Default:</em> <code>https://formulae.brew.sh/api</code>.</p>
+<p><code>HOMEBREW_ARTIFACT_DOMAIN</code></p>
+<p>: Prefix all download URLs, including those for bottles, with this value. For<br>
+example, <code>export HOMEBREW_ARTIFACT_DOMAIN=http://localhost:8080</code> will cause a<br>
+formula with the URL <code>https://example.com/foo.tar.gz</code> to instead download from<br>
+<code>http://localhost:8080/https://example.com/foo.tar.gz</code>. Bottle URLs however,<br>
+have their domain replaced with this prefix. This results in e.g.<br>
+<code>https://ghcr.io/v2/homebrew/core/gettext/manifests/0.21</code> to instead be<br>
+downloaded from<br>
+<code>http://localhost:8080/v2/homebrew/core/gettext/manifests/0.21</code>. If the value<br>
+already contains a <code>/v2</code> path (e.g. an OCI registry proxying GitHub Packages<br>
+under a repository prefix such as <code>https://mirror.example.com/v2/ghcr-io</code>),<br>
+the <code>v2</code> path is not duplicated, resulting in e.g.<br>
+<code>https://mirror.example.com/v2/ghcr-io/homebrew/core/gettext/manifests/0.21</code>.</p>
+<p><code>HOMEBREW_ARTIFACT_DOMAIN_NO_FALLBACK</code></p>
+<p>: When <code>$HOMEBREW_ARTIFACT_DOMAIN</code> and <code>$HOMEBREW_ARTIFACT_DOMAIN_NO_FALLBACK</code><br>
+are both set, if the request to <code>$HOMEBREW_ARTIFACT_DOMAIN</code> fails then<br>
+Homebrew will error rather than trying any other/default URLs.</p>
+<p><code>HOMEBREW_AUTO_UPDATE_QUIET</code></p>
+<p>: If set, the auto-update run before commands like <code>brew install</code>, <code>brew upgrade</code> or <code>brew tap</code> will not show information about new, outdated or<br>
+deleted formulae and casks.</p>
+<p><code>HOMEBREW_AUTO_UPDATE_SECS</code></p>
+<p>: Run <code>brew update</code> once every <code>$HOMEBREW_AUTO_UPDATE_SECS</code> seconds before some<br>
+commands, e.g. <code>brew install</code>, <code>brew upgrade</code> or <code>brew tap</code>. Alternatively,<br>
+disable auto-update entirely with <code>$HOMEBREW_NO_AUTO_UPDATE</code>.</p>
+<p><em>Default:</em> <code>86400</code> (24 hours), <code>3600</code> (1 hour) if a developer command has been<br>
+run or <code>300</code> (5 minutes) if <code>$HOMEBREW_NO_INSTALL_FROM_API</code> is set.</p>
+<p><code>HOMEBREW_AVOID_NESTED_SANDBOXING</code></p>
+<p>: If set, skip Homebrew’s sandbox when it is itself running inside another<br>
+sandbox, for an unprivileged user outside the default prefix. This trades<br>
+Homebrew’s build-time network and filesystem denial for trust in the outer<br>
+sandbox. Homebrew errors out if the prefix or group makes skipping<br>
+unsupported.</p>
+<p><code>HOMEBREW_BAT</code></p>
+<p>: If set, use <code>bat</code> for the <code>brew cat</code> command. Set <code>$BAT_CONFIG_PATH</code> to use a<br>
+custom configuration file and <code>$BAT_THEME</code> to select a theme.</p>
+<p><code>HOMEBREW_BOTTLE_DOMAIN</code></p>
+<p>: Use this URL as the download mirror for bottles and their manifests. If a<br>
+bottle or manifest is unavailable at the mirror, the default bottle domain<br>
+will be used as a fallback. Prefer <code>$HOMEBREW_ARTIFACT_DOMAIN</code> for a mirror<br>
+that transparently proxies all Homebrew downloads. For example, <code>export HOMEBREW_BOTTLE_DOMAIN=http://localhost:8080</code> will cause all bottles to<br>
+download from the prefix <code>http://localhost:8080/</code>.</p>
+<p><em>Default:</em> <code>https://ghcr.io/v2/homebrew/core</code>.</p>
+<p><code>HOMEBREW_BREW_GIT_REMOTE</code></p>
+<p>: Use this URL as the Homebrew/brew <code>git</code>(1) remote.</p>
+<p><em>Default:</em> <code>https://github.com/Homebrew/brew</code>.</p>
+<p><code>HOMEBREW_BROWSER</code></p>
+<p>: Use this as the browser when opening project homepages.</p>
+<p><em>Default:</em> <code>$BROWSER</code> or the OS’s default browser.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_BREW</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up formula dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_CARGO</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up Cargo packages.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_CASK</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up cask dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up Flatpak packages.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_GO</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up Go packages.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_KREW</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up Krew plugins.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_MAS</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up Mac App Store dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_NPM</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up npm packages.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_TAP</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up tap dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_UV</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up uv tools.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up VSCode (and forks/variants)<br>
+extensions.</p>
+<p><code>HOMEBREW_BUNDLE_CLEANUP_NO_WINGET</code></p>
+<p>: If set, <code>brew bundle cleanup</code> will not clean up WinGet packages.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_BREW</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump formula dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_CARGO</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump Cargo packages.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_CASK</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump cask dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_FLATPAK</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump Flatpak packages.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_GO</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump Go packages.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_KREW</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump Krew plugins.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_MAS</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump Mac App Store dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_NPM</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump npm packages.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_TAP</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump tap dependencies.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_UV</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump uv tools.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_VSCODE</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump VSCode (and forks/variants)<br>
+extensions.</p>
+<p><code>HOMEBREW_BUNDLE_DUMP_NO_WINGET</code></p>
+<p>: If set, <code>brew bundle dump</code> will not dump WinGet packages.</p>
+<p><code>HOMEBREW_BUNDLE_NO_DESCRIBE</code></p>
+<p>: If set, do not enable bundle description comments from<br>
+<code>$HOMEBREW_BUNDLE_DESCRIBE</code> or the default. This does not disable an explicit<br>
+<code>--describe</code>.</p>
+<p><code>HOMEBREW_BUNDLE_SECRETS</code></p>
+<p>: If set, do not enable the default secret scrubbing. This does not disable an<br>
+explicit <code>--no-secrets</code>.</p>
+<p><code>HOMEBREW_BUNDLE_USER_CACHE</code></p>
+<p>: If set, use this directory as the <code>bundle</code>(1) user cache.</p>
+<p><code>HOMEBREW_CACHE</code></p>
+<p>: Use this directory as the download cache.</p>
+<p><em>Default:</em> macOS: <code>~/Library/Caches/Homebrew</code>, Linux:<br>
+<code>$XDG_CACHE_HOME/Homebrew</code> or <code>~/.cache/Homebrew</code>.</p>
+<p><code>HOMEBREW_CASK_OPTS</code></p>
+<p>: Append these options to all <code>cask</code> commands. All <code>--*dir</code> options,<br>
+<code>--language</code>, <code>--require-sha</code> and <code>--no-binaries</code> are supported. For example,<br>
+you might add something like the following to your <code>~/.profile</code>,<br>
+<code>~/.bash_profile</code>, or <code>~/.zshenv</code>:</p>
+<p><code>export HOMEBREW_CASK_OPTS=&quot;--appdir=${HOME}/Applications --fontdir=/Library/Fonts&quot;</code></p>
+<p><code>HOMEBREW_CLEANUP_MAX_AGE_DAYS</code></p>
+<p>: Cleanup all cached files older than this many days.</p>
+<p><em>Default:</em> <code>120</code>.</p>
+<p><code>HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS</code></p>
+<p>: If set, <code>brew install</code>, <code>brew upgrade</code> and <code>brew reinstall</code> will cleanup all<br>
+formulae when this number of days has passed.</p>
+<p><em>Default:</em> <code>30</code>.</p>
+<p><code>HOMEBREW_COLOR</code></p>
+<p>: If set, force colour output on non-TTY outputs.</p>
+<p><code>HOMEBREW_CORE_GIT_REMOTE</code></p>
+<p>: Use this URL as the Homebrew/homebrew-core <code>git</code>(1) remote.</p>
+<p><em>Default:</em> <code>https://github.com/Homebrew/homebrew-core</code>.</p>
+<p><code>HOMEBREW_CURLRC</code></p>
+<p>: If set to an absolute path (i.e. beginning with <code>/</code>), pass it with <code>--config</code><br>
+when invoking <code>curl</code>(1). If set but <em>not</em> a valid path, do not pass<br>
+<code>--disable</code>, which disables the use of <code>.curlrc</code>. Git operations, including<br>
+repository fetches in <code>brew update</code>, do not use this file because Git uses its<br>
+own transport and configuration.</p>
+<p><code>HOMEBREW_CURL_PATH</code></p>
+<p>: Suggest a <code>curl</code> executable for Homebrew to use. Homebrew may prefer another<br>
+executable for security or reliability.</p>
+<p><code>HOMEBREW_CURL_RETRIES</code></p>
+<p>: Pass the given retry count to <code>--retry</code> when invoking <code>curl</code>(1).</p>
+<p><em>Default:</em> <code>3</code>.</p>
+<p><code>HOMEBREW_CURL_VERBOSE</code></p>
+<p>: If set, pass <code>--verbose</code> when invoking <code>curl</code>(1).</p>
+<p><code>HOMEBREW_DEBUG</code></p>
+<p>: If set, always assume <code>--debug</code> when running commands.</p>
+<p><code>HOMEBREW_DEVELOPER</code></p>
+<p>: If set, tweak behaviour to be more relevant for Homebrew developers (active or<br>
+budding) by e.g. turning warnings into errors.</p>
+<p><code>HOMEBREW_DISABLE_DEBREW</code></p>
+<p>: If set, the interactive formula debugger available via <code>--debug</code> will be<br>
+disabled.</p>
+<p><code>HOMEBREW_DISABLE_LOAD_FORMULA</code></p>
+<p>: If set, refuse to load formulae. This is useful when formulae are not trusted<br>
+(such as in pull requests).</p>
+<p><code>HOMEBREW_DISPLAY</code></p>
+<p>: Use this X11 display when opening a page in a browser, for example with <code>brew home</code>. Primarily useful on Linux.</p>
+<p><em>Default:</em> <code>$DISPLAY</code>.</p>
+<p><code>HOMEBREW_DISPLAY_INSTALL_TIMES</code></p>
+<p>: If set, print install times for each formula at the end of the run.</p>
+<p><code>HOMEBREW_DOCKER_REGISTRY_BASIC_AUTH_TOKEN</code></p>
+<p>: Use this base64 encoded username and password for authenticating with a Docker<br>
+registry proxying GitHub Packages. If set to <code>none</code>, no authentication header<br>
+will be sent. This can be used, if remote <code>$HOMEBREW_ARTIFACT_DOMAIN</code> does not<br>
+support any authentication. If <code>$HOMEBREW_DOCKER_REGISTRY_TOKEN</code> is set, it<br>
+will be used instead.</p>
+<p><code>HOMEBREW_DOCKER_REGISTRY_TOKEN</code></p>
+<p>: Use this bearer token for authenticating with a Docker registry proxying<br>
+GitHub Packages. Preferred over <code>$HOMEBREW_DOCKER_REGISTRY_BASIC_AUTH_TOKEN</code>.</p>
+<p><code>HOMEBREW_DOWNLOAD_CONCURRENCY</code></p>
+<p>: Homebrew will download in parallel using this many concurrent connections. The<br>
+default, <code>auto</code>, will use twice the number of available CPU cores (what our<br>
+benchmarks showed to produce the best performance). If set to <code>1</code>, Homebrew<br>
+will download in serial.</p>
+<p><em>Default:</em> <code>auto</code>.</p>
+<p><code>HOMEBREW_EDITOR</code></p>
+<p>: Use this editor when editing a single formula, or several formulae in the same<br>
+directory.</p>
+<p><em>Note:</em> <code>brew edit</code> will open all of Homebrew as discontinuous files and<br>
+directories. Visual Studio Code can handle this correctly in project mode, but<br>
+many editors will do strange things in this case.</p>
+<p><em>Default:</em> <code>$EDITOR</code> or <code>$VISUAL</code>.</p>
+<p><code>HOMEBREW_ENV_SYNC_STRICT</code></p>
+<p>: If set, <code>brew *env-sync</code> will only sync the exact installed versions of<br>
+formulae.</p>
+<p><code>HOMEBREW_FAIL_LOG_LINES</code></p>
+<p>: Output this many lines of output on formula <code>system</code> failures.</p>
+<p><em>Default:</em> <code>15</code>.</p>
+<p><code>HOMEBREW_FORBIDDEN_CASKS</code></p>
+<p>: A space-separated list of casks. Homebrew will refuse to install a cask if it<br>
+or any of its dependencies is on this list.</p>
+<p><code>HOMEBREW_FORBIDDEN_FORMULAE</code></p>
+<p>: A space-separated list of formulae. Homebrew will refuse to install a formula<br>
+or cask if it or any of its dependencies is on this list.</p>
+<p><code>HOMEBREW_FORBIDDEN_LICENSES</code></p>
+<p>: A space-separated list of SPDX licence identifiers. Homebrew will refuse to<br>
+install a formula if it or any of its dependencies has a licence on this list.</p>
+<p><code>HOMEBREW_FORBIDDEN_OWNER</code></p>
+<p>: The person who has set any <code>$HOMEBREW_FORBIDDEN_*</code> variables.</p>
+<p><em>Default:</em> <code>you</code>.</p>
+<p><code>HOMEBREW_FORBIDDEN_OWNER_CONTACT</code></p>
+<p>: How to contact the <code>$HOMEBREW_FORBIDDEN_OWNER</code>, if set and necessary.</p>
+<p><code>HOMEBREW_FORBIDDEN_TAPS</code></p>
+<p>: A space-separated list of taps. Homebrew will refuse to install a formula if<br>
+it or any of its dependencies is in a tap on this list. Each entry is a<br>
+<code>user/repository</code> name (which matches only taps using the default GitHub<br>
+remote) or a remote URL (required to match taps with a custom remote).</p>
+<p><code>HOMEBREW_FORBID_PACKAGES_FROM_PATHS</code></p>
+<p>: No-op. Loading formulae and casks from paths is always disabled.</p>
+<p><em>Default:</em> <code>true</code>.</p>
+<p><code>HOMEBREW_FORCE_API_AUTO_UPDATE</code></p>
+<p>: If set, update the Homebrew API formula or cask data even if<br>
+<code>$HOMEBREW_NO_AUTO_UPDATE</code> is set.</p>
+<p><code>HOMEBREW_FORCE_BREWED_CA_CERTIFICATES</code></p>
+<p>: If set, always use a Homebrew-installed <code>ca-certificates</code> rather than the<br>
+system version.</p>
+<p><code>HOMEBREW_FORCE_BREWED_CURL</code></p>
+<p>: If set, prefer a Homebrew-installed <code>curl</code>(1), installing it if needed.<br>
+Automatically set if no suitable <code>curl</code> is available.</p>
+<p><code>HOMEBREW_FORCE_BREWED_GIT</code></p>
+<p>: If set, prefer a Homebrew-installed <code>git</code>(1), installing it if needed.<br>
+Automatically set if no suitable <code>git</code> is available.</p>
+<p><code>HOMEBREW_FORCE_VENDOR_RUBY</code></p>
+<p>: If set, always use Homebrew’s vendored, relocatable Ruby version even if the<br>
+system version of Ruby is new enough.</p>
+<p><code>HOMEBREW_FORMULA_BUILD_NETWORK</code></p>
+<p>: If set, controls network access to the sandbox for formulae builds. Overrides<br>
+any controls set through DSL usage inside formulae. Must be <code>allow</code> or <code>deny</code>.<br>
+If no value is set through this environment variable or DSL usage, the default<br>
+behaviour is <code>allow</code>.</p>
+<p><code>HOMEBREW_FORMULA_POSTINSTALL_NETWORK</code></p>
+<p>: If set, controls network access to the sandbox for formulae postinstall.<br>
+Overrides any controls set through DSL usage inside formulae. Must be <code>allow</code><br>
+or <code>deny</code>. If no value is set through this environment variable or DSL usage,<br>
+the default behaviour is <code>allow</code>.</p>
+<p><code>HOMEBREW_FORMULA_TEST_NETWORK</code></p>
+<p>: If set, controls network access to the sandbox for formulae test. Overrides<br>
+any controls set through DSL usage inside formulae. Must be <code>allow</code> or <code>deny</code>.<br>
+If no value is set through this environment variable or DSL usage, the default<br>
+behaviour is <code>allow</code>.</p>
+<p><code>HOMEBREW_GITHUB_API_TOKEN</code></p>
+<p>: Use this personal access token for the GitHub API, for features such as <code>brew search</code>. You can create one at <a href="https://github.com/settings/tokens">https://github.com/settings/tokens</a>. If set,<br>
+GitHub will allow you a greater number of API requests. For more information,<br>
+see: <a href="https://docs.github.com/en/rest/overview/rate-limits-for-the-rest-api">https://docs.github.com/en/rest/overview/rate-limits-for-the-rest-api</a></p>
+<p><em>Note:</em> Homebrew doesn’t require permissions for any of the scopes, but some<br>
+developer commands may require additional permissions.</p>
+<p><code>HOMEBREW_GITHUB_PACKAGES_TOKEN</code></p>
+<p>: Use this GitHub personal access token when accessing the GitHub Packages<br>
+Registry (where bottles may be stored).</p>
+<p><code>HOMEBREW_GITHUB_PACKAGES_USER</code></p>
+<p>: Use this username when accessing the GitHub Packages Registry (where bottles<br>
+may be stored).</p>
+<p><code>HOMEBREW_GIT_COMMITTER_EMAIL</code></p>
+<p>: Set the Git committer email to this value.</p>
+<p><code>HOMEBREW_GIT_COMMITTER_NAME</code></p>
+<p>: Set the Git committer name to this value.</p>
+<p><code>HOMEBREW_GIT_EMAIL</code></p>
+<p>: Set the Git author name and, if <code>$HOMEBREW_GIT_COMMITTER_EMAIL</code> is unset,<br>
+committer email to this value.</p>
+<p><code>HOMEBREW_GIT_NAME</code></p>
+<p>: Set the Git author name and, if <code>$HOMEBREW_GIT_COMMITTER_NAME</code> is unset,<br>
+committer name to this value.</p>
+<p><code>HOMEBREW_GIT_PATH</code></p>
+<p>: Suggest a <code>git</code> executable for Homebrew to use. Homebrew may prefer another<br>
+executable for security or reliability.</p>
+<p><code>HOMEBREW_INSTALL_BADGE</code></p>
+<p>: Print this text before the installation summary of each successful build.</p>
+<p><em>Default:</em> The “Beer Mug” emoji.</p>
+<p><code>HOMEBREW_LIVECHECK_AUTOBUMP</code></p>
+<p>: If set, <code>brew livecheck</code> will include data for packages that are autobumped by<br>
+BrewTestBot.</p>
+<p><code>HOMEBREW_LIVECHECK_WATCHLIST</code></p>
+<p>: Consult this file for the list of formulae to check by default when no formula<br>
+argument is passed to <code>brew livecheck</code>.</p>
+<p><em>Default:</em> <code>${XDG_CONFIG_HOME}/homebrew/livecheck_watchlist.txt</code> if<br>
+<code>$XDG_CONFIG_HOME</code> is set or <code>~/.homebrew/livecheck_watchlist.txt</code> otherwise.</p>
+<p><code>HOMEBREW_LOCK_CONTEXT</code></p>
+<p>: If set, Homebrew will add this output as additional context for locking<br>
+errors. This is useful when running <code>brew</code> in the background.</p>
+<p><code>HOMEBREW_LOGS</code></p>
+<p>: Use this directory to store log files.</p>
+<p><em>Default:</em> macOS: <code>~/Library/Logs/Homebrew</code>, Linux:<br>
+<code>${XDG_CACHE_HOME}/Homebrew/Logs</code> or <code>~/.cache/Homebrew/Logs</code>.</p>
+<p><code>HOMEBREW_MAKE_JOBS</code></p>
+<p>: Use this value as the number of parallel jobs to run when building with<br>
+<code>make</code>(1).</p>
+<p><em>Default:</em> The number of available CPU cores.</p>
+<p><code>HOMEBREW_NO_ANALYTICS</code></p>
+<p>: If set, do not send analytics. Google Analytics were destroyed. For more<br>
+information, see: <a href="https://docs.brew.sh/Analytics">https://docs.brew.sh/Analytics</a></p>
+<p><code>HOMEBREW_NO_ASK</code></p>
+<p>: If set, do not enable default ask mode. This does not disable an explicit<br>
+<code>--ask</code>.</p>
+<p><code>HOMEBREW_NO_AUTOREMOVE</code></p>
+<p>: If set, calls to <code>brew cleanup</code> and <code>brew uninstall</code> will not automatically<br>
+remove unused formula dependents.</p>
+<p><code>HOMEBREW_NO_AUTO_UPDATE</code></p>
+<p>: If set, do not automatically update before running some commands, e.g. <code>brew install</code>, <code>brew upgrade</code> or <code>brew tap</code>. Preferably, run this less often by<br>
+setting <code>$HOMEBREW_AUTO_UPDATE_SECS</code> to a value higher than the default. Note<br>
+that setting this and e.g. tapping new taps may result in a broken<br>
+configuration. Please ensure you always run <code>brew update</code> before reporting any<br>
+issues.</p>
+<p><code>HOMEBREW_NO_BOOTSNAP</code></p>
+<p>: If set, do not use Bootsnap to speed up repeated <code>brew</code> calls.</p>
+<p><code>HOMEBREW_NO_CLEANUP_FORMULAE</code></p>
+<p>: A comma-separated list of formulae. Homebrew will refuse to clean up or<br>
+autoremove a formula if it appears on this list.</p>
+<p><code>HOMEBREW_NO_COLOR</code></p>
+<p>: If set, do not print text with colour added.</p>
+<p><em>Default:</em> <code>$NO_COLOR</code>.</p>
+<p><code>HOMEBREW_NO_EMOJI</code></p>
+<p>: If set, do not print <code>$HOMEBREW_INSTALL_BADGE</code> on a successful build.</p>
+<p><code>HOMEBREW_NO_ENV_HINTS</code></p>
+<p>: If set, do not print any hints about changing Homebrew’s behaviour with<br>
+environment variables.</p>
+<p><code>HOMEBREW_NO_GITHUB_API</code></p>
+<p>: If set, do not use the GitHub API, e.g. for searches or fetching relevant<br>
+issues after a failed install.</p>
+<p><code>HOMEBREW_NO_INSECURE_REDIRECT</code></p>
+<p>: If set, forbid redirects from secure HTTPS to insecure HTTP.</p>
+<p><em>Note:</em> while ensuring your downloads are fully secure, this is likely to<br>
+cause sources for certain formulae hosted by SourceForge, GNU or GNOME to fail<br>
+to download.</p>
+<p><code>HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK</code></p>
+<p>: If set, do not check for broken linkage of dependents or outdated dependents<br>
+after installing, upgrading or reinstalling formulae. This will result in<br>
+fewer dependents (and their dependencies) being upgraded or reinstalled but<br>
+may result in more breakage from running <code>brew install</code> <em><code>formula</code></em> or <code>brew upgrade</code> <em><code>formula</code></em>.</p>
+<p><code>HOMEBREW_NO_INSTALL_CLEANUP</code></p>
+<p>: If set, <code>brew install</code>, <code>brew upgrade</code> and <code>brew reinstall</code> will never<br>
+automatically cleanup installed/upgraded/reinstalled formulae or all formulae<br>
+every <code>$HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS</code> days. Alternatively,<br>
+<code>$HOMEBREW_NO_CLEANUP_FORMULAE</code> allows specifying specific formulae to not<br>
+clean up.</p>
+<p><code>HOMEBREW_NO_INSTALL_FROM_API</code></p>
+<p>: If set, do not install formulae and casks in homebrew/core and homebrew/cask<br>
+taps using Homebrew’s API and instead use (large, slow) local checkouts of<br>
+these repositories.</p>
+<p><code>HOMEBREW_NO_INSTALL_UPGRADE</code></p>
+<p>: If set, <code>brew install</code> <em><code>formula|cask</code></em> will not upgrade <em><code>formula|cask</code></em> if<br>
+it is installed but outdated.</p>
+<p><code>HOMEBREW_NO_PATH_SHADOW_CHECK</code></p>
+<p>: If set, <code>brew info</code> and <code>brew install</code> will not warn when a formula’s<br>
+executables are shadowed by other commands earlier on <code>$PATH</code>.</p>
+<p><code>HOMEBREW_NO_RELOCATE_BUILD_PREFIX</code></p>
+<p>: If set, do not relocate bottles built for a different prefix at install time.<br>
+Homebrew will build from source instead.</p>
+<p><code>HOMEBREW_NO_SUDO</code></p>
+<p>: If set, do not run commands with <code>sudo</code>(8). Automatically enabled when <code>sudo</code><br>
+is missing, reports a recognised inability to elevate privileges or explicitly<br>
+denies access. A password requirement or an inconclusive check preserves<br>
+normal <code>sudo</code> behaviour.</p>
+<p><code>HOMEBREW_NO_UPDATE_REPORT_NEW</code></p>
+<p>: If set, <code>brew update</code> will not show the list of newly added formulae/casks.</p>
+<p><code>HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS</code></p>
+<p>: If set, <code>brew upgrade</code> will not automatically upgrade casks with <code>auto_updates true</code>. Does not affect <code>--greedy</code> or <code>--greedy-auto-updates</code> upgrades.</p>
+<p><code>HOMEBREW_NO_UPGRADE_QUIT_CASKS</code></p>
+<p>: If set, <code>brew upgrade</code> will not quit running applications for casks during<br>
+upgrades.</p>
+<p><code>HOMEBREW_NO_VERIFY_ATTESTATIONS</code></p>
+<p>: If set, Homebrew will not verify cryptographic attestations of build<br>
+provenance for bottles from <code>homebrew/core</code> or supported third-party taps.</p>
+<p><code>HOMEBREW_PIP_INDEX_URL</code></p>
+<p>: If set, <code>brew install</code> <em><code>formula</code></em> will use this URL to download PyPI package<br>
+resources.</p>
+<p><em>Default:</em> <code>https://pypi.org/simple</code>.</p>
+<p><code>HOMEBREW_SIMULATE_MACOS_ON_LINUX</code></p>
+<p>: If set, running Homebrew on Linux will simulate certain macOS code paths. This<br>
+is useful when auditing macOS formulae while on Linux.</p>
+<p><code>HOMEBREW_SKIP_OR_LATER_BOTTLES</code></p>
+<p>: If set along with <code>$HOMEBREW_DEVELOPER</code>, do not use bottles from older<br>
+versions of macOS. This is useful in development on new macOS versions.</p>
+<p><code>HOMEBREW_SORBET_RECURSIVE</code></p>
+<p>: If set along with <code>$HOMEBREW_SORBET_RUNTIME</code>, enable recursive typechecking<br>
+using Sorbet. Automatically enabled when running <code>brew tests</code>.</p>
+<p><code>HOMEBREW_SORBET_RUNTIME</code></p>
+<p>: If set, enable runtime typechecking using Sorbet. Set by default when running<br>
+<code>brew test</code>, <code>brew test-bot</code> or <code>brew tests</code>.</p>
+<p><code>HOMEBREW_SSH_CONFIG_PATH</code></p>
+<p>: If set, Homebrew will use the given config file instead of <code>~/.ssh/config</code><br>
+when fetching Git repositories over SSH.</p>
+<p><em>Default:</em> <code>~/.ssh/config</code></p>
+<p><code>HOMEBREW_SUDO_THROUGH_SUDO_USER</code></p>
+<p>: If set, Homebrew will use the <code>$SUDO_USER</code> environment variable to define the<br>
+user to <code>sudo</code>(8) through when running <code>sudo</code>(8).</p>
+<p><code>HOMEBREW_SVN</code></p>
+<p>: Suggest an <code>svn</code>(1) executable for Homebrew to use. Homebrew may prefer<br>
+another executable for security or reliability.</p>
+<p><code>HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY</code></p>
+<p>: If set in Homebrew’s system-wide environment file (<code>/etc/homebrew/brew.env</code>),<br>
+the system-wide environment file will be loaded last to override any prefix or<br>
+user settings.</p>
+<p><code>HOMEBREW_TEMP</code></p>
+<p>: Use this path as the temporary directory for building packages. Changing this<br>
+may be needed if your system temporary directory and Homebrew prefix are on<br>
+different volumes, as macOS has trouble moving symlinks across volumes when<br>
+the target does not yet exist. This issue typically occurs when using<br>
+FileVault or custom SSD configurations.</p>
+<p><em>Default:</em> macOS: <code>/private/tmp</code>, Linux: <code>/var/tmp</code>.</p>
+<p><code>HOMEBREW_UPDATE_TO_TAG</code></p>
+<p>: If set, always use the latest stable tag (even if developer commands have been<br>
+run).</p>
+<p><code>HOMEBREW_UPGRADE_GREEDY</code></p>
+<p>: If set, pass <code>--greedy</code> to all cask upgrade commands.</p>
+<p><code>HOMEBREW_UPGRADE_GREEDY_CASKS</code></p>
+<p>: A space-separated list of casks. Homebrew will act as if <code>--greedy</code> was passed<br>
+when upgrading any cask on this list.</p>
+<p><code>HOMEBREW_VERBOSE</code></p>
+<p>: If set, always assume <code>--verbose</code> when running commands.</p>
+<p><code>HOMEBREW_VERBOSE_USING_DOTS</code></p>
+<p>: If set, verbose output will print a <code>.</code> no more than once a minute. This can<br>
+be useful to avoid long-running Homebrew commands being killed due to no<br>
+output.</p>
+<p><code>HOMEBREW_VERIFY_ATTESTATIONS</code></p>
+<p>: If set, Homebrew will use the <code>gh</code> tool to verify cryptographic attestations<br>
+of build provenance for bottles from <code>homebrew/core</code> or supported third-party<br>
+taps.</p>
+<p><code>SUDO_ASKPASS</code></p>
+<p>: If set, pass the <code>-A</code> option when calling <code>sudo</code>(8).</p>
+<p><code>all_proxy</code></p>
+<p>: Use this SOCKS5 proxy for <code>curl</code>(1), <code>git</code>(1) and <code>svn</code>(1) when downloading<br>
+through Homebrew.</p>
+<p><code>ftp_proxy</code></p>
+<p>: Use this FTP proxy for <code>curl</code>(1), <code>git</code>(1) and <code>svn</code>(1) when downloading<br>
+through Homebrew.</p>
+<p><code>http_proxy</code></p>
+<p>: Use this HTTP proxy for <code>curl</code>(1), <code>git</code>(1) and <code>svn</code>(1) when downloading<br>
+through Homebrew.</p>
+<p><code>https_proxy</code></p>
+<p>: Use this HTTPS proxy for <code>curl</code>(1), <code>git</code>(1) and <code>svn</code>(1) when downloading<br>
+through Homebrew.</p>
+<p><code>no_proxy</code></p>
+<p>: A comma-separated list of hostnames and domain names excluded from proxying by<br>
+<code>curl</code>(1), <code>git</code>(1) and <code>svn</code>(1) when downloading through Homebrew.</p>
+<h2>USING HOMEBREW BEHIND A PROXY</h2>
+<p>Set the <code>http_proxy</code>, <code>https_proxy</code>, <code>all_proxy</code>, <code>ftp_proxy</code> and/or <code>no_proxy</code><br>
+environment variables documented above.</p>
+<p>For example, to use an unauthenticated HTTP or SOCKS5 proxy:</p>
+<pre class="keep"><code>export http_proxy=http://$HOST:$PORT
+
+export all_proxy=socks5://$HOST:$PORT
+</code></pre>
+<p>And for an authenticated HTTP proxy:</p>
+<pre class="keep"><code>export http_proxy=http://$USER:$PASSWORD@$HOST:$PORT
+</code></pre>
+<h2>SEE ALSO</h2>
+<p>Homebrew Documentation: <a href="https://docs.brew.sh">https://docs.brew.sh</a></p>
+<p>Homebrew API: <a href="https://docs.brew.sh/rubydoc/">https://docs.brew.sh/rubydoc/</a></p>
+<p><a href="https://docs.brew.sh/Homebrew-for-Teams">Homebrew for teams at work</a></p>
+<p><code>git</code>(1), <code>git-log</code>(1)</p>
+<h2>AUTHORS</h2>
+<p>Homebrew’s Project Leader is Mike McQuaid.</p>
+<p>Homebrew’s Lead Maintainers are Bevan Kay, Carlo Cabrera, Justin Krehel, Michael<br>
+Cho, Mike McQuaid, Nanda H Krishna, Patrick Linnane, Rui Chen, Ruoyu Zhong, Sam<br>
+Ford and Sean Molenaar.</p>
+<p>Homebrew’s Security Team members are Andrew Nesbitt, Mike McQuaid, Patrick<br>
+Linnane and William Woodruff.</p>
+<p>Homebrew’s other Maintainers are Andrew Nesbitt, Anton Melnikov, Bo Anderson,<br>
+Branch Vincent, Caleb Xu, Daeho Ro, Douglas Eichelberger, Dustin Rodrigues, FX<br>
+Coudert, Harald Nordgren, Issy Long, Klaus Hipp, Markus Reiter, Michka Popoff,<br>
+Štefan Baebler, Thierry Moisan, William Woodruff and hyuraku.</p>
+<h2>BUGS</h2>
+<p>See our issues on GitHub:</p>
+<p><strong>Homebrew/brew</strong></p>
+<p>: <a href="https://github.com/Homebrew/brew/issues">https://github.com/Homebrew/brew/issues</a></p>
+<p><strong>Homebrew/homebrew-core</strong></p>
+<p>: <a href="https://github.com/Homebrew/homebrew-core/issues">https://github.com/Homebrew/homebrew-core/issues</a></p>
+<p><strong>Homebrew/homebrew-cask</strong></p>
+<p>: <a href="https://github.com/Homebrew/homebrew-cask/issues">https://github.com/Homebrew/homebrew-cask/issues</a></p>

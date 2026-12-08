@@ -1,0 +1,3994 @@
+styled runs: 3993
+1:1 "# brew(1) -- The Package Manager for Eve…" bold indigo
+3:1 "## SYNOPSIS" bold indigo
+5:1 "`brew`" purple
+5:8 "`--version`" purple
+6:1 "`brew`" purple
+6:8 "*" italic
+6:9 "`command`" italic purple
+6:18 "*" italic
+6:22 "`--verbose`" purple
+6:35 "`-v`" purple
+6:44 "*" italic
+6:45 "`options`" italic purple
+6:54 "*" italic
+6:60 "*" italic
+6:61 "`formula`" italic purple
+6:70 "*" italic
+8:1 "## DESCRIPTION" bold indigo
+12:38 "`sudo`" purple
+14:9 "`brew`" purple
+14:21 "`sudo`" purple
+15:75 "`brew`" purple
+18:47 "`sudo`" purple
+21:1 "## TERMINOLOGY" bold indigo
+23:1 "**formula**" bold
+27:1 "**cask**" bold
+32:1 "**prefix**" bold
+34:45 "`/opt/homebrew`" purple
+35:3 "`/home/linuxbrew/.linuxbrew`" purple
+37:1 "**keg**" bold
+39:49 "**formula**" bold
+40:3 "`/opt/homebrew/Cellar/foo/0.1`" purple
+42:1 "**rack**" bold
+44:46 "**kegs**" bold
+45:3 "`/opt/homebrew/Cellar/foo`" purple
+47:1 "**keg-only**" bold
+49:5 "**formula**" bold
+49:20 "*keg-only*" italic
+51:1 "**opt prefix**" bold
+53:40 "**keg**" bold
+53:54 "`/opt/homebrew/opt/foo`" purple
+55:1 "**Cellar**" bold
+57:42 "**racks**" bold
+57:58 "`/opt/homebrew/Cellar`" purple
+59:1 "**Caskroom**" bold
+61:42 "**casks**" bold
+62:3 "`/opt/homebrew/Caskroom`" purple
+64:1 "**external command**" bold
+66:3 "`brew`" purple
+68:1 "**tap**" bold
+70:45 "**formulae**" bold
+70:59 "**casks**" bold
+71:3 "**external commands**" bold
+73:1 "**bottle**" bold
+75:13 "**keg**" bold
+75:35 "**rack**" bold
+75:51 "**Cellar**" bold
+78:1 "## ESSENTIAL COMMANDS" bold indigo
+80:37 "COMMANDS" link
+80:47 "#commands" tertiary
+82:6 "`--verbose`" purple
+82:21 "`--debug`" purple
+86:2 "ENVIRONMENT" link
+86:15 "#environment" tertiary
+88:1 "### " bold indigo
+88:5 "`install`" bold purple
+88:14 " *" bold indigo
+88:16 "`formula`" bold purple
+88:25 "*" bold indigo
+90:9 "*" italic
+90:10 "`formula`" italic purple
+90:19 "*" italic
+92:1 "*" italic
+92:2 "`formula`" italic purple
+92:11 "*" italic
+93:35 "SPECIFYING FORMULAE" link
+93:56 "#specifying-formulae" tertiary
+96:1 "### " bold indigo
+96:5 "`uninstall`" bold purple
+96:16 " *" bold indigo
+96:18 "`formula`" bold purple
+96:27 "*" bold indigo
+98:11 "*" italic
+98:12 "`formula`" italic purple
+98:21 "*" italic
+100:1 "### " bold indigo
+100:5 "`list`" bold purple
+104:1 "### " bold indigo
+104:5 "`search`" bold purple
+104:13 " \[*" bold indigo
+104:17 "`text`" bold purple
+104:23 "*\|" bold indigo
+104:26 "`/`" bold purple
+104:29 "*" bold indigo
+104:30 "`text`" bold purple
+104:36 "*" bold indigo
+104:37 "`/`" bold purple
+104:40 "\]" bold indigo
+106:65 "*" italic
+106:66 "`text`" italic purple
+106:72 "*" italic
+107:1 "*" italic
+107:2 "`text`" italic purple
+107:8 "*" italic
+108:12 "*" italic
+108:13 "`text`" italic purple
+108:19 "*" italic
+108:43 "`homebrew/core`" purple
+108:63 "`homebrew/cask`" purple
+111:1 "## COMMANDS" bold indigo
+113:1 "### " bold indigo
+113:5 "`alias`" bold purple
+113:12 " \[" bold indigo
+113:15 "`--edit`" bold purple
+113:23 "\] \[*" bold indigo
+113:29 "`alias`" bold purple
+113:36 "*\|*" bold indigo
+113:40 "`alias`" bold purple
+113:47 "*=*" bold indigo
+113:50 "`command`" bold purple
+113:59 "*\]" bold indigo
+117:1 "`--edit`" purple
+122:1 "### " bold indigo
+122:5 "`analytics`" bold purple
+122:16 " \[*" bold indigo
+122:20 "`subcommand`" bold purple
+122:32 "*\]" bold indigo
+127:1 "`brew analytics`" purple
+127:20 "`state`" purple
+131:1 "`brew analytics on`" purple
+135:1 "`brew analytics off`" purple
+139:1 "### " bold indigo
+139:5 "`as-brew-user`" bold purple
+139:19 " *" bold indigo
+139:21 "`command`" bold purple
+139:30 "* \[*" bold indigo
+139:35 "`args`" bold purple
+139:41 "* ...\]" bold indigo
+141:40 "`HOMEBREW_PREFIX`" purple
+146:59 "`brew.env`" purple
+147:52 "`sudo`" purple
+148:46 "`sudo`" purple
+151:19 "`sudo`" purple
+152:41 "`brew`" purple
+153:34 "`sudo`" purple
+155:5 "`brew as-brew-user install --yes`" purple
+155:39 "*" italic
+155:40 "`formula`" italic purple
+155:49 "*" italic
+156:15 "`as-console-user`" purple
+158:1 "### " bold indigo
+158:5 "`as-console-user`" bold purple
+158:22 " *" bold indigo
+158:24 "`command`" bold purple
+158:33 "* \[*" bold indigo
+158:38 "`args`" bold purple
+158:44 "* ...\]" bold indigo
+163:9 "`brew as-console-user install --yes`" purple
+163:46 "*" italic
+163:47 "`formula`" italic purple
+163:56 "*" italic
+166:58 "`brew.env`" purple
+167:15 "`sudo`" purple
+168:1 "`sudo`" purple
+170:19 "`sudo`" purple
+171:41 "`brew`" purple
+172:34 "`sudo`" purple
+174:5 "`as-brew-user`" purple
+177:1 "### " bold indigo
+177:5 "`autoremove`" bold purple
+177:17 " \[" bold indigo
+177:20 "`--dry-run`" bold purple
+177:31 "\]" bold indigo
+182:1 "`-n`" purple
+182:7 "`--dry-run`" purple
+186:1 "### " bold indigo
+186:5 "`bundle`" bold purple
+186:13 " \[*" bold indigo
+186:17 "`subcommand`" bold purple
+186:29 "*\]" bold indigo
+195:1 "`--file`" purple
+197:29 "`Brewfile`" purple
+197:64 "`--file=-`" purple
+200:1 "`-g`" purple
+200:7 "`--global`" purple
+202:29 "`Brewfile`" purple
+202:45 "`$HOMEBREW_BUNDLE_FILE_GLOBAL`" purple
+203:9 "`${XDG_CONFIG_HOME}/homebrew/Brewfile`" purple
+203:52 "`$XDG_CONFIG_HOME`" purple
+204:3 "`~/.homebrew/Brewfile`" purple
+204:29 "`~/.Brewfile`" purple
+206:1 "`brew bundle sh`" purple
+206:20 "`--check`" purple
+206:34 "`--no-secrets`" purple
+208:23 "`brew bundle exec`" purple
+210:1 "`--install`" purple
+212:7 "`install`" purple
+214:1 "`--services`" purple
+217:3 "`$HOMEBREW_BUNDLE_SERVICES`" purple
+219:1 "`--check`" purple
+222:32 "`$HOMEBREW_BUNDLE_CHECK`" purple
+224:1 "`--no-secrets`" purple
+228:1 "`brew bundle remove`" purple
+228:22 "*" italic
+228:23 "`name`" italic purple
+228:29 "*" italic
+230:29 "`name`" purple
+230:46 "`Brewfile`" purple
+230:62 "`--formula`" purple
+231:3 "`--cask`" purple
+231:13 "`--tap`" purple
+231:22 "`--mas`" purple
+231:31 "`--vscode`" purple
+231:43 "`--go`" purple
+231:51 "`--cargo`" purple
+231:62 "`--uv`" purple
+232:3 "`--flatpak`" purple
+232:16 "`--winget`" purple
+232:28 "`--krew`" purple
+232:41 "`--npm`" purple
+233:31 "`--formula`" purple
+236:1 "`--install`" purple
+238:7 "`install`" purple
+240:1 "`--formula`" purple
+245:1 "`--cask`" purple
+249:1 "`--tap`" purple
+253:1 "`--mas`" purple
+257:1 "`--vscode`" purple
+261:1 "`--go`" purple
+265:1 "`--cargo`" purple
+269:1 "`--uv`" purple
+273:1 "`--flatpak`" purple
+277:1 "`--winget`" purple
+281:1 "`--krew`" purple
+285:1 "`--npm`" purple
+289:1 "`brew bundle list`" purple
+291:40 "`Brewfile`" purple
+295:1 "`--install`" purple
+297:7 "`install`" purple
+299:1 "`--all`" purple
+303:1 "`--formula`" purple
+307:1 "`--cask`" purple
+311:1 "`--tap`" purple
+315:1 "`--mas`" purple
+319:1 "`--vscode`" purple
+323:1 "`--go`" purple
+327:1 "`--cargo`" purple
+331:1 "`--uv`" purple
+335:1 "`--flatpak`" purple
+339:1 "`--winget`" purple
+343:1 "`--krew`" purple
+347:1 "`--npm`" purple
+351:1 "`brew bundle`" purple
+351:17 "`install`" purple
+351:28 "`upgrade`" purple
+353:62 "`Brewfile`" purple
+355:55 "`Brewfile`" purple
+357:1 "`brew bundle upgrade`" purple
+357:40 "`brew bundle install --upgrade`" purple
+359:21 "`Brewfile`" purple
+359:47 "`--file`" purple
+360:1 "`$HOMEBREW_BUNDLE_FILE`" purple
+364:1 "`$HOMEBREW_BUNDLE_BREW_SKIP`" purple
+364:31 "`$HOMEBREW_BUNDLE_CASK_SKIP`" purple
+365:1 "`$HOMEBREW_BUNDLE_MAS_SKIP`" purple
+365:30 "`$HOMEBREW_BUNDLE_TAP_SKIP`" purple
+367:1 "`-v`" purple
+367:7 "`--verbose`" purple
+371:1 "`--no-upgrade`" purple
+373:14 "`brew upgrade`" purple
+374:15 "`brew install`" purple
+375:3 "`$HOMEBREW_BUNDLE_NO_UPGRADE`" purple
+377:1 "`--upgrade`" purple
+379:7 "`brew upgrade`" purple
+380:3 "`$HOMEBREW_BUNDLE_NO_UPGRADE`" purple
+382:1 "`--upgrade-formulae`" purple
+384:7 "`brew upgrade`" purple
+385:3 "`$HOMEBREW_BUNDLE_NO_UPGRADE`" purple
+387:1 "`-f`" purple
+387:7 "`--force`" purple
+389:12 "`--force`" purple
+389:22 "`--overwrite`" purple
+391:1 "`--force-cleanup`" purple
+395:1 "`--zap`" purple
+397:7 "`zap`" purple
+397:24 "`uninstall`" purple
+400:1 "`brew bundle exec`" purple
+400:22 "`--check`" purple
+400:36 "`--no-secrets`" purple
+400:55 "`--sandbox=`" purple
+400:67 "*" italic
+400:68 "`path`" italic purple
+400:74 "*" italic
+400:80 "`--deny-network`" purple
+400:99 "*" italic
+400:100 "`command`" italic purple
+400:109 "*" italic
+403:3 "`Brewfile`" purple
+406:45 "`Brewfile`" purple
+407:15 "`bundle install`" purple
+407:33 "`npm install`" purple
+408:63 "`openssl`" purple
+409:1 "`icu4c`" purple
+411:1 "`--install`" purple
+413:7 "`install`" purple
+415:1 "`--services`" purple
+418:3 "`$HOMEBREW_BUNDLE_SERVICES`" purple
+420:1 "`--check`" purple
+423:34 "`$HOMEBREW_BUNDLE_CHECK`" purple
+425:1 "`--no-secrets`" purple
+429:1 "`--sandbox`" purple
+431:7 "*" italic
+431:8 "`command`" italic purple
+431:17 "*" italic
+431:61 "*" italic
+431:62 "`path`" italic purple
+431:68 "*" italic
+434:1 "`--deny-network`" purple
+438:1 "`brew bundle env`" purple
+438:21 "`--check`" purple
+438:35 "`--no-secrets`" purple
+440:58 "`brew bundle exec`" purple
+443:1 "`--install`" purple
+445:7 "`install`" purple
+447:1 "`--check`" purple
+450:38 "`$HOMEBREW_BUNDLE_CHECK`" purple
+452:1 "`--no-secrets`" purple
+456:1 "`brew bundle edit`" purple
+458:12 "`Brewfile`" purple
+460:1 "`--install`" purple
+462:7 "`install`" purple
+462:36 "`Brewfile`" purple
+464:1 "`brew bundle dump`" purple
+466:57 "`Brewfile`" purple
+467:60 "`--file`" purple
+471:1 "`--install`" purple
+473:7 "`install`" purple
+475:1 "`-f`" purple
+475:7 "`--force`" purple
+477:25 "`Brewfile`" purple
+479:1 "`--formula`" purple
+483:1 "`--no-formula`" purple
+486:3 "`$HOMEBREW_BUNDLE_DUMP_NO_BREW`" purple
+488:1 "`--no-dump-brew`" purple
+491:3 "`$HOMEBREW_BUNDLE_DUMP_NO_BREW`" purple
+493:1 "`--cask`" purple
+497:1 "`--no-cask`" purple
+500:3 "`$HOMEBREW_BUNDLE_DUMP_NO_CASK`" purple
+502:1 "`--no-dump-cask`" purple
+505:3 "`$HOMEBREW_BUNDLE_DUMP_NO_CASK`" purple
+507:1 "`--tap`" purple
+511:1 "`--no-tap`" purple
+514:3 "`$HOMEBREW_BUNDLE_DUMP_NO_TAP`" purple
+516:1 "`--no-dump-tap`" purple
+519:3 "`$HOMEBREW_BUNDLE_DUMP_NO_TAP`" purple
+521:1 "`--mas`" purple
+525:1 "`--vscode`" purple
+529:1 "`--go`" purple
+533:1 "`--cargo`" purple
+537:1 "`--uv`" purple
+541:1 "`--flatpak`" purple
+545:1 "`--winget`" purple
+549:1 "`--krew`" purple
+553:1 "`--npm`" purple
+557:1 "`--no-mas`" purple
+559:3 "`dump`" purple
+560:3 "`$HOMEBREW_BUNDLE_DUMP_NO_MAS`" purple
+562:1 "`--no-dump-mas`" purple
+564:3 "`dump`" purple
+565:3 "`$HOMEBREW_BUNDLE_DUMP_NO_MAS`" purple
+567:1 "`--no-vscode`" purple
+569:3 "`dump`" purple
+570:3 "`$HOMEBREW_BUNDLE_DUMP_NO_VSCODE`" purple
+572:1 "`--no-dump-vscode`" purple
+574:3 "`dump`" purple
+575:3 "`$HOMEBREW_BUNDLE_DUMP_NO_VSCODE`" purple
+577:1 "`--no-go`" purple
+579:3 "`dump`" purple
+580:3 "`$HOMEBREW_BUNDLE_DUMP_NO_GO`" purple
+582:1 "`--no-dump-go`" purple
+584:3 "`dump`" purple
+585:3 "`$HOMEBREW_BUNDLE_DUMP_NO_GO`" purple
+587:1 "`--no-cargo`" purple
+589:3 "`dump`" purple
+590:3 "`$HOMEBREW_BUNDLE_DUMP_NO_CARGO`" purple
+592:1 "`--no-dump-cargo`" purple
+594:3 "`dump`" purple
+595:3 "`$HOMEBREW_BUNDLE_DUMP_NO_CARGO`" purple
+597:1 "`--no-uv`" purple
+599:3 "`dump`" purple
+599:50 "`$HOMEBREW_BUNDLE_DUMP_NO_UV`" purple
+602:1 "`--no-dump-uv`" purple
+604:3 "`dump`" purple
+604:50 "`$HOMEBREW_BUNDLE_DUMP_NO_UV`" purple
+607:1 "`--no-flatpak`" purple
+609:3 "`dump`" purple
+610:3 "`$HOMEBREW_BUNDLE_DUMP_NO_FLATPAK`" purple
+612:1 "`--no-dump-flatpak`" purple
+614:3 "`dump`" purple
+615:3 "`$HOMEBREW_BUNDLE_DUMP_NO_FLATPAK`" purple
+617:1 "`--no-winget`" purple
+619:3 "`dump`" purple
+620:3 "`$HOMEBREW_BUNDLE_DUMP_NO_WINGET`" purple
+622:1 "`--no-dump-winget`" purple
+624:3 "`dump`" purple
+625:3 "`$HOMEBREW_BUNDLE_DUMP_NO_WINGET`" purple
+627:1 "`--no-krew`" purple
+629:3 "`dump`" purple
+630:3 "`$HOMEBREW_BUNDLE_DUMP_NO_KREW`" purple
+632:1 "`--no-dump-krew`" purple
+634:3 "`dump`" purple
+635:3 "`$HOMEBREW_BUNDLE_DUMP_NO_KREW`" purple
+637:1 "`--no-npm`" purple
+639:3 "`dump`" purple
+640:3 "`$HOMEBREW_BUNDLE_DUMP_NO_NPM`" purple
+642:1 "`--no-dump-npm`" purple
+644:3 "`dump`" purple
+645:3 "`$HOMEBREW_BUNDLE_DUMP_NO_NPM`" purple
+647:1 "`--no-describe`" purple
+650:34 "`$HOMEBREW_BUNDLE_NO_DESCRIBE`" purple
+652:1 "`--no-restart`" purple
+654:14 "`restart_service`" purple
+656:1 "`brew bundle cleanup`" purple
+658:49 "`Brewfile`" purple
+664:24 "`Brewfile`" purple
+666:8 "`--force`" purple
+669:1 "`--install`" purple
+671:7 "`install`" purple
+673:1 "`-f`" purple
+673:7 "`--force`" purple
+676:7 "`Brewfile`" purple
+678:1 "`--all`" purple
+682:1 "`--formula`" purple
+686:1 "`--no-formula`" purple
+689:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_BREW`" purple
+691:1 "`--no-cleanup-brew`" purple
+694:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_BREW`" purple
+696:1 "`--cask`" purple
+700:1 "`--no-cask`" purple
+703:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_CASK`" purple
+705:1 "`--no-cleanup-cask`" purple
+708:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_CASK`" purple
+710:1 "`--tap`" purple
+714:1 "`--no-tap`" purple
+717:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_TAP`" purple
+719:1 "`--no-cleanup-tap`" purple
+722:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_TAP`" purple
+724:1 "`--mas`" purple
+728:1 "`--no-mas`" purple
+730:3 "`cleanup`" purple
+731:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_MAS`" purple
+733:1 "`--no-cleanup-mas`" purple
+735:3 "`cleanup`" purple
+736:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_MAS`" purple
+738:1 "`--vscode`" purple
+742:1 "`--no-vscode`" purple
+744:3 "`cleanup`" purple
+745:6 "`$HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE`" purple
+747:1 "`--no-cleanup-vscode`" purple
+749:3 "`cleanup`" purple
+750:6 "`$HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE`" purple
+752:1 "`--go`" purple
+756:1 "`--no-go`" purple
+758:3 "`cleanup`" purple
+759:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_GO`" purple
+761:1 "`--no-cleanup-go`" purple
+763:3 "`cleanup`" purple
+764:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_GO`" purple
+766:1 "`--cargo`" purple
+770:1 "`--no-cargo`" purple
+772:3 "`cleanup`" purple
+773:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_CARGO`" purple
+775:1 "`--no-cleanup-cargo`" purple
+777:3 "`cleanup`" purple
+778:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_CARGO`" purple
+780:1 "`--uv`" purple
+784:1 "`--no-uv`" purple
+786:3 "`cleanup`" purple
+787:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_UV`" purple
+789:1 "`--no-cleanup-uv`" purple
+791:3 "`cleanup`" purple
+792:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_UV`" purple
+794:1 "`--flatpak`" purple
+798:1 "`--no-flatpak`" purple
+800:3 "`cleanup`" purple
+801:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK`" purple
+803:1 "`--no-cleanup-flatpak`" purple
+805:3 "`cleanup`" purple
+806:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK`" purple
+808:1 "`--winget`" purple
+812:1 "`--no-winget`" purple
+814:3 "`cleanup`" purple
+815:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_WINGET`" purple
+817:1 "`--no-cleanup-winget`" purple
+819:3 "`cleanup`" purple
+820:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_WINGET`" purple
+822:1 "`--krew`" purple
+826:1 "`--no-krew`" purple
+828:3 "`cleanup`" purple
+829:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_KREW`" purple
+831:1 "`--no-cleanup-krew`" purple
+833:3 "`cleanup`" purple
+834:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_KREW`" purple
+836:1 "`--npm`" purple
+840:1 "`--no-npm`" purple
+842:3 "`cleanup`" purple
+843:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_NPM`" purple
+845:1 "`--no-cleanup-npm`" purple
+847:3 "`cleanup`" purple
+848:3 "`$HOMEBREW_BUNDLE_CLEANUP_NO_NPM`" purple
+850:1 "`--zap`" purple
+852:28 "`zap`" purple
+852:53 "`uninstall`" purple
+854:1 "`brew bundle check`" purple
+856:44 "`Brewfile`" purple
+859:27 "`--verbose`" purple
+861:1 "`-v`" purple
+861:7 "`--verbose`" purple
+865:1 "`--no-upgrade`" purple
+868:3 "`brew install`" purple
+868:51 "`$HOMEBREW_BUNDLE_NO_UPGRADE`" purple
+871:1 "`--install`" purple
+873:7 "`install`" purple
+875:1 "`brew bundle add`" purple
+875:19 "*" italic
+875:20 "`name`" italic purple
+875:26 "*" italic
+877:23 "`Brewfile`" purple
+877:65 "`--cask`" purple
+878:3 "`--tap`" purple
+878:12 "`--vscode`" purple
+878:24 "`--go`" purple
+878:32 "`--cargo`" purple
+878:43 "`--uv`" purple
+878:51 "`--flatpak`" purple
+878:64 "`--krew`" purple
+879:3 "`--npm`" purple
+881:1 "`--install`" purple
+883:7 "`install`" purple
+885:1 "`--formula`" purple
+889:1 "`--cask`" purple
+893:1 "`--tap`" purple
+897:1 "`--vscode`" purple
+901:1 "`--go`" purple
+905:1 "`--cargo`" purple
+909:1 "`--uv`" purple
+913:1 "`--flatpak`" purple
+917:1 "`--krew`" purple
+921:1 "`--npm`" purple
+925:1 "`--no-describe`" purple
+928:34 "`$HOMEBREW_BUNDLE_NO_DESCRIBE`" purple
+930:1 "### " bold indigo
+930:5 "`casks`" bold purple
+934:1 "### " bold indigo
+934:5 "`cleanup`" bold purple
+934:14 " \[*" bold indigo
+934:18 "`options`" bold purple
+934:27 "*\] \[*" bold indigo
+934:34 "`formula`" bold purple
+934:43 "*\|*" bold indigo
+934:47 "`cask`" bold purple
+934:53 "* ...\]" bold indigo
+939:32 "`$HOMEBREW_CLEANUP_MAX_AGE_DAYS`" purple
+941:1 "`--prune`" purple
+943:47 "*" italic
+943:48 "`days`" italic purple
+943:54 "*" italic
+944:19 "`--prune=all`" purple
+946:1 "`-n`" purple
+946:7 "`--dry-run`" purple
+950:1 "`-s`" purple
+950:7 "`--scrub`" purple
+954:33 "`rm -rf "$(brew --cache)"`" purple
+956:1 "`--prune-prefix`" purple
+961:1 "### " bold indigo
+961:5 "`command`" bold purple
+961:14 " *" bold indigo
+961:16 "`command`" bold purple
+961:25 "* \[...\]" bold indigo
+963:55 "`brew`" purple
+963:62 "*" italic
+963:63 "`cmd`" italic purple
+963:68 "*" italic
+965:1 "### " bold indigo
+965:5 "`command-not-found-init`" bold purple
+972:1 "### " bold indigo
+972:5 "`commands`" bold purple
+972:15 " \[" bold indigo
+972:18 "`--quiet`" bold purple
+972:27 "\] \[" bold indigo
+972:32 "`--include-aliases`" bold purple
+972:51 "\]" bold indigo
+976:1 "`-q`" purple
+976:7 "`--quiet`" purple
+980:1 "`--include-aliases`" purple
+984:1 "### " bold indigo
+984:5 "`completions`" bold purple
+984:18 " \[*" bold indigo
+984:22 "`subcommand`" bold purple
+984:34 "*\]" bold indigo
+989:1 "`brew completions unlink`" purple
+993:1 "`brew completions`" purple
+993:22 "`state`" purple
+997:1 "`brew completions link`" purple
+1001:1 "### " bold indigo
+1001:5 "`config`" bold purple
+1001:13 ", " bold indigo
+1001:15 "`--config`" bold purple
+1006:1 "### " bold indigo
+1006:5 "`deps`" bold purple
+1006:11 " \[*" bold indigo
+1006:15 "`options`" bold purple
+1006:24 "*\] \[*" bold indigo
+1006:31 "`formula`" bold purple
+1006:40 "*\|*" bold indigo
+1006:44 "`cask`" bold purple
+1006:50 "* ...\]" bold indigo
+1008:23 "*" italic
+1008:24 "`formula`" italic purple
+1008:33 "*" italic
+1009:64 "`deps`" purple
+1014:1 "`brew linkage`" purple
+1016:1 "*Note:*" italic
+1016:9 "`--missing`" purple
+1016:25 "`--skip-recommended`" purple
+1016:67 "`--include-*`" purple
+1018:1 "`-n`" purple
+1018:7 "`--topological`" purple
+1022:1 "`-1`" purple
+1022:7 "`--direct`" purple
+1026:1 "`--union`" purple
+1028:47 "*" italic
+1028:48 "`formula`" italic purple
+1028:57 "*" italic
+1031:1 "`--full-name`" purple
+1035:1 "`--include-implicit`" purple
+1039:1 "`--include-build`" purple
+1041:11 "`:build`" purple
+1041:37 "*" italic
+1041:38 "`formula`" italic purple
+1041:47 "*" italic
+1043:1 "`--include-optional`" purple
+1045:11 "`:optional`" purple
+1045:40 "*" italic
+1045:41 "`formula`" italic purple
+1045:50 "*" italic
+1047:1 "`--include-test`" purple
+1049:11 "`:test`" purple
+1049:36 "*" italic
+1049:37 "`formula`" italic purple
+1049:46 "*" italic
+1049:70 "`--graph`" purple
+1050:6 "`--tree`" purple
+1052:1 "`--skip-recommended`" purple
+1054:8 "`:recommended`" purple
+1054:40 "*" italic
+1054:41 "`formula`" italic purple
+1054:50 "*" italic
+1056:1 "`--include-requirements`" purple
+1058:56 "*" italic
+1058:57 "`formula`" italic purple
+1058:66 "*" italic
+1060:1 "`--tree`" purple
+1065:1 "`--prune`" purple
+1069:1 "`--graph`" purple
+1073:1 "`--dot`" purple
+1077:1 "`--annotate`" purple
+1082:1 "`--installed`" purple
+1084:67 "*" italic
+1084:68 "`formula`" italic purple
+1084:77 "*" italic
+1087:1 "`--brewfile`" purple
+1090:3 "`./Brewfile`" purple
+1090:21 "`--brewfile=`" purple
+1090:34 "*" italic
+1090:35 "`path`" italic purple
+1090:41 "*" italic
+1092:1 "`--missing`" purple
+1096:1 "`--for-each`" purple
+1099:39 "*" italic
+1099:40 "`formula`" italic purple
+1099:49 "*" italic
+1101:1 "`--HEAD`" purple
+1105:1 "`--os`" purple
+1109:1 "`--arch`" purple
+1113:1 "`--formula`" purple
+1117:1 "`--cask`" purple
+1121:1 "### " bold indigo
+1121:5 "`desc`" bold purple
+1121:11 " \[*" bold indigo
+1121:15 "`options`" bold purple
+1121:24 "*\] *" bold indigo
+1121:29 "`formula`" bold purple
+1121:38 "*\|*" bold indigo
+1121:42 "`cask`" bold purple
+1121:48 "*\|*" bold indigo
+1121:52 "`text`" bold purple
+1121:58 "*\|" bold indigo
+1121:61 "`/`" bold purple
+1121:64 "*" bold indigo
+1121:65 "`regex`" bold purple
+1121:72 "*" bold indigo
+1121:73 "`/`" bold purple
+1121:76 " \[...\]" bold indigo
+1123:9 "*" italic
+1123:10 "`formula`" italic purple
+1123:19 "*" italic
+1126:1 "`-s`" purple
+1126:7 "`--search`" purple
+1128:42 "*" italic
+1128:43 "`text`" italic purple
+1128:49 "*" italic
+1128:55 "*" italic
+1128:56 "`text`" italic purple
+1128:62 "*" italic
+1131:1 "`-n`" purple
+1131:7 "`--name`" purple
+1133:25 "*" italic
+1133:26 "`text`" italic purple
+1133:32 "*" italic
+1133:38 "*" italic
+1133:39 "`text`" italic purple
+1133:45 "*" italic
+1136:1 "`-d`" purple
+1136:7 "`--description`" purple
+1138:32 "*" italic
+1138:33 "`text`" italic purple
+1138:39 "*" italic
+1138:45 "*" italic
+1138:46 "`text`" italic purple
+1138:52 "*" italic
+1141:1 "`--formula`" purple
+1145:1 "`--cask`" purple
+1149:1 "### " bold indigo
+1149:5 "`developer`" bold purple
+1149:16 " \[*" bold indigo
+1149:20 "`subcommand`" bold purple
+1149:32 "*\]" bold indigo
+1151:68 "`brew update`" purple
+1152:50 "`main`" purple
+1155:1 "`brew developer`" purple
+1155:20 "`state`" purple
+1159:1 "`brew developer on`" purple
+1163:1 "`brew developer off`" purple
+1167:1 "### " bold indigo
+1167:5 "`docs`" bold purple
+1171:1 "### " bold indigo
+1171:5 "`doctor`" bold purple
+1171:13 ", " bold indigo
+1171:15 "`dr`" bold purple
+1171:19 " \[" bold indigo
+1171:22 "`--list-checks`" bold purple
+1171:37 "\] \[" bold indigo
+1171:42 "`--audit-debug`" bold purple
+1171:57 "\] \[*" bold indigo
+1171:63 "`diagnostic_check`" bold purple
+1171:81 "* ...\]" bold indigo
+1180:1 "`--list-checks`" purple
+1185:1 "`-D`" purple
+1185:7 "`--audit-debug`" purple
+1189:1 "### " bold indigo
+1189:5 "`exec`" bold purple
+1189:11 ", " bold indigo
+1189:13 "`x`" bold purple
+1189:16 " \[" bold indigo
+1189:19 "`--formulae=`" bold purple
+1189:32 "*" bold indigo
+1189:33 "`formulae`" bold purple
+1189:43 "*\] \[" bold indigo
+1189:49 "`--sandbox=`" bold purple
+1189:61 "*" bold indigo
+1189:62 "`path`" bold purple
+1189:68 "*\] \[" bold indigo
+1189:74 "`--deny-network`" bold purple
+1189:90 "\] \[" bold indigo
+1189:95 "`--`" bold purple
+1189:99 "\] *" bold indigo
+1189:103 "`command`" bold purple
+1189:112 "* \[*" bold indigo
+1189:117 "`args`" bold purple
+1189:123 "* ...\]" bold indigo
+1191:5 "*" italic
+1191:6 "`command`" italic purple
+1191:15 "*" italic
+1193:4 "`--formulae`" purple
+1195:1 "`PATH`" purple
+1195:17 "*" italic
+1195:18 "`command`" italic purple
+1195:27 "*" italic
+1195:42 "*" italic
+1195:43 "`command`" italic purple
+1195:52 "*" italic
+1196:1 "`./script.sh`" purple
+1198:4 "`--formulae`" purple
+1198:68 "*" italic
+1198:69 "`command`" italic purple
+1198:78 "*" italic
+1201:10 "`brew exec --formulae=jq,yq -- ./script.…" purple
+1203:48 "`env -S`" purple
+1206:1 "`--formulae`" purple
+1208:50 "`PATH`" purple
+1209:3 "*" italic
+1209:4 "`command`" italic purple
+1209:13 "*" italic
+1211:1 "`--sandbox`" purple
+1213:7 "*" italic
+1213:8 "`command`" italic purple
+1213:17 "*" italic
+1213:61 "*" italic
+1213:62 "`path`" italic purple
+1213:68 "*" italic
+1216:1 "`--deny-network`" purple
+1220:1 "### " bold indigo
+1220:5 "`fetch`" bold purple
+1220:12 " \[*" bold indigo
+1220:16 "`options`" bold purple
+1220:25 "*\] *" bold indigo
+1220:30 "`formula`" bold purple
+1220:39 "*\|*" bold indigo
+1220:43 "`cask`" bold purple
+1220:49 "* \[...\]" bold indigo
+1222:57 "*" italic
+1222:58 "`formula`" italic purple
+1222:67 "*" italic
+1223:14 "*" italic
+1223:15 "`cask`" italic purple
+1223:21 "*" italic
+1225:1 "`--os`" purple
+1227:16 "`macos`" purple
+1227:25 "`linux`" purple
+1227:61 "`tahoe`" purple
+1227:73 "`all`" purple
+1230:1 "`--arch`" purple
+1232:48 "`arm`" purple
+1232:65 "`intel`" purple
+1233:13 "`all`" purple
+1235:1 "`--all-platforms`" purple
+1238:16 "*" italic
+1238:17 "`cask`" italic purple
+1238:23 "*" italic
+1240:1 "`--bottle-tag`" purple
+1242:45 "`arm64_tahoe`" purple
+1244:1 "`--HEAD`" purple
+1248:1 "`-f`" purple
+1248:7 "`--force`" purple
+1252:1 "`-v`" purple
+1252:7 "`--verbose`" purple
+1256:1 "`--retry`" purple
+1262:1 "`--deps`" purple
+1264:45 "*" italic
+1264:46 "`formula`" italic purple
+1264:55 "*" italic
+1266:1 "`--test`" purple
+1268:59 "*" italic
+1268:60 "`formula`" italic purple
+1268:69 "*" italic
+1270:1 "`-s`" purple
+1270:7 "`--build-from-source`" purple
+1274:1 "`--build-bottle`" purple
+1278:1 "`--force-bottle`" purple
+1283:1 "`--formula`" purple
+1287:1 "`--cask`" purple
+1291:1 "### " bold indigo
+1291:5 "`formulae`" bold purple
+1295:1 "### " bold indigo
+1295:5 "`gist-logs`" bold purple
+1295:16 " \[" bold indigo
+1295:19 "`--new-issue`" bold purple
+1295:32 "\] \[" bold indigo
+1295:37 "`--private`" bold purple
+1295:48 "\] *" bold indigo
+1295:52 "`formula`" bold purple
+1295:61 "*" bold indigo
+1297:35 "*" italic
+1297:36 "`formula`" italic purple
+1297:45 "*" italic
+1300:1 "`-n`" purple
+1300:7 "`--new-issue`" purple
+1305:1 "`-p`" purple
+1305:7 "`--private`" purple
+1310:1 "### " bold indigo
+1310:5 "`help`" bold purple
+1310:11 " \[*" bold indigo
+1310:15 "`command`" bold purple
+1310:24 "* ...\]" bold indigo
+1312:36 "`brew`" purple
+1312:43 "*" italic
+1312:44 "`command`" italic purple
+1312:53 "*" italic
+1313:7 "` " purple
+1313:9 "*`" italic purple
+1313:11 "command`*" italic
+1315:1 "### " bold indigo
+1315:5 "`home`" bold purple
+1315:11 ", " bold indigo
+1315:13 "`homepage`" bold purple
+1315:23 " \[" bold indigo
+1315:26 "`--formula`" bold purple
+1315:37 "\] \[" bold indigo
+1315:42 "`--cask`" bold purple
+1315:50 "\] \[*" bold indigo
+1315:56 "`formula`" bold purple
+1315:65 "*\|*" bold indigo
+1315:69 "`cask`" bold purple
+1315:75 "* ...\]" bold indigo
+1317:8 "*" italic
+1317:9 "`formula`" italic purple
+1317:18 "*" italic
+1317:23 "*" italic
+1317:24 "`cask`" italic purple
+1317:30 "*" italic
+1320:1 "`--formula`" purple
+1324:1 "`--cask`" purple
+1328:1 "### " bold indigo
+1328:5 "`info`" bold purple
+1328:11 ", " bold indigo
+1328:13 "`abv`" bold purple
+1328:18 " \[*" bold indigo
+1328:22 "`options`" bold purple
+1328:31 "*\] \[*" bold indigo
+1328:38 "`formula`" bold purple
+1328:47 "*\|*" bold indigo
+1328:51 "`cask`" bold purple
+1328:57 "* ...\]" bold indigo
+1330:63 "*" italic
+1330:64 "`formula`" italic purple
+1330:73 "*" italic
+1331:1 "*" italic
+1331:2 "`cask`" italic purple
+1331:8 "*" italic
+1333:1 "`--analytics`" purple
+1336:18 "*" italic
+1336:19 "`formula`" italic purple
+1336:28 "*" italic
+1336:48 "`$HOMEBREW_NO_ANALYTICS`" purple
+1337:3 "`$HOMEBREW_NO_GITHUB_API`" purple
+1339:1 "`--days`" purple
+1341:62 "*" italic
+1341:63 "`days`" italic purple
+1341:69 "*" italic
+1342:3 "`30`" purple
+1342:9 "`90`" purple
+1342:17 "`365`" purple
+1342:39 "`30`" purple
+1344:1 "`--category`" purple
+1346:59 "*" italic
+1346:60 "`category`" italic purple
+1346:70 "*" italic
+1347:3 "`install`" purple
+1347:14 "`install-on-request`" purple
+1347:38 "`build-error`" purple
+1347:53 "`cask-install`" purple
+1348:3 "`os-version`" purple
+1348:36 "*" italic
+1348:37 "`formula`" italic purple
+1348:46 "*" italic
+1348:71 "`install`" purple
+1350:1 "`--github`" purple
+1352:35 "*" italic
+1352:36 "`formula`" italic purple
+1352:45 "*" italic
+1352:51 "*" italic
+1352:52 "`cask`" italic purple
+1352:58 "*" italic
+1353:24 "`brew log -p`" purple
+1353:38 "*" italic
+1353:39 "`formula`" italic purple
+1353:48 "*" italic
+1353:53 "*" italic
+1353:54 "`cask`" italic purple
+1353:60 "*" italic
+1355:1 "`--json`" purple
+1357:64 "*" italic
+1357:65 "`version`" italic purple
+1357:74 "*" italic
+1358:3 "`v1`" purple
+1358:8 "`v1`" purple
+1358:26 "*" italic
+1358:27 "`formula`" italic purple
+1358:36 "*" italic
+1358:44 "`v2`" purple
+1358:67 "*" italic
+1358:68 "`formula`" italic purple
+1358:77 "*" italic
+1359:7 "*" italic
+1359:8 "`cask`" italic purple
+1359:14 "*" italic
+1362:1 "`--installed`" purple
+1364:73 "`--json`" purple
+1365:58 "`--json=v2`" purple
+1368:1 "`--variations`" purple
+1372:1 "`-v`" purple
+1372:7 "`--verbose`" purple
+1374:30 "*" italic
+1374:31 "`formula`" italic purple
+1374:40 "*" italic
+1375:3 "`--installed`" purple
+1377:1 "`--formula`" purple
+1381:1 "`--cask`" purple
+1385:1 "`--sizes`" purple
+1389:1 "### " bold indigo
+1389:5 "`install`" bold purple
+1389:14 " \[*" bold indigo
+1389:18 "`options`" bold purple
+1389:27 "*\] *" bold indigo
+1389:32 "`formula`" bold purple
+1389:41 "*\|*" bold indigo
+1389:45 "`cask`" bold purple
+1389:51 "* \[...\]" bold indigo
+1391:11 "*" italic
+1391:12 "`formula`" italic purple
+1391:21 "*" italic
+1391:26 "*" italic
+1391:27 "`cask`" italic purple
+1391:33 "*" italic
+1391:69 "*" italic
+1391:70 "`formula`" italic purple
+1391:79 "*" italic
+1394:8 "`$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK…" purple
+1394:58 "`brew upgrade`" purple
+1398:8 "`$HOMEBREW_NO_INSTALL_CLEANUP`" purple
+1398:47 "`brew cleanup`" purple
+1401:8 "`$HOMEBREW_NO_INSTALL_UPGRADE`" purple
+1401:47 "`brew install`" purple
+1401:62 "*" italic
+1401:63 "`formula`" italic purple
+1401:72 "*" italic
+1402:9 "*" italic
+1402:10 "`formula`" italic purple
+1402:19 "*" italic
+1404:1 "`-d`" purple
+1404:7 "`--debug`" purple
+1409:1 "`--display-times`" purple
+1412:6 "`$HOMEBREW_DISPLAY_INSTALL_TIMES`" purple
+1414:1 "`-f`" purple
+1414:7 "`--force`" purple
+1420:1 "`-v`" purple
+1420:7 "`--verbose`" purple
+1424:1 "`-n`" purple
+1424:7 "`--dry-run`" purple
+1428:1 "`--as-dependency`" purple
+1430:11 "*" italic
+1430:12 "`formula`" italic purple
+1430:21 "*" italic
+1430:26 "*" italic
+1430:27 "`cask`" italic purple
+1430:33 "*" italic
+1433:1 "`-y`" purple
+1433:7 "`--no-ask`" purple
+1436:34 "`$HOMEBREW_NO_ASK`" purple
+1438:1 "`--formula`" purple
+1442:1 "`--ignore-dependencies`" purple
+1449:1 "`--only-dependencies`" purple
+1454:1 "`--cc`" purple
+1456:42 "*" italic
+1456:43 "`compiler`" italic purple
+1456:53 "*" italic
+1457:38 "`gcc-9`" purple
+1458:18 "`llvm_clang`" purple
+1458:73 "`clang`" purple
+1463:1 "`-s`" purple
+1463:7 "`--build-from-source`" purple
+1465:11 "*" italic
+1465:12 "`formula`" italic purple
+1465:21 "*" italic
+1468:1 "`--force-bottle`" purple
+1473:1 "`--include-test`" purple
+1475:48 "`brew test`" purple
+1475:60 "*" italic
+1475:61 "`formula`" italic purple
+1475:70 "*" italic
+1477:1 "`--HEAD`" purple
+1479:6 "*" italic
+1479:7 "`formula`" italic purple
+1479:16 "*" italic
+1482:1 "`--fetch-HEAD`" purple
+1488:1 "`--keep-tmp`" purple
+1492:1 "`--debug-symbols`" purple
+1496:1 "`--build-bottle`" purple
+1501:1 "`--skip-post-install`" purple
+1505:1 "`--skip-link`" purple
+1509:1 "`--bottle-arch`" purple
+1514:1 "`-i`" purple
+1514:7 "`--interactive`" purple
+1516:22 "*" italic
+1516:23 "`formula`" italic purple
+1516:32 "*" italic
+1517:3 "`./configure --help`" purple
+1518:31 "*" italic
+1518:32 "`formula`" italic purple
+1518:41 "*" italic
+1518:49 "`fetch`" purple
+1521:1 "`-g`" purple
+1521:7 "`--git`" purple
+1525:1 "`--overwrite`" purple
+1529:1 "`--cask`" purple
+1533:1 "`--[no-]binaries`" purple
+1537:1 "`--require-sha`" purple
+1541:1 "`--adopt`" purple
+1544:38 "`--force`" purple
+1546:1 "`--skip-cask-deps`" purple
+1550:1 "`--zap`" purple
+1552:16 "`brew reinstall --cask`" purple
+1553:3 "*May remove files which are shared betwe…" italic
+1555:1 "### " bold indigo
+1555:5 "`leaves`" bold purple
+1555:13 " \[" bold indigo
+1555:16 "`--installed-on-request`" bold purple
+1555:40 "\] \[" bold indigo
+1555:45 "`--installed-as-dependency`" bold purple
+1555:72 "\]" bold indigo
+1560:1 "`-r`" purple
+1560:7 "`--installed-on-request`" purple
+1564:1 "`-p`" purple
+1564:7 "`--installed-as-dependency`" purple
+1568:1 "### " bold indigo
+1568:5 "`link`" bold purple
+1568:11 ", " bold indigo
+1568:13 "`ln`" bold purple
+1568:17 " \[*" bold indigo
+1568:21 "`options`" bold purple
+1568:30 "*\] *" bold indigo
+1568:35 "`installed_formula`" bold purple
+1568:54 "*\|*" bold indigo
+1568:58 "`installed_cask`" bold purple
+1568:74 "* \[...\]" bold indigo
+1570:16 "*" italic
+1570:17 "`formula`" italic purple
+1570:26 "*" italic
+1570:49 "*" italic
+1570:50 "`cask`" italic purple
+1570:56 "*" italic
+1574:1 "`--overwrite`" purple
+1578:1 "`-n`" purple
+1578:7 "`--dry-run`" purple
+1580:50 "`brew link --overwrite`" purple
+1583:1 "`-f`" purple
+1583:7 "`--force`" purple
+1588:1 "`--HEAD`" purple
+1592:1 "`--formula`" purple
+1596:1 "`--cask`" purple
+1600:1 "### " bold indigo
+1600:5 "`list`" bold purple
+1600:11 ", " bold indigo
+1600:13 "`ls`" bold purple
+1600:17 " \[*" bold indigo
+1600:21 "`options`" bold purple
+1600:30 "*\] \[*" bold indigo
+1600:37 "`installed_formula`" bold purple
+1600:56 "*\|*" bold indigo
+1600:60 "`installed_cask`" bold purple
+1600:76 "* ...\]" bold indigo
+1602:43 "*" italic
+1602:44 "`formula`" italic purple
+1602:53 "*" italic
+1603:34 "*" italic
+1603:35 "`cask`" italic purple
+1603:41 "*" italic
+1605:1 "`--formula`" purple
+1609:1 "`--cask`" purple
+1613:1 "`--full-name`" purple
+1615:53 "`--full-name`" purple
+1615:68 "`--versions`" purple
+1616:6 "`--pinned`" purple
+1616:49 "`-1`" purple
+1616:55 "`-l`" purple
+1616:61 "`-r`" purple
+1616:70 "`-t`" purple
+1617:13 "`ls`" purple
+1619:1 "`--versions`" purple
+1622:6 "*" italic
+1622:7 "`formula`" italic purple
+1622:16 "*" italic
+1624:1 "`--json`" purple
+1628:12 "`--versions`" purple
+1628:49 "`jq`" purple
+1630:1 "`--multiple`" purple
+1632:64 "`--versions`" purple
+1634:1 "`--pinned`" purple
+1637:3 "*" italic
+1637:4 "`formula`" italic purple
+1637:13 "*" italic
+1637:18 "*" italic
+1637:19 "`cask`" italic purple
+1637:25 "*" italic
+1637:50 "`pin`" purple
+1637:57 "`unpin`" purple
+1639:1 "`--installed-on-request`" purple
+1643:1 "`--no-installed-on-request`" purple
+1647:1 "`--poured-from-bottle`" purple
+1651:1 "`--built-from-source`" purple
+1655:1 "`-1`" purple
+1660:1 "`-l`" purple
+1665:1 "`-r`" purple
+1670:1 "`-t`" purple
+1675:1 "### " bold indigo
+1675:5 "`log`" bold purple
+1675:10 " \[*" bold indigo
+1675:14 "`options`" bold purple
+1675:23 "*\] \[*" bold indigo
+1675:30 "`formula`" bold purple
+1675:39 "*\|*" bold indigo
+1675:43 "`cask`" bold purple
+1675:49 "*\]" bold indigo
+1677:10 "`git log`" purple
+1677:24 "*" italic
+1677:25 "`formula`" italic purple
+1677:34 "*" italic
+1677:39 "*" italic
+1677:40 "`cask`" italic purple
+1677:46 "*" italic
+1680:1 "`-p`" purple
+1680:7 "`--patch`" purple
+1684:1 "`--stat`" purple
+1688:1 "`--oneline`" purple
+1692:1 "`-1`" purple
+1696:1 "`-n`" purple
+1696:7 "`--max-count`" purple
+1700:1 "`--formula`" purple
+1704:1 "`--cask`" purple
+1708:1 "### " bold indigo
+1708:5 "`mcp-server`" bold purple
+1708:17 " \[" bold indigo
+1708:20 "`--debug`" bold purple
+1708:29 "\]" bold indigo
+1712:1 "`-d`" purple
+1712:7 "`--debug`" purple
+1716:1 "### " bold indigo
+1716:5 "`migrate`" bold purple
+1716:14 " \[*" bold indigo
+1716:18 "`options`" bold purple
+1716:27 "*\] *" bold indigo
+1716:32 "`installed_formula`" bold purple
+1716:51 "*\|*" bold indigo
+1716:55 "`installed_cask`" bold purple
+1716:71 "* \[...\]" bold indigo
+1718:46 "*" italic
+1718:47 "`formula`" italic purple
+1718:56 "*" italic
+1721:1 "`-f`" purple
+1721:7 "`--force`" purple
+1723:19 "*" italic
+1723:20 "`formula`" italic purple
+1723:29 "*" italic
+1723:44 "*" italic
+1723:45 "`formula`" italic purple
+1723:54 "*" italic
+1726:1 "`-n`" purple
+1726:7 "`--dry-run`" purple
+1730:1 "`--formula`" purple
+1734:1 "`--cask`" purple
+1738:1 "### " bold indigo
+1738:5 "`missing`" bold purple
+1738:14 " \[" bold indigo
+1738:17 "`--hide=`" bold purple
+1738:26 "\] \[*" bold indigo
+1738:32 "`formula`" bold purple
+1738:41 "*\|*" bold indigo
+1738:45 "`cask`" bold purple
+1738:51 "* ...\]" bold indigo
+1740:17 "*" italic
+1740:18 "`formula`" italic purple
+1740:27 "*" italic
+1740:38 "*" italic
+1740:39 "`cask`" italic purple
+1740:45 "*" italic
+1741:21 "*" italic
+1741:22 "`formula`" italic purple
+1741:31 "*" italic
+1741:36 "*" italic
+1741:37 "`cask`" italic purple
+1741:43 "*" italic
+1744:1 "`--hide`" purple
+1746:1 "`--hide`" purple
+1748:35 "*" italic
+1748:36 "`hidden`" italic purple
+1748:44 "*" italic
+1748:61 "*" italic
+1748:62 "`hidden`" italic purple
+1748:70 "*" italic
+1751:1 "### " bold indigo
+1751:5 "`nodenv-sync`" bold purple
+1754:1 "`~/.nodenv/versions`" purple
+1759:1 "### " bold indigo
+1759:5 "`options`" bold purple
+1759:14 " \[" bold indigo
+1759:17 "`--compact`" bold purple
+1759:28 "\] \[" bold indigo
+1759:33 "`--installed`" bold purple
+1759:46 "\] \[*" bold indigo
+1759:52 "`formula`" bold purple
+1759:61 "* ...\]" bold indigo
+1761:34 "*" italic
+1761:35 "`formula`" italic purple
+1761:44 "*" italic
+1763:1 "`--compact`" purple
+1767:1 "`--installed`" purple
+1771:1 "### " bold indigo
+1771:5 "`outdated`" bold purple
+1771:15 " \[*" bold indigo
+1771:19 "`options`" bold purple
+1771:28 "*\] \[*" bold indigo
+1771:35 "`formula`" bold purple
+1771:44 "*\|*" bold indigo
+1771:48 "`cask`" bold purple
+1771:54 "* ...\]" bold indigo
+1777:1 "`-q`" purple
+1777:7 "`--quiet`" purple
+1779:63 "`--verbose`" purple
+1781:1 "`-v`" purple
+1781:7 "`--verbose`" purple
+1785:1 "`--formula`" purple
+1789:1 "`--cask`" purple
+1793:1 "`--json`" purple
+1796:24 "`v2`" purple
+1798:1 "`--minimum-version`" purple
+1803:1 "`--vulnerable`" purple
+1806:53 "`--formula`" purple
+1808:1 "`--severity`" purple
+1810:36 "`low`" purple
+1810:43 "`medium`" purple
+1810:53 "`high`" purple
+1810:63 "`critical`" purple
+1812:1 "`--fetch-HEAD`" purple
+1818:1 "`-g`" purple
+1818:7 "`--greedy`" purple
+1820:36 "`version :latest`" purple
+1820:58 "`auto_updates true`" purple
+1822:3 "`$HOMEBREW_UPGRADE_GREEDY`" purple
+1824:1 "`--greedy-latest`" purple
+1826:52 "`version :latest`" purple
+1828:1 "`--greedy-auto-updates`" purple
+1830:25 "`auto_updates true`" purple
+1833:1 "### " bold indigo
+1833:5 "`pin`" bold purple
+1833:10 " \[" bold indigo
+1833:13 "`--formula`" bold purple
+1833:24 "\] \[" bold indigo
+1833:29 "`--cask`" bold purple
+1833:37 "\] *" bold indigo
+1833:41 "`installed_formula`" bold purple
+1833:60 "*\|*" bold indigo
+1833:64 "`installed_cask`" bold purple
+1833:80 "* \[...\]" bold indigo
+1836:1 "`brew upgrade`" purple
+1836:16 "*" italic
+1836:17 "`formula`" italic purple
+1836:26 "*" italic
+1836:31 "*" italic
+1836:32 "`cask`" italic purple
+1836:38 "*" italic
+1836:58 "`unpin`" purple
+1838:1 "*Note:*" italic
+1839:49 "`auto_updates true`" purple
+1842:1 "`--formula`" purple
+1846:1 "`--cask`" purple
+1850:1 "### " bold indigo
+1850:5 "`postinstall`" bold purple
+1850:18 ", " bold indigo
+1850:20 "`post_install`" bold purple
+1850:34 " *" bold indigo
+1850:36 "`installed_formula`" bold purple
+1850:55 "* \[...\]" bold indigo
+1852:34 "*" italic
+1852:35 "`formula`" italic purple
+1852:44 "*" italic
+1854:1 "### " bold indigo
+1854:5 "`pyenv-sync`" bold purple
+1856:61 "`~/.pyenv/versions`" purple
+1861:1 "### " bold indigo
+1861:5 "`rbenv-sync`" bold purple
+1863:59 "`~/.rbenv/versions`" purple
+1868:1 "### " bold indigo
+1868:5 "`readall`" bold purple
+1868:14 " \[*" bold indigo
+1868:18 "`options`" bold purple
+1868:27 "*\] \[*" bold indigo
+1868:34 "`tap`" bold purple
+1868:39 "* ...\]" bold indigo
+1870:37 "*" italic
+1870:38 "`tap`" italic purple
+1870:43 "*" italic
+1872:31 "`formula.rb`" purple
+1875:1 "`--os`" purple
+1877:48 "`all`" purple
+1880:1 "`--arch`" purple
+1882:48 "`all`" purple
+1885:1 "`--aliases`" purple
+1889:1 "`--syntax`" purple
+1891:52 "*" italic
+1891:53 "`tap`" italic purple
+1891:58 "*" italic
+1893:1 "`--no-simulate`" purple
+1897:1 "### " bold indigo
+1897:5 "`reinstall`" bold purple
+1897:16 " \[*" bold indigo
+1897:20 "`options`" bold purple
+1897:29 "*\] *" bold indigo
+1897:34 "`formula`" bold purple
+1897:43 "*\|*" bold indigo
+1897:47 "`cask`" bold purple
+1897:53 "* \[...\]" bold indigo
+1899:32 "*" italic
+1899:33 "`formula`" italic purple
+1899:42 "*" italic
+1899:47 "*" italic
+1899:48 "`cask`" italic purple
+1899:54 "*" italic
+1901:1 "*" italic
+1901:2 "`formula`" italic purple
+1901:11 "*" italic
+1903:8 "`$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK…" purple
+1903:58 "`brew upgrade`" purple
+1907:8 "`$HOMEBREW_NO_INSTALL_CLEANUP`" purple
+1907:47 "`brew cleanup`" purple
+1910:1 "`-d`" purple
+1910:7 "`--debug`" purple
+1915:1 "`--display-times`" purple
+1918:6 "`$HOMEBREW_DISPLAY_INSTALL_TIMES`" purple
+1920:1 "`-f`" purple
+1920:7 "`--force`" purple
+1925:1 "`-v`" purple
+1925:7 "`--verbose`" purple
+1929:1 "`-y`" purple
+1929:7 "`--no-ask`" purple
+1932:38 "`$HOMEBREW_NO_ASK`" purple
+1934:1 "`--formula`" purple
+1938:1 "`-s`" purple
+1938:7 "`--build-from-source`" purple
+1940:11 "*" italic
+1940:12 "`formula`" italic purple
+1940:21 "*" italic
+1942:1 "`-i`" purple
+1942:7 "`--interactive`" purple
+1944:22 "*" italic
+1944:23 "`formula`" italic purple
+1944:32 "*" italic
+1945:3 "`./configure --help`" purple
+1946:31 "*" italic
+1946:32 "`formula`" italic purple
+1946:41 "*" italic
+1946:49 "`fetch`" purple
+1949:1 "`--force-bottle`" purple
+1954:1 "`--keep-tmp`" purple
+1958:1 "`--debug-symbols`" purple
+1962:1 "`-g`" purple
+1962:7 "`--git`" purple
+1966:1 "`--cask`" purple
+1970:1 "`--[no-]binaries`" purple
+1974:1 "`--require-sha`" purple
+1978:1 "`--adopt`" purple
+1981:38 "`--force`" purple
+1983:1 "`--skip-cask-deps`" purple
+1987:1 "`--zap`" purple
+1989:16 "`brew reinstall --cask`" purple
+1990:3 "*May remove files which are shared betwe…" italic
+1992:1 "### " bold indigo
+1992:5 "`sandbox-exec`" bold purple
+1992:19 " \[" bold indigo
+1992:22 "`--deny-network`" bold purple
+1992:38 "\] *" bold indigo
+1992:42 "`writable-path`" bold purple
+1992:57 "* \[" bold indigo
+1992:61 "`--`" bold purple
+1992:65 "\] *" bold indigo
+1992:69 "`command`" bold purple
+1992:78 "* \[*" bold indigo
+1992:83 "`args`" bold purple
+1992:89 "* ...\]" bold indigo
+1994:5 "*" italic
+1994:6 "`command`" italic purple
+1994:15 "*" italic
+1994:59 "*" italic
+1994:60 "`writable-path`" italic purple
+1994:75 "*" italic
+1997:10 "`brew sandbox-exec . -- make test`" purple
+1999:1 "`--deny-network`" purple
+2003:1 "### " bold indigo
+2003:5 "`search`" bold purple
+2003:13 ", " bold indigo
+2003:15 "`-S`" bold purple
+2003:19 " \[*" bold indigo
+2003:23 "`options`" bold purple
+2003:32 "*\] *" bold indigo
+2003:37 "`text`" bold purple
+2003:43 "*\|" bold indigo
+2003:46 "`/`" bold purple
+2003:49 "*" bold indigo
+2003:50 "`regex`" bold purple
+2003:57 "*" bold indigo
+2003:58 "`/`" bold purple
+2003:61 " \[...\]" bold indigo
+2005:65 "*" italic
+2005:66 "`text`" italic purple
+2005:72 "*" italic
+2006:1 "*" italic
+2006:2 "`text`" italic purple
+2006:8 "*" italic
+2008:1 "`--formula`" purple
+2012:1 "`--cask`" purple
+2016:1 "`--desc`" purple
+2018:51 "*" italic
+2018:52 "`text`" italic purple
+2018:58 "*" italic
+2019:27 "*" italic
+2019:28 "`text`" italic purple
+2019:34 "*" italic
+2021:1 "`--pull-request`" purple
+2023:46 "*" italic
+2023:47 "`text`" italic purple
+2023:53 "*" italic
+2025:1 "`--open`" purple
+2029:1 "`--closed`" purple
+2033:1 "`--alpine`" purple
+2035:14 "*" italic
+2035:15 "`text`" italic purple
+2035:21 "*" italic
+2037:1 "`--repology`" purple
+2039:14 "*" italic
+2039:15 "`text`" italic purple
+2039:21 "*" italic
+2041:1 "`--macports`" purple
+2043:14 "*" italic
+2043:15 "`text`" italic purple
+2043:21 "*" italic
+2045:1 "`--fink`" purple
+2047:14 "*" italic
+2047:15 "`text`" italic purple
+2047:21 "*" italic
+2049:1 "`--opensuse`" purple
+2051:14 "*" italic
+2051:15 "`text`" italic purple
+2051:21 "*" italic
+2053:1 "`--fedora`" purple
+2055:14 "*" italic
+2055:15 "`text`" italic purple
+2055:21 "*" italic
+2057:1 "`--archlinux`" purple
+2059:14 "*" italic
+2059:15 "`text`" italic purple
+2059:21 "*" italic
+2061:1 "`--debian`" purple
+2063:14 "*" italic
+2063:15 "`text`" italic purple
+2063:21 "*" italic
+2065:1 "`--ubuntu`" purple
+2067:14 "*" italic
+2067:15 "`text`" italic purple
+2067:21 "*" italic
+2069:1 "### " bold indigo
+2069:5 "`services`" bold purple
+2069:15 " \[*" bold indigo
+2069:19 "`subcommand`" bold purple
+2069:31 "*\]" bold indigo
+2071:40 "`launchctl`" purple
+2072:1 "`systemctl`" purple
+2074:4 "`sudo`" purple
+2074:33 "`/Library/LaunchDaemons`" purple
+2075:1 "`/usr/lib/systemd/system`" purple
+2076:1 "`~/Library/LaunchAgents`" purple
+2076:29 "`~/.config/systemd/user`" purple
+2078:23 "`sudo`" purple
+2079:9 "`brew`" purple
+2079:21 "`sudo`" purple
+2080:41 "`brew`" purple
+2081:10 "`sudo`" purple
+2084:1 "`$HOMEBREW_USER_CONFIG_HOME/services/<fo…" purple
+2085:1 "`~/.homebrew/services/<formula>.env`" purple
+2085:54 "`KEY=value`" purple
+2086:27 "`#`" purple
+2087:1 "`brew services restart`" purple
+2089:1 "`--sudo-service-user`" purple
+2093:3 "`sudo`" purple
+2093:12 "`brew services stop`" purple
+2093:35 "`--keep`" purple
+2093:48 "`--no-wait`" purple
+2093:61 "`--max-wait=`" purple
+2093:78 "*" italic
+2093:79 "`formula`" italic purple
+2093:88 "*" italic
+2093:91 "`--all`" purple
+2095:20 "*" italic
+2095:21 "`formula`" italic purple
+2095:30 "*" italic
+2096:27 "`--keep`" purple
+2098:1 "`--max-wait`" purple
+2100:38 "`stop`" purple
+2103:1 "`--no-wait`" purple
+2105:18 "`stop`" purple
+2107:1 "`--keep`" purple
+2111:1 "`--all`" purple
+2114:10 "`--keep`" purple
+2116:3 "`sudo`" purple
+2116:12 "`brew services start`" purple
+2116:35 "*" italic
+2116:36 "`formula`" italic purple
+2116:45 "*" italic
+2116:48 "`--all`" purple
+2116:59 "`--file=`" purple
+2118:21 "*" italic
+2118:22 "`formula`" italic purple
+2118:31 "*" italic
+2121:1 "`--file`" purple
+2123:46 "`start`" purple
+2125:1 "`--all`" purple
+2129:3 "`sudo`" purple
+2129:12 "`brew services run`" purple
+2129:33 "*" italic
+2129:34 "`formula`" italic purple
+2129:43 "*" italic
+2129:46 "`--all`" purple
+2129:57 "`--file=`" purple
+2131:19 "*" italic
+2131:20 "`formula`" italic purple
+2131:29 "*" italic
+2133:1 "`--file`" purple
+2135:46 "`run`" purple
+2137:1 "`--all`" purple
+2141:3 "`sudo`" purple
+2141:12 "`brew services restart`" purple
+2141:37 "*" italic
+2141:38 "`formula`" italic purple
+2141:47 "*" italic
+2141:50 "`--all`" purple
+2141:61 "`--file=`" purple
+2143:45 "*" italic
+2143:46 "`formula`" italic purple
+2143:55 "*" italic
+2146:1 "`--file`" purple
+2148:46 "`start`" purple
+2150:1 "`--all`" purple
+2154:3 "`sudo`" purple
+2154:12 "`brew services`" purple
+2154:30 "`list`" purple
+2154:41 "`--json`" purple
+2154:54 "`--debug`" purple
+2157:42 "`launchctl`" purple
+2157:60 "`systemctl`" purple
+2158:8 "`--debug`" purple
+2160:1 "`--json`" purple
+2164:3 "`sudo`" purple
+2164:12 "`brew services kill`" purple
+2164:34 "*" italic
+2164:35 "`formula`" italic purple
+2164:44 "*" italic
+2164:47 "`--all`" purple
+2166:20 "*" italic
+2166:21 "`formula`" italic purple
+2166:30 "*" italic
+2169:1 "`--all`" purple
+2174:3 "`sudo`" purple
+2174:12 "`brew services info`" purple
+2174:34 "*" italic
+2174:35 "`formula`" italic purple
+2174:44 "*" italic
+2174:47 "`--all`" purple
+2174:58 "`--json`" purple
+2178:1 "`--all`" purple
+2182:1 "`--json`" purple
+2186:3 "`sudo`" purple
+2186:12 "`brew services cleanup`" purple
+2190:1 "### " bold indigo
+2190:5 "`setup-ruby`" bold purple
+2190:17 " \[*" bold indigo
+2190:21 "`command`" bold purple
+2190:30 "* ...\]" bold indigo
+2192:45 "`command`" purple
+2195:1 "### " bold indigo
+2195:5 "`shellenv`" bold purple
+2195:15 " \[*" bold indigo
+2195:19 "`shell`" bold purple
+2195:26 "* ...\]" bold indigo
+2200:18 "`$PATH`" purple
+2200:27 "`$MANPATH`" purple
+2200:43 "`$INFOPATH`" purple
+2202:15 "`$HOMEBREW_PREFIX`" purple
+2202:35 "`$HOMEBREW_CELLAR`" purple
+2202:58 "`$HOMEBREW_REPOSITORY`" purple
+2204:62 "`bin`" purple
+2204:72 "`sbin`" purple
+2205:55 "`$PATH`" purple
+2206:60 "`~/.bash_profile`" purple
+2207:1 "`~/.zprofile`" purple
+2207:28 "`~/.bashrc`" purple
+2207:43 "`~/.zshrc`" purple
+2208:23 "` or `" purple
+2214:1 "### " bold indigo
+2214:5 "`source`" bold purple
+2214:13 " \[*" bold indigo
+2214:17 "`formula`" bold purple
+2214:26 "* ...\]" bold indigo
+2216:8 "*" italic
+2216:9 "`formula`" italic purple
+2216:18 "*" italic
+2223:1 "### " bold indigo
+2223:5 "`tab`" bold purple
+2223:10 " \[*" bold indigo
+2223:14 "`options`" bold purple
+2223:23 "*\] *" bold indigo
+2223:28 "`installed_formula`" bold purple
+2223:47 "*\|*" bold indigo
+2223:51 "`installed_cask`" bold purple
+2223:67 "* \[...\]" bold indigo
+2228:15 "`brew autoremove`" purple
+2232:1 "`--installed-on-request`" purple
+2234:8 "*" italic
+2234:9 "`installed_formula`" italic purple
+2234:28 "*" italic
+2234:33 "*" italic
+2234:34 "`installed_cask`" italic purple
+2234:50 "*" italic
+2236:1 "`--no-installed-on-request`" purple
+2238:8 "*" italic
+2238:9 "`installed_formula`" italic purple
+2238:28 "*" italic
+2238:33 "*" italic
+2238:34 "`installed_cask`" italic purple
+2238:50 "*" italic
+2240:1 "`--formula`" purple
+2244:1 "`--cask`" purple
+2248:1 "### " bold indigo
+2248:5 "`tap`" bold purple
+2248:10 " \[*" bold indigo
+2248:14 "`options`" bold purple
+2248:23 "*\] \[*" bold indigo
+2248:30 "`user`" bold purple
+2248:36 "*" bold indigo
+2248:37 "`/`" bold purple
+2248:40 "*" bold indigo
+2248:41 "`repo`" bold purple
+2248:47 "*\] \[*" bold indigo
+2248:54 "`URL`" bold purple
+2248:59 "*\]" bold indigo
+2253:6 "*" italic
+2253:7 "`URL`" italic purple
+2253:12 "*" italic
+2256:1 "`brew tap`" purple
+2256:12 "*" italic
+2256:13 "`user`" italic purple
+2256:19 "*" italic
+2256:20 "`/`" purple
+2256:23 "*" italic
+2256:24 "`repo`" italic purple
+2256:30 "*" italic
+2256:32 "`https://github.com/`" purple
+2256:53 "*" italic
+2256:54 "`user`" italic purple
+2256:60 "*" italic
+2256:61 "`/homebrew-`" purple
+2256:73 "*" italic
+2256:74 "`repo`" italic purple
+2256:80 "*" italic
+2258:6 "*" italic
+2258:7 "`URL`" italic purple
+2258:12 "*" italic
+2259:15 "`git`" purple
+2259:65 "`tap`" purple
+2264:1 "`--custom-remote`" purple
+2268:1 "`--repair`" purple
+2273:1 "`-f`" purple
+2273:7 "`--force`" purple
+2277:1 "### " bold indigo
+2277:5 "`tap-info`" bold purple
+2277:15 " \[" bold indigo
+2277:18 "`--installed`" bold purple
+2277:31 "\] \[" bold indigo
+2277:36 "`--json`" bold purple
+2277:44 "\] \[*" bold indigo
+2277:50 "`tap`" bold purple
+2277:55 "* ...\]" bold indigo
+2279:45 "*" italic
+2279:46 "`tap`" italic purple
+2279:51 "*" italic
+2279:61 "*" italic
+2279:62 "`tap`" italic purple
+2279:67 "*" italic
+2282:1 "`--installed`" purple
+2286:1 "`--json`" purple
+2288:34 "*" italic
+2288:35 "`tap`" italic purple
+2288:40 "*" italic
+2289:22 "*" italic
+2289:23 "`version`" italic purple
+2289:32 "*" italic
+2289:37 "`v1`" purple
+2292:1 "### " bold indigo
+2292:5 "`trust`" bold purple
+2292:12 " \[*" bold indigo
+2292:16 "`options`" bold purple
+2292:25 "*\] \[*" bold indigo
+2292:32 "`target`" bold purple
+2292:40 "* ...\]" bold indigo
+2295:31 "`${XDG_CONFIG_HOME}/homebrew/trust.json`" purple
+2296:1 "`$XDG_CONFIG_HOME`" purple
+2296:30 "`~/.homebrew/trust.json`" purple
+2298:1 "`--tap`" purple
+2302:1 "`--formula`" purple
+2306:1 "`--cask`" purple
+2310:1 "`--command`" purple
+2314:1 "`--json`" purple
+2316:36 "*" italic
+2316:37 "`version`" italic purple
+2316:46 "*" italic
+2317:22 "*" italic
+2317:23 "`version`" italic purple
+2317:32 "*" italic
+2317:37 "`v1`" purple
+2319:1 "### " bold indigo
+2319:5 "`unalias`" bold purple
+2319:14 " *" bold indigo
+2319:16 "`alias`" bold purple
+2319:23 "* \[...\]" bold indigo
+2323:1 "### " bold indigo
+2323:5 "`uninstall`" bold purple
+2323:16 ", " bold indigo
+2323:18 "`remove`" bold purple
+2323:26 ", " bold indigo
+2323:28 "`rm`" bold purple
+2323:32 " \[*" bold indigo
+2323:36 "`options`" bold purple
+2323:45 "*\] *" bold indigo
+2323:50 "`installed_formula`" bold purple
+2323:69 "*\|*" bold indigo
+2323:73 "`installed_cask`" bold purple
+2323:89 "* \[...\]" bold indigo
+2325:13 "*" italic
+2325:14 "`formula`" italic purple
+2325:23 "*" italic
+2325:28 "*" italic
+2325:29 "`cask`" italic purple
+2325:35 "*" italic
+2327:1 "`-f`" purple
+2327:7 "`--force`" purple
+2329:36 "*" italic
+2329:37 "`formula`" italic purple
+2329:46 "*" italic
+2329:67 "*" italic
+2329:68 "`cask`" italic purple
+2329:74 "*" italic
+2332:1 "`-n`" purple
+2332:7 "`--dry-run`" purple
+2337:1 "`--zap`" purple
+2339:38 "*" italic
+2339:39 "`cask`" italic purple
+2339:45 "*" italic
+2342:1 "`--ignore-dependencies`" purple
+2344:33 "*" italic
+2344:34 "`formula`" italic purple
+2344:43 "*" italic
+2347:1 "`--formula`" purple
+2351:1 "`--cask`" purple
+2355:1 "### " bold indigo
+2355:5 "`unlink`" bold purple
+2355:13 " \[*" bold indigo
+2355:17 "`options`" bold purple
+2355:26 "*\] *" bold indigo
+2355:31 "`installed_formula`" bold purple
+2355:50 "*\|*" bold indigo
+2355:54 "`installed_cask`" bold purple
+2355:70 "* \[...\]" bold indigo
+2357:21 "*" italic
+2357:22 "`formula`" italic purple
+2357:31 "*" italic
+2357:36 "*" italic
+2357:37 "`cask`" italic purple
+2357:43 "*" italic
+2358:45 "`brew unlink`" purple
+2358:59 "*" italic
+2358:60 "`formula`" italic purple
+2358:69 "*" italic
+2358:71 "`&&`" purple
+2359:1 "*" italic
+2359:2 "`commands`" italic purple
+2359:12 "*" italic
+2359:14 "`&& brew link`" purple
+2359:29 "*" italic
+2359:30 "`formula`" italic purple
+2359:39 "*" italic
+2361:1 "`-n`" purple
+2361:7 "`--dry-run`" purple
+2366:1 "`--formula`" purple
+2370:1 "`--cask`" purple
+2374:1 "### " bold indigo
+2374:5 "`unpin`" bold purple
+2374:12 " \[" bold indigo
+2374:15 "`--formula`" bold purple
+2374:26 "\] \[" bold indigo
+2374:31 "`--cask`" bold purple
+2374:39 "\] *" bold indigo
+2374:43 "`installed_formula`" bold purple
+2374:62 "*\|*" bold indigo
+2374:66 "`installed_cask`" bold purple
+2374:82 "* \[...\]" bold indigo
+2376:60 "`brew upgrade`" purple
+2377:1 "*" italic
+2377:2 "`formula`" italic purple
+2377:11 "*" italic
+2377:16 "*" italic
+2377:17 "`cask`" italic purple
+2377:23 "*" italic
+2377:35 "`pin`" purple
+2379:1 "`--formula`" purple
+2383:1 "`--cask`" purple
+2387:1 "### " bold indigo
+2387:5 "`untap`" bold purple
+2387:12 " \[" bold indigo
+2387:15 "`--force`" bold purple
+2387:24 "\] *" bold indigo
+2387:28 "`tap`" bold purple
+2387:33 "* \[...\]" bold indigo
+2391:1 "`-f`" purple
+2391:7 "`--force`" purple
+2393:55 "`--force`" purple
+2396:1 "### " bold indigo
+2396:5 "`untrust`" bold purple
+2396:14 " \[*" bold indigo
+2396:18 "`options`" bold purple
+2396:27 "*\] \[*" bold indigo
+2396:34 "`target`" bold purple
+2396:42 "* ...\]" bold indigo
+2399:11 "`${XDG_CONFIG_HOME}/homebrew/trust.json`" purple
+2399:55 "`$XDG_CONFIG_HOME`" purple
+2400:4 "`~/.homebrew/trust.json`" purple
+2402:1 "`--tap`" purple
+2406:1 "`--formula`" purple
+2410:1 "`--cask`" purple
+2414:1 "`--command`" purple
+2418:1 "### " bold indigo
+2418:5 "`update`" bold purple
+2418:13 ", " bold indigo
+2418:15 "`up`" bold purple
+2418:19 " \[*" bold indigo
+2418:23 "`options`" bold purple
+2418:32 "*\]" bold indigo
+2420:73 "`git`" purple
+2423:1 "`--auto-update`" purple
+2425:36 "`brew install`" purple
+2427:1 "`-f`" purple
+2427:7 "`--force`" purple
+2431:1 "`-v`" purple
+2431:7 "`--verbose`" purple
+2433:37 "`git`" purple
+2435:1 "`-d`" purple
+2435:7 "`--debug`" purple
+2439:1 "### " bold indigo
+2439:5 "`update-if-needed`" bold purple
+2441:6 "`brew update --auto-update`" purple
+2442:1 "`brew update`" purple
+2445:1 "### " bold indigo
+2445:5 "`update-reset`" bold purple
+2445:19 " \[*" bold indigo
+2445:23 "`repository`" bold purple
+2445:35 "* ...\]" bold indigo
+2448:1 "*" italic
+2448:2 "`repository`" italic purple
+2448:14 "*" italic
+2448:23 "`git`" purple
+2448:48 "`origin/HEAD`" purple
+2450:1 "*Note:*" italic
+2452:1 "### " bold indigo
+2452:5 "`upgrade`" bold purple
+2452:14 " \[*" bold indigo
+2452:18 "`options`" bold purple
+2452:27 "*\] \[*" bold indigo
+2452:34 "`installed_formula`" bold purple
+2452:53 "*\|*" bold indigo
+2452:57 "`installed_cask`" bold purple
+2452:73 "* ...\]" bold indigo
+2455:60 "*" italic
+2455:61 "`cask`" italic purple
+2455:67 "*" italic
+2456:1 "*" italic
+2456:2 "`formula`" italic purple
+2456:11 "*" italic
+2456:51 "*" italic
+2456:52 "`cask`" italic purple
+2456:58 "*" italic
+2456:63 "*" italic
+2456:64 "`formula`" italic purple
+2456:73 "*" italic
+2457:30 "`pin`" purple
+2457:37 "`unpin`" purple
+2459:8 "`$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK…" purple
+2459:58 "`brew upgrade`" purple
+2463:8 "`$HOMEBREW_NO_INSTALL_CLEANUP`" purple
+2463:47 "`brew cleanup`" purple
+2466:1 "`-d`" purple
+2466:7 "`--debug`" purple
+2471:1 "`--display-times`" purple
+2474:6 "`$HOMEBREW_DISPLAY_INSTALL_TIMES`" purple
+2476:1 "`-f`" purple
+2476:7 "`--force`" purple
+2482:1 "`-v`" purple
+2482:7 "`--verbose`" purple
+2486:1 "`-n`" purple
+2486:7 "`--dry-run`" purple
+2490:1 "`--minimum-version`" purple
+2495:1 "`--vulnerable`" purple
+2498:53 "`--formula`" purple
+2502:1 "`--severity`" purple
+2504:36 "`low`" purple
+2504:43 "`medium`" purple
+2504:53 "`high`" purple
+2504:63 "`critical`" purple
+2506:1 "`-y`" purple
+2506:7 "`--no-ask`" purple
+2509:34 "`$HOMEBREW_NO_ASK`" purple
+2511:1 "`--formula`" purple
+2516:1 "`-s`" purple
+2516:7 "`--build-from-source`" purple
+2518:11 "*" italic
+2518:12 "`formula`" italic purple
+2518:21 "*" italic
+2520:1 "`-i`" purple
+2520:7 "`--interactive`" purple
+2522:22 "*" italic
+2522:23 "`formula`" italic purple
+2522:32 "*" italic
+2523:3 "`./configure --help`" purple
+2524:31 "*" italic
+2524:32 "`formula`" italic purple
+2524:41 "*" italic
+2524:49 "`fetch`" purple
+2527:1 "`--force-bottle`" purple
+2532:1 "`--fetch-HEAD`" purple
+2538:1 "`--keep-tmp`" purple
+2542:1 "`--debug-symbols`" purple
+2546:1 "`--overwrite`" purple
+2550:1 "`--cask`" purple
+2555:1 "`--skip-cask-deps`" purple
+2559:1 "`--no-quit`" purple
+2562:14 "`$HOMEBREW_NO_UPGRADE_QUIT_CASKS`" purple
+2564:1 "`-g`" purple
+2564:7 "`--greedy`" purple
+2566:27 "`version :latest`" purple
+2566:49 "`auto_updates true`" purple
+2567:53 "`$HOMEBREW_UPGRADE_GREEDY`" purple
+2570:1 "`--greedy-latest`" purple
+2572:27 "`version :latest`" purple
+2574:1 "`--greedy-auto-updates`" purple
+2576:16 "`auto_updates true`" purple
+2578:1 "`--[no-]binaries`" purple
+2582:1 "`--require-sha`" purple
+2586:1 "### " bold indigo
+2586:5 "`uses`" bold purple
+2586:11 " \[*" bold indigo
+2586:15 "`options`" bold purple
+2586:24 "*\] *" bold indigo
+2586:29 "`formula`" bold purple
+2586:38 "* \[...\]" bold indigo
+2588:38 "*" italic
+2588:39 "`formula`" italic purple
+2588:48 "*" italic
+2589:15 "*" italic
+2589:16 "`formula`" italic purple
+2589:25 "*" italic
+2590:35 "*" italic
+2590:36 "`formula`" italic purple
+2590:45 "*" italic
+2590:60 "`uses`" purple
+2591:33 "*" italic
+2591:34 "`formula`" italic purple
+2591:43 "*" italic
+2594:1 "*Note:*" italic
+2594:9 "`--missing`" purple
+2594:25 "`--skip-recommended`" purple
+2594:67 "`--include-*`" purple
+2596:1 "`--recursive`" purple
+2600:1 "`--installed`" purple
+2604:1 "`--missing`" purple
+2608:1 "`--include-implicit`" purple
+2610:30 "*" italic
+2610:31 "`formula`" italic purple
+2610:40 "*" italic
+2613:1 "`--include-build`" purple
+2615:33 "*" italic
+2615:34 "`formula`" italic purple
+2615:43 "*" italic
+2615:50 "`:build`" purple
+2617:1 "`--include-test`" purple
+2619:33 "*" italic
+2619:34 "`formula`" italic purple
+2619:43 "*" italic
+2619:50 "`:test`" purple
+2621:1 "`--include-optional`" purple
+2623:33 "*" italic
+2623:34 "`formula`" italic purple
+2623:43 "*" italic
+2623:51 "`:optional`" purple
+2625:1 "`--skip-recommended`" purple
+2627:34 "*" italic
+2627:35 "`formula`" italic purple
+2627:44 "*" italic
+2627:51 "`:recommended`" purple
+2629:1 "`--formula`" purple
+2633:1 "`--cask`" purple
+2637:1 "### " bold indigo
+2637:5 "`version-install`" bold purple
+2637:22 " *" bold indigo
+2637:24 "`formula`" bold purple
+2637:33 "*\[@*" bold indigo
+2637:38 "`version`" bold purple
+2637:47 "*\] \[*" bold indigo
+2637:54 "`version`" bold purple
+2637:63 "*\]" bold indigo
+2639:20 "*" italic
+2639:21 "`version`" italic purple
+2639:30 "*" italic
+2639:35 "*" italic
+2639:36 "`formula`" italic purple
+2639:45 "*" italic
+2640:24 "*" italic
+2640:25 "`user`" italic purple
+2640:31 "*" italic
+2640:43 "*" italic
+2640:44 "`user`" italic purple
+2640:50 "*" italic
+2643:1 "### " bold indigo
+2643:5 "`vulns`" bold purple
+2643:12 " \[*" bold indigo
+2643:16 "`options`" bold purple
+2643:25 "*\] \[*" bold indigo
+2643:32 "`formula`" bold purple
+2643:41 "* ...\]" bold indigo
+2645:7 "*" italic
+2645:8 "`formula`" italic purple
+2645:17 "*" italic
+2650:1 "`-d`" purple
+2650:7 "`--deps`" purple
+2654:1 "`--no-ignore-patches`" purple
+2658:1 "`--brewfile`" purple
+2660:52 "`./Brewfile`" purple
+2661:3 "`--brewfile=`" purple
+2661:16 "*" italic
+2661:17 "`path`" italic purple
+2661:23 "*" italic
+2663:1 "`--fix-available`" purple
+2666:16 "`--fix-type=released`" purple
+2668:1 "`--no-fix-available`" purple
+2672:3 "`--fix-type=unreleased`" purple
+2674:1 "`--fix-type`" purple
+2676:32 "`released`" purple
+2676:71 "`patch`" purple
+2677:28 "`any`" purple
+2677:44 "`none`" purple
+2677:62 "`unreleased`" purple
+2680:1 "`--list-skipped`" purple
+2684:1 "`-s`" purple
+2684:7 "`--severity`" purple
+2686:37 "`low`" purple
+2686:44 "`medium`" purple
+2686:54 "`high`" purple
+2686:62 "`critical`" purple
+2688:1 "`-m`" purple
+2688:7 "`--max-summary`" purple
+2690:25 "*" italic
+2690:26 "`n`" italic purple
+2690:29 "*" italic
+2692:1 "`-j`" purple
+2692:7 "`--json`" purple
+2697:1 "### " bold indigo
+2697:5 "`which-formula`" bold purple
+2697:20 " \[" bold indigo
+2697:23 "`--explain`" bold purple
+2697:34 "\] *" bold indigo
+2697:38 "`command`" bold purple
+2697:47 "* \[...\]" bold indigo
+2701:1 "`--explain`" purple
+2703:36 "*" italic
+2703:37 "`command`" italic purple
+2703:46 "*" italic
+2706:1 "### " bold indigo
+2706:5 "`--cache`" bold purple
+2706:14 " \[*" bold indigo
+2706:18 "`options`" bold purple
+2706:27 "*\] \[*" bold indigo
+2706:34 "`formula`" bold purple
+2706:43 "*\|*" bold indigo
+2706:47 "`cask`" bold purple
+2706:53 "* ...\]" bold indigo
+2708:45 "`$HOMEBREW_CACHE`" purple
+2710:6 "*" italic
+2710:7 "`formula`" italic purple
+2710:16 "*" italic
+2710:21 "*" italic
+2710:22 "`cask`" italic purple
+2710:28 "*" italic
+2713:1 "`--os`" purple
+2715:57 "`all`" purple
+2718:1 "`--arch`" purple
+2720:57 "`all`" purple
+2723:1 "`-s`" purple
+2723:7 "`--build-from-source`" purple
+2727:1 "`--force-bottle`" purple
+2731:1 "`--bottle-tag`" purple
+2735:1 "`--HEAD`" purple
+2739:1 "`--formula`" purple
+2743:1 "`--cask`" purple
+2747:1 "### " bold indigo
+2747:5 "`--caskroom`" bold purple
+2747:17 " \[*" bold indigo
+2747:21 "`cask`" bold purple
+2747:27 "* ...\]" bold indigo
+2751:4 "*" italic
+2751:5 "`cask`" italic purple
+2751:11 "*" italic
+2751:69 "*" italic
+2751:70 "`cask`" italic purple
+2751:76 "*" italic
+2754:1 "### " bold indigo
+2754:5 "`--cellar`" bold purple
+2754:15 " \[*" bold indigo
+2754:19 "`formula`" bold purple
+2754:28 "* ...\]" bold indigo
+2756:33 "*Default:*" italic
+2756:44 "`$(brew --prefix)/Cellar`" purple
+2757:26 "`$(brew --repository)/Cellar`" purple
+2759:4 "*" italic
+2759:5 "`formula`" italic purple
+2759:14 "*" italic
+2759:70 "*" italic
+2759:71 "`formula`" italic purple
+2759:80 "*" italic
+2762:1 "### " bold indigo
+2762:5 "`--env`" bold purple
+2762:12 ", " bold indigo
+2762:14 "`environment`" bold purple
+2762:27 " \[" bold indigo
+2762:30 "`--shell=`" bold purple
+2762:40 "\] \[" bold indigo
+2762:45 "`--plain`" bold purple
+2762:54 "\] \[*" bold indigo
+2762:60 "`formula`" bold purple
+2762:69 "* ...\]" bold indigo
+2767:33 "`bash`" purple
+2767:50 "`--plain`" purple
+2769:1 "`--shell`" purple
+2772:3 "`--shell=auto`" purple
+2774:1 "`--plain`" purple
+2778:1 "### " bold indigo
+2778:5 "`--prefix`" bold purple
+2778:15 " \[" bold indigo
+2778:18 "`--unbrewed`" bold purple
+2778:30 "\] \[" bold indigo
+2778:35 "`--installed`" bold purple
+2778:48 "\] \[*" bold indigo
+2778:54 "`formula`" bold purple
+2778:63 "* ...\]" bold indigo
+2780:34 "*Default:*" italic
+2782:1 "* " indigo
+2782:14 "`/opt/homebrew`" purple
+2783:1 "* " indigo
+2783:16 "`/usr/local`" purple
+2784:1 "* " indigo
+2784:10 "`/home/linuxbrew/.linuxbrew`" purple
+2786:4 "*" italic
+2786:5 "`formula`" italic purple
+2786:14 "*" italic
+2786:56 "*" italic
+2786:57 "`formula`" italic purple
+2786:66 "*" italic
+2789:19 "`sudo`" purple
+2790:41 "`brew`" purple
+2791:10 "`sudo`" purple
+2793:1 "`--unbrewed`" purple
+2797:1 "`--installed`" purple
+2799:56 "*" italic
+2799:57 "`formula`" italic purple
+2799:66 "*" italic
+2802:1 "### " bold indigo
+2802:5 "`--repository`" bold purple
+2802:19 ", " bold indigo
+2802:21 "`--repo`" bold purple
+2802:29 " \[*" bold indigo
+2802:33 "`tap`" bold purple
+2802:38 "* ...\]" bold indigo
+2806:4 "*" italic
+2806:5 "`user`" italic purple
+2806:11 "*" italic
+2806:12 "`/`" purple
+2806:15 "*" italic
+2806:16 "`repo`" italic purple
+2806:22 "*" italic
+2806:56 "*" italic
+2806:57 "`user`" italic purple
+2806:63 "*" italic
+2806:64 "`/`" purple
+2806:67 "*" italic
+2806:68 "`repo`" italic purple
+2806:74 "*" italic
+2809:1 "### " bold indigo
+2809:5 "`--taps`" bold purple
+2813:1 "### " bold indigo
+2813:5 "`--version`" bold purple
+2813:16 ", " bold indigo
+2813:18 "`-v`" bold purple
+2818:1 "## DEVELOPER COMMANDS" bold indigo
+2820:1 "### " bold indigo
+2820:5 "`audit`" bold purple
+2820:12 " \[*" bold indigo
+2820:16 "`options`" bold purple
+2820:25 "*\] \[*" bold indigo
+2820:32 "`formula`" bold purple
+2820:41 "*\|*" bold indigo
+2820:45 "`cask`" bold purple
+2820:51 "* ...\]" bold indigo
+2822:7 "*" italic
+2822:8 "`formula`" italic purple
+2822:17 "*" italic
+2822:22 "*" italic
+2822:23 "`cask`" italic purple
+2822:29 "*" italic
+2823:55 "*" italic
+2823:56 "`formula`" italic purple
+2823:65 "*" italic
+2823:70 "*" italic
+2823:71 "`cask`" italic purple
+2823:77 "*" italic
+2827:1 "`--os`" purple
+2829:43 "`all`" purple
+2831:1 "`--arch`" purple
+2833:43 "`all`" purple
+2835:1 "`--strict`" purple
+2839:1 "`--git`" purple
+2843:1 "`--online`" purple
+2847:1 "`--installed`" purple
+2851:1 "`--new`" purple
+2855:15 "`--strict`" purple
+2855:30 "`--online`" purple
+2857:1 "`--changed`" purple
+2859:42 "`main`" purple
+2861:1 "`--tap`" purple
+2864:3 "*" italic
+2864:4 "`user`" italic purple
+2864:10 "*" italic
+2864:11 "`/`" purple
+2864:14 "*" italic
+2864:15 "`repo`" italic purple
+2864:21 "*" italic
+2866:1 "`--fix`" purple
+2869:15 "`--online`" purple
+2869:54 "`depends_on macos:`" purple
+2872:1 "`--display-filename`" purple
+2877:1 "`--skip-style`" purple
+2882:1 "`-D`" purple
+2882:7 "`--audit-debug`" purple
+2886:1 "`--only`" purple
+2888:29 "*" italic
+2888:30 "`method`" italic purple
+2888:38 "*" italic
+2889:3 "`audit_`" purple
+2889:11 "*" italic
+2889:12 "`method`" italic purple
+2889:20 "*" italic
+2891:1 "`--except`" purple
+2893:29 "*" italic
+2893:30 "`method`" italic purple
+2893:38 "*" italic
+2894:3 "`audit_`" purple
+2894:11 "*" italic
+2894:12 "`method`" italic purple
+2894:20 "*" italic
+2896:1 "`--only-cops`" purple
+2898:29 "*" italic
+2898:30 "`cops`" italic purple
+2898:36 "*" italic
+2901:1 "`--except-cops`" purple
+2903:29 "*" italic
+2903:30 "`cops`" italic purple
+2903:36 "*" italic
+2906:1 "`--formula`" purple
+2910:1 "`--cask`" purple
+2914:1 "### " bold indigo
+2914:5 "`benchmark`" bold purple
+2914:16 " \[" bold indigo
+2914:19 "`--exec`" bold purple
+2914:27 "\] \[" bold indigo
+2914:32 "`--runs=`" bold purple
+2914:41 "\] *" bold indigo
+2914:45 "`formula`" bold purple
+2914:54 "* \[...\]" bold indigo
+2916:16 "`brew`" purple
+2916:28 "`hyperfine`" purple
+2916:52 "`hyperfine`" purple
+2918:1 "`brew install`" purple
+2919:31 "`brew fetch`" purple
+2920:5 "*" italic
+2920:6 "`formula`" italic purple
+2920:15 "*" italic
+2920:47 "*" italic
+2920:48 "`formula`" italic purple
+2920:57 "*" italic
+2923:11 "*" italic
+2923:12 "`formula`" italic purple
+2923:21 "*" italic
+2924:46 "*" italic
+2924:47 "`formula`" italic purple
+2924:56 "*" italic
+2926:28 "`$HOMEBREW_PHASE_TIMINGS`" purple
+2927:16 "`benchmark/results.json`" purple
+2929:1 "`--exec`" purple
+2931:7 "`hyperfine`" purple
+2931:50 "`--`" purple
+2932:19 "`brew benchmark --exec -- 'brew --versio…" purple
+2934:1 "`--runs`" purple
+2938:1 "### " bold indigo
+2938:5 "`bottle`" bold purple
+2938:13 " \[*" bold indigo
+2938:17 "`options`" bold purple
+2938:26 "*\] *" bold indigo
+2938:31 "`installed_formula`" bold purple
+2938:50 "*\|*" bold indigo
+2938:54 "`file`" bold purple
+2938:60 "* \[...\]" bold indigo
+2941:1 "`--build-bottle`" purple
+2942:43 "`--keep-old`" purple
+2943:30 "`--no-rebuild`" purple
+2945:1 "`--skip-relocation`" purple
+2949:1 "`--force-core-tap`" purple
+2951:26 "*" italic
+2951:27 "`formula`" italic purple
+2951:36 "*" italic
+2951:48 "`homebrew/core`" purple
+2954:1 "`--no-rebuild`" purple
+2958:1 "`--keep-old`" purple
+2963:1 "`--json`" purple
+2966:3 "`--merge`" purple
+2968:1 "`--merge`" purple
+2972:18 "`brew bottle --json`" purple
+2972:39 "*" italic
+2972:40 "`formula`" italic purple
+2972:49 "*" italic
+2974:1 "`--write`" purple
+2977:3 "`--no-commit`" purple
+2979:1 "`--no-commit`" purple
+2981:20 "`--write`" purple
+2984:1 "`--only-json-tab`" purple
+2986:20 "`--json`" purple
+2989:1 "`--no-all-checks`" purple
+2991:26 "`all`" purple
+2993:1 "`--root-url`" purple
+2995:21 "*" italic
+2995:22 "`URL`" italic purple
+2995:27 "*" italic
+2998:1 "`--root-url-using`" purple
+3003:1 "### " bold indigo
+3003:5 "`bump`" bold purple
+3003:11 " \[*" bold indigo
+3003:15 "`options`" bold purple
+3003:24 "*\] \[*" bold indigo
+3003:31 "`formula`" bold purple
+3003:40 "*\|*" bold indigo
+3003:44 "`cask`" bold purple
+3003:50 "* ...\]" bold indigo
+3009:1 "`--full-name`" purple
+3013:1 "`--no-pull-requests`" purple
+3017:1 "`--no-autobump`" purple
+3021:1 "`--formula`" purple
+3025:1 "`--cask`" purple
+3029:1 "`--repology`" purple
+3033:1 "`--tap`" purple
+3036:3 "*" italic
+3036:4 "`user`" italic purple
+3036:10 "*" italic
+3036:11 "`/`" purple
+3036:14 "*" italic
+3036:15 "`repo`" italic purple
+3036:21 "*" italic
+3038:1 "`--installed`" purple
+3042:1 "`--no-fork`" purple
+3046:1 "`--open-pr`" purple
+3050:1 "`--write-pr-to`" purple
+3052:8 "`--formula`" purple
+3052:23 "`--cask`" purple
+3053:3 "*" italic
+3053:4 "`directory`" italic purple
+3053:15 "*" italic
+3055:1 "`--start-with`" purple
+3059:1 "`--bump-synced`" purple
+3063:1 "### " bold indigo
+3063:5 "`bump-cask-pr`" bold purple
+3063:19 " \[*" bold indigo
+3063:23 "`options`" bold purple
+3063:32 "*\] *" bold indigo
+3063:37 "`cask`" bold purple
+3063:43 "*" bold indigo
+3065:33 "*" italic
+3065:34 "`cask`" italic purple
+3065:40 "*" italic
+3067:32 "*" italic
+3067:33 "`SHA-256`" italic purple
+3067:42 "*" italic
+3070:1 "`-n`" purple
+3070:7 "`--dry-run`" purple
+3074:1 "`--write-pr-to`" purple
+3077:3 "*" italic
+3077:4 "`directory`" italic purple
+3077:15 "*" italic
+3079:1 "`--write-only`" purple
+3083:1 "`--commit`" purple
+3085:20 "`--write-only`" purple
+3088:1 "`--no-audit`" purple
+3090:13 "`brew audit`" purple
+3092:1 "`--no-style`" purple
+3094:13 "`brew style --fix`" purple
+3096:1 "`--no-browse`" purple
+3100:1 "`--no-fork`" purple
+3104:1 "`--version`" purple
+3106:19 "*" italic
+3106:20 "`version`" italic purple
+3106:29 "*" italic
+3108:1 "`--version-arm`" purple
+3110:24 "*" italic
+3110:25 "`version`" italic purple
+3110:34 "*" italic
+3112:1 "`--version-intel`" purple
+3114:24 "*" italic
+3114:25 "`version`" italic purple
+3114:34 "*" italic
+3116:1 "`--version-linux-arm`" purple
+3118:24 "*" italic
+3118:25 "`version`" italic purple
+3118:34 "*" italic
+3120:1 "`--version-linux-intel`" purple
+3122:24 "*" italic
+3122:25 "`version`" italic purple
+3122:34 "*" italic
+3124:1 "`--message`" purple
+3126:11 "*" italic
+3126:12 "`message`" italic purple
+3126:21 "*" italic
+3128:1 "`--url`" purple
+3130:15 "*" italic
+3130:16 "`URL`" italic purple
+3130:21 "*" italic
+3132:1 "`--sha256`" purple
+3134:15 "*" italic
+3134:16 "`SHA-256`" italic purple
+3134:25 "*" italic
+3136:1 "`--fork-org`" purple
+3140:1 "### " bold indigo
+3140:5 "`bump-compatibility-version`" bold purple
+3140:33 " \[*" bold indigo
+3140:37 "`options`" bold purple
+3140:46 "*\] *" bold indigo
+3140:51 "`formula`" bold purple
+3140:60 "* \[...\]" bold indigo
+3142:60 "*" italic
+3142:61 "`formula`" italic purple
+3142:70 "*" italic
+3143:15 "_version is present, "compatibility\_" italic
+3145:1 "`-n`" purple
+3145:7 "`--dry-run`" purple
+3149:1 "`--write-only`" purple
+3153:1 "`--message`" purple
+3155:10 "*" italic
+3155:11 "`message`" italic purple
+3155:20 "*" italic
+3157:1 "### " bold indigo
+3157:5 "`bump-formula-pr`" bold purple
+3157:22 " \[*" bold indigo
+3157:26 "`options`" bold purple
+3157:35 "*\] \[*" bold indigo
+3157:42 "`formula`" bold purple
+3157:51 "*\]" bold indigo
+3159:33 "*" italic
+3159:34 "`formula`" italic purple
+3159:43 "*" italic
+3161:6 "*" italic
+3161:7 "`URL`" italic purple
+3161:12 "*" italic
+3161:32 "*" italic
+3161:33 "`SHA-256`" italic purple
+3161:42 "*" italic
+3162:51 "*" italic
+3162:52 "`SHA-256`" italic purple
+3162:61 "*" italic
+3165:6 "*" italic
+3165:7 "`tag`" italic purple
+3165:12 "*" italic
+3165:43 "*" italic
+3165:44 "`revision`" italic purple
+3165:54 "*" italic
+3166:58 "*" italic
+3166:59 "`revision`" italic purple
+3166:69 "*" italic
+3169:6 "*" italic
+3169:7 "`version`" italic purple
+3169:16 "*" italic
+3169:63 "*" italic
+3169:64 "`URL`" italic purple
+3169:69 "*" italic
+3170:1 "*" italic
+3170:2 "`SHA-256`" italic purple
+3170:11 "*" italic
+3170:20 "*" italic
+3170:21 "`tag`" italic purple
+3170:26 "*" italic
+3170:32 "*" italic
+3170:33 "`revision`" italic purple
+3170:43 "*" italic
+3173:1 "*Note:*" italic
+3178:1 "`-n`" purple
+3178:7 "`--dry-run`" purple
+3182:1 "`--write-pr-to`" purple
+3185:3 "*" italic
+3185:4 "`directory`" italic purple
+3185:15 "*" italic
+3187:1 "`--write-only`" purple
+3191:1 "`--commit`" purple
+3193:20 "`--write-only`" purple
+3196:1 "`--no-audit`" purple
+3198:13 "`brew audit`" purple
+3200:1 "`--strict`" purple
+3202:7 "`brew audit --strict`" purple
+3204:1 "`--online`" purple
+3206:7 "`brew audit --online`" purple
+3208:1 "`--no-browse`" purple
+3212:1 "`--no-fork`" purple
+3216:1 "`--mirror`" purple
+3218:21 "*" italic
+3218:22 "`URL`" italic purple
+3218:27 "*" italic
+3218:49 "*" italic
+3218:50 "`URL`" italic purple
+3218:55 "*" italic
+3221:1 "`--fork-org`" purple
+3225:1 "`--version`" purple
+3227:21 "*" italic
+3227:22 "`version`" italic purple
+3227:31 "*" italic
+3228:18 "`--version=0`" purple
+3231:1 "`--message`" purple
+3233:11 "*" italic
+3233:12 "`message`" italic purple
+3233:21 "*" italic
+3235:1 "`--url`" purple
+3237:15 "*" italic
+3237:16 "`URL`" italic purple
+3237:21 "*" italic
+3237:50 "*" italic
+3237:51 "`URL`" italic purple
+3237:56 "*" italic
+3238:3 "*" italic
+3238:4 "`SHA-256`" italic purple
+3238:13 "*" italic
+3240:1 "`--sha256`" purple
+3242:15 "*" italic
+3242:16 "`SHA-256`" italic purple
+3242:25 "*" italic
+3244:1 "`--tag`" purple
+3246:30 "*" italic
+3246:31 "`tag`" italic purple
+3246:36 "*" italic
+3248:1 "`--revision`" purple
+3250:26 "*" italic
+3250:27 "`revision`" italic purple
+3250:37 "*" italic
+3250:74 "*" italic
+3250:75 "`tag`" italic purple
+3250:80 "*" italic
+3251:16 "*" italic
+3251:17 "`version`" italic purple
+3251:26 "*" italic
+3253:1 "`-f`" purple
+3253:7 "`--force`" purple
+3255:25 "`--mirror`" purple
+3257:1 "`--install-dependencies`" purple
+3261:1 "`--python-package-name`" purple
+3263:21 "*" italic
+3263:22 "`package-name`" italic purple
+3263:36 "*" italic
+3264:3 "*" italic
+3264:4 "`formula`" italic purple
+3264:13 "*" italic
+3267:1 "`--python-extra-packages`" purple
+3271:1 "`--python-exclude-packages`" purple
+3275:1 "### " bold indigo
+3275:5 "`bump-revision`" bold purple
+3275:20 " \[*" bold indigo
+3275:24 "`options`" bold purple
+3275:33 "*\] *" bold indigo
+3275:38 "`formula`" bold purple
+3275:47 "* \[...\]" bold indigo
+3277:46 "*" italic
+3277:47 "`formula`" italic purple
+3277:56 "*" italic
+3280:1 "`-n`" purple
+3280:7 "`--dry-run`" purple
+3284:1 "`--remove-bottle-block`" purple
+3288:1 "`--write-only`" purple
+3292:1 "`--message`" purple
+3294:10 "*" italic
+3294:11 "`message`" italic purple
+3294:20 "*" italic
+3296:1 "### " bold indigo
+3296:5 "`bump-unversioned-casks`" bold purple
+3296:29 " \[*" bold indigo
+3296:33 "`options`" bold purple
+3296:42 "*\] *" bold indigo
+3296:47 "`cask`" bold purple
+3296:53 "*\|*" bold indigo
+3296:57 "`tap`" bold purple
+3296:62 "* \[...\]" bold indigo
+3298:50 "*" italic
+3298:51 "`tap`" italic purple
+3298:56 "*" italic
+3300:1 "`-n`" purple
+3300:7 "`--dry-run`" purple
+3304:1 "`--limit`" purple
+3308:1 "`--state-file`" purple
+3312:1 "### " bold indigo
+3312:5 "`cat`" bold purple
+3312:10 " \[" bold indigo
+3312:13 "`--formula`" bold purple
+3312:24 "\] \[" bold indigo
+3312:29 "`--cask`" bold purple
+3312:37 "\] *" bold indigo
+3312:41 "`formula`" bold purple
+3312:50 "*\|*" bold indigo
+3312:54 "`cask`" bold purple
+3312:60 "* \[...\]" bold indigo
+3314:25 "*" italic
+3314:26 "`formula`" italic purple
+3314:35 "*" italic
+3314:40 "*" italic
+3314:41 "`cask`" italic purple
+3314:47 "*" italic
+3316:1 "`--formula`" purple
+3320:1 "`--cask`" purple
+3324:1 "### " bold indigo
+3324:5 "`contributions`" bold purple
+3324:20 " \[" bold indigo
+3324:23 "`--user=`" bold purple
+3324:32 "\] \[" bold indigo
+3324:37 "`--repositories=`" bold purple
+3324:54 "\] \[" bold indigo
+3324:59 "`--quarter=`" bold purple
+3324:71 "\] \[" bold indigo
+3324:76 "`--from=`" bold purple
+3324:85 "\] \[" bold indigo
+3324:90 "`--to=`" bold purple
+3324:97 "\] \[" bold indigo
+3324:102 "`--csv`" bold purple
+3324:109 "\] \[" bold indigo
+3324:114 "`--maintainer-report-csv`" bold purple
+3324:139 "\]" bold indigo
+3328:1 "`--user`" purple
+3332:26 "`Homebrew/maintainers`" purple
+3333:3 "`--maintainer-report-csv`" purple
+3335:1 "`--repositories`" purple
+3339:3 "`--repositories=primary`" purple
+3340:3 "`Homebrew/brew`" purple
+3340:20 "`Homebrew/homebrew-core`" purple
+3340:46 "`Homebrew/homebrew-cask`" purple
+3342:1 "`--organisation`" purple
+3347:1 "`--team`" purple
+3352:1 "`--quarter`" purple
+3355:21 "`--from`" purple
+3355:33 "`--to`" purple
+3357:1 "`--from`" purple
+3362:1 "`--to`" purple
+3366:1 "`--csv`" purple
+3370:1 "`--maintainer-report-csv`" purple
+3374:35 "`--maintainer-report-csv=2026-2`" purple
+3375:41 "`--from`" purple
+3375:54 "`--to`" purple
+3377:3 "`brew-contributions-FROM-to-TO.csv`" purple
+3378:3 "`brew-contributions-FROM-to-TO-USER.csv`" purple
+3378:63 "`--user`" purple
+3379:12 "`.md`" purple
+3387:3 "`YEAR-1`" purple
+3387:63 "`YEAR-2`" purple
+3388:16 "`YEAR-3`" purple
+3388:52 "`YEAR-4`" purple
+3391:1 "`--maintainer-exempt`" purple
+3396:1 "### " bold indigo
+3396:5 "`create`" bold purple
+3396:13 " \[*" bold indigo
+3396:17 "`options`" bold purple
+3396:26 "*\] *" bold indigo
+3396:31 "`URL`" bold purple
+3396:36 "*" bold indigo
+3398:29 "`--cask`" purple
+3399:1 "*" italic
+3399:2 "`URL`" italic purple
+3399:7 "*" italic
+3401:15 "`wget`" purple
+3404:1 "`--autotools`" purple
+3408:1 "`--cabal`" purple
+3412:1 "`--cask`" purple
+3416:1 "`--cmake`" purple
+3420:1 "`--crystal`" purple
+3424:1 "`--go`" purple
+3428:1 "`--meson`" purple
+3432:1 "`--node`" purple
+3436:1 "`--perl`" purple
+3440:1 "`--python`" purple
+3444:1 "`--ruby`" purple
+3448:1 "`--rust`" purple
+3452:1 "`--zig`" purple
+3456:1 "`--no-fetch`" purple
+3458:30 "*" italic
+3458:31 "`URL`" italic purple
+3458:36 "*" italic
+3462:1 "`--HEAD`" purple
+3464:17 "*" italic
+3464:18 "`URL`" italic purple
+3464:23 "*" italic
+3466:1 "`--set-name`" purple
+3468:22 "*" italic
+3468:23 "`name`" italic purple
+3468:29 "*" italic
+3470:1 "`--set-version`" purple
+3472:22 "*" italic
+3472:23 "`version`" italic purple
+3472:32 "*" italic
+3474:1 "`--set-license`" purple
+3476:22 "*" italic
+3476:23 "`license`" italic purple
+3476:32 "*" italic
+3478:1 "`--tap`" purple
+3481:3 "*" italic
+3481:4 "`user`" italic purple
+3481:10 "*" italic
+3481:11 "`/`" purple
+3481:14 "*" italic
+3481:15 "`repo`" italic purple
+3481:21 "*" italic
+3483:1 "`-f`" purple
+3483:7 "`--force`" purple
+3487:1 "### " bold indigo
+3487:5 "`debugger`" bold purple
+3487:15 " \[" bold indigo
+3487:18 "`--open`" bold purple
+3487:26 "\] *" bold indigo
+3487:30 "`command`" bold purple
+3487:39 "* \[...\]" bold indigo
+3491:35 "`--`" purple
+3491:66 "`brew`" purple
+3492:14 "`brew debugger -- list --formula`" purple
+3494:1 "`-O`" purple
+3494:7 "`--open`" purple
+3498:1 "### " bold indigo
+3498:5 "`edit`" bold purple
+3498:11 " \[*" bold indigo
+3498:15 "`options`" bold purple
+3498:24 "*\] \[*" bold indigo
+3498:31 "`formula`" bold purple
+3498:40 "*\|*" bold indigo
+3498:44 "`cask`" bold purple
+3498:50 "*\|*" bold indigo
+3498:54 "`tap`" bold purple
+3498:59 "* ...\]" bold indigo
+3500:8 "*" italic
+3500:9 "`formula`" italic purple
+3500:18 "*" italic
+3500:21 "*" italic
+3500:22 "`cask`" italic purple
+3500:28 "*" italic
+3500:33 "*" italic
+3500:34 "`tap`" italic purple
+3500:39 "*" italic
+3500:62 "`$EDITOR`" purple
+3501:1 "`$HOMEBREW_EDITOR`" purple
+3504:1 "`--formula`" purple
+3508:1 "`--cask`" purple
+3512:1 "`--print-path`" purple
+3516:1 "### " bold indigo
+3516:5 "`extract`" bold purple
+3516:14 " \[" bold indigo
+3516:17 "`--version=`" bold purple
+3516:29 "\] \[" bold indigo
+3516:34 "`--git-revision=`" bold purple
+3516:51 "\] \[" bold indigo
+3516:56 "`--force`" bold purple
+3516:65 "\] *" bold indigo
+3516:69 "`formula`" bold purple
+3516:78 "* *" bold indigo
+3516:81 "`tap`" bold purple
+3516:86 "*" bold indigo
+3518:68 "*" italic
+3518:69 "`formula`" italic purple
+3518:78 "*" italic
+3519:22 "*" italic
+3519:23 "`tap`" italic purple
+3519:28 "*" italic
+3520:17 "*" italic
+3520:18 "`tap`" italic purple
+3520:23 "*" italic
+3520:24 "`/Formula/`" purple
+3520:35 "*" italic
+3520:36 "`formula`" italic purple
+3520:45 "*" italic
+3520:46 "`@`" purple
+3520:49 "*" italic
+3520:50 "`version`" italic purple
+3520:59 "*" italic
+3520:60 "`.rb`" purple
+3522:42 "`homebrew/core`" purple
+3523:9 "*" italic
+3523:10 "`user`" italic purple
+3523:16 "*" italic
+3523:17 "`/`" purple
+3523:20 "*" italic
+3523:21 "`repo`" italic purple
+3523:27 "*" italic
+3523:28 "`/`" purple
+3523:31 "*" italic
+3523:32 "`formula`" italic purple
+3523:41 "*" italic
+3525:1 "`--git-revision`" purple
+3527:28 "*" italic
+3527:29 "`version`" italic purple
+3527:38 "*" italic
+3527:43 "*" italic
+3527:44 "`formula`" italic purple
+3527:53 "*" italic
+3527:67 "*" italic
+3527:68 "`revision`" italic purple
+3527:78 "*" italic
+3530:1 "`--version`" purple
+3532:25 "*" italic
+3532:26 "`version`" italic purple
+3532:35 "*" italic
+3532:40 "*" italic
+3532:41 "`formula`" italic purple
+3532:50 "*" italic
+3534:1 "`-f`" purple
+3534:7 "`--force`" purple
+3538:1 "### " bold indigo
+3538:5 "`find-appcast`" bold purple
+3538:19 " *" bold indigo
+3538:21 "`app_path`" bold purple
+3538:31 "*" bold indigo
+3540:39 "*" italic
+3540:40 "`app_path`" italic purple
+3540:50 "*" italic
+3541:1 "`livecheck`" purple
+3543:22 "`SUFeedURL`" purple
+3545:1 "### " bold indigo
+3545:5 "`formula`" bold purple
+3545:14 " *" bold indigo
+3545:16 "`formula`" bold purple
+3545:25 "* \[...\]" bold indigo
+3547:24 "*" italic
+3547:25 "`formula`" italic purple
+3547:34 "*" italic
+3549:1 "### " bold indigo
+3549:5 "`generate-cask-token`" bold purple
+3549:26 " *" bold indigo
+3549:28 "`app_or_name`" bold purple
+3549:41 "*" bold indigo
+3555:1 "`/Applications/Example App.app`" purple
+3556:1 "`Example App`" purple
+3558:1 "### " bold indigo
+3558:5 "`generate-man-completions`" bold purple
+3558:31 " \[" bold indigo
+3558:34 "`--no-exit-code`" bold purple
+3558:50 "\]" bold indigo
+3562:1 "`--no-exit-code`" purple
+3566:1 "### " bold indigo
+3566:5 "`generate-zap`" bold purple
+3566:19 " \[" bold indigo
+3566:22 "`--name`" bold purple
+3566:30 "\] *" bold indigo
+3566:34 "`cask_or_name`" bold purple
+3566:48 "*" bold indigo
+3568:12 "`zap`" purple
+3571:28 "`firefox`" purple
+3571:48 "`--name`" purple
+3572:14 "`Firefox`" purple
+3573:26 "`app`" purple
+3578:9 "`trash`" purple
+3578:18 "`delete`" purple
+3578:31 "`rmdir`" purple
+3579:21 "`zap :not_required`" purple
+3581:1 "`--name`" purple
+3584:61 "`/Applications`" purple
+3586:1 "### " bold indigo
+3586:5 "`install-bundler-gems`" bold purple
+3586:27 " \[" bold indigo
+3586:30 "`--groups=`" bold purple
+3586:41 "\] \[" bold indigo
+3586:46 "`--add-groups=`" bold purple
+3586:61 "\]" bold indigo
+3590:1 "`--groups`" purple
+3595:1 "`--add-groups`" purple
+3600:1 "### " bold indigo
+3600:5 "`irb`" bold purple
+3600:10 " \[" bold indigo
+3600:13 "`--examples`" bold purple
+3600:25 "\]" bold indigo
+3604:1 "`--examples`" purple
+3608:1 "### " bold indigo
+3608:5 "`lgtm`" bold purple
+3608:11 " \[" bold indigo
+3608:14 "`--online`" bold purple
+3608:24 "\]" bold indigo
+3610:5 "`brew typecheck`" purple
+3610:23 "`brew style --changed`" purple
+3610:63 "`brew tests`" purple
+3611:1 "`brew audit`" purple
+3611:18 "`brew test`" purple
+3613:1 "`--online`" purple
+3617:1 "### " bold indigo
+3617:5 "`linkage`" bold purple
+3617:14 " \[*" bold indigo
+3617:18 "`options`" bold purple
+3617:27 "*\] \[*" bold indigo
+3617:34 "`installed_formula`" bold purple
+3617:53 "* ...\]" bold indigo
+3619:40 "*" italic
+3619:41 "`formula`" italic purple
+3619:50 "*" italic
+3619:64 "*" italic
+3619:65 "`formula`" italic purple
+3619:74 "*" italic
+3622:1 "`--test`" purple
+3627:1 "`--strict`" purple
+3632:1 "`--reverse`" purple
+3637:1 "`--cached`" purple
+3639:45 "`$HOMEBREW_CACHE`" purple
+3640:3 "`brew linkage`" purple
+3642:1 "### " bold indigo
+3642:5 "`livecheck`" bold purple
+3642:16 ", " bold indigo
+3642:18 "`lc`" bold purple
+3642:22 " \[*" bold indigo
+3642:26 "`options`" bold purple
+3642:35 "*\] \[*" bold indigo
+3642:42 "`formula`" bold purple
+3642:51 "*\|*" bold indigo
+3642:55 "`cask`" bold purple
+3642:61 "* ...\]" bold indigo
+3646:6 "`$HOMEBREW_LIVECHECK_WATCHLIST`" purple
+3647:1 "`${XDG_CONFIG_HOME}/homebrew/livecheck_w…" purple
+3647:58 "`$XDG_CONFIG_HOME`" purple
+3648:8 "`~/.homebrew/livecheck_watchlist.txt`" purple
+3650:1 "`--full-name`" purple
+3654:1 "`--tap`" purple
+3657:3 "*" italic
+3657:4 "`user`" italic purple
+3657:10 "*" italic
+3657:11 "`/`" purple
+3657:14 "*" italic
+3657:15 "`repo`" italic purple
+3657:21 "*" italic
+3659:1 "`--installed`" purple
+3663:1 "`--newer-only`" purple
+3668:1 "`--json`" purple
+3672:1 "`-r`" purple
+3672:7 "`--resources`" purple
+3676:1 "`-q`" purple
+3676:7 "`--quiet`" purple
+3680:1 "`--formula`" purple
+3684:1 "`--cask`" purple
+3688:1 "`--extract-plist`" purple
+3692:1 "`--autobump`" purple
+3697:1 "### " bold indigo
+3697:5 "`prof`" bold purple
+3697:11 " \[*" bold indigo
+3697:15 "`options`" bold purple
+3697:24 "*\] *" bold indigo
+3697:29 "`command`" bold purple
+3697:38 "* \[...\]" bold indigo
+3699:49 "`brew prof readall`" purple
+3701:1 "`--stackprof`" purple
+3703:7 "`stackprof`" purple
+3703:30 "`ruby-prof`" purple
+3705:1 "`--vernier`" purple
+3707:7 "`vernier`" purple
+3707:28 "`ruby-prof`" purple
+3709:1 "`--timings`" purple
+3713:1 "### " bold indigo
+3713:5 "`rubocop`" bold purple
+3715:42 "`rubocop`" purple
+3717:1 "### " bold indigo
+3717:5 "`ruby`" bold purple
+3717:11 " \[*" bold indigo
+3717:15 "`options`" bold purple
+3717:24 "*\] (" bold indigo
+3717:29 "`-e`" bold purple
+3717:33 " *" bold indigo
+3717:35 "`text`" bold purple
+3717:41 "*\|*" bold indigo
+3717:45 "`file`" bold purple
+3717:51 "*)" bold indigo
+3720:19 "` or `" purple
+3722:10 "`brew ruby -- --version`" purple
+3722:66 "`ruby`" purple
+3724:1 "`-r`" purple
+3726:24 "`require`" purple
+3728:1 "`-e`" purple
+3732:1 "### " bold indigo
+3732:5 "`rubydoc`" bold purple
+3732:14 " \[" bold indigo
+3732:17 "`--only-public`" bold purple
+3732:32 "\] \[" bold indigo
+3732:37 "`--open`" bold purple
+3732:45 "\]" bold indigo
+3736:1 "`--only-public`" purple
+3740:1 "`--open`" purple
+3744:1 "### " bold indigo
+3744:5 "`sh`" bold purple
+3744:9 " \[*" bold indigo
+3744:13 "`options`" bold purple
+3744:22 "*\] \[*" bold indigo
+3744:29 "`file`" bold purple
+3744:35 "*\]" bold indigo
+3748:8 "` and even your `" purple
+3749:66 "`make`" purple
+3750:1 "`$PATH`" purple
+3752:6 "`--ruby`" purple
+3753:33 "`$GEM_HOME`" purple
+3755:67 "`bundle exec`" purple
+3757:1 "`-r`" purple
+3757:7 "`--ruby`" purple
+3761:1 "`--env`" purple
+3763:20 "`$PATH`" purple
+3763:55 "`std`" purple
+3765:1 "`-c`" purple
+3765:7 "`--cmd`" purple
+3769:1 "### " bold indigo
+3769:5 "`style`" bold purple
+3769:12 " \[*" bold indigo
+3769:16 "`options`" bold purple
+3769:25 "*\] \[*" bold indigo
+3769:32 "`file`" bold purple
+3769:38 "*\|*" bold indigo
+3769:42 "`tap`" bold purple
+3769:47 "*\|*" bold indigo
+3769:51 "`formula`" bold purple
+3769:60 "*\|*" bold indigo
+3769:64 "`cask`" bold purple
+3769:70 "* ...\]" bold indigo
+3773:10 "*" italic
+3773:11 "`file`" italic purple
+3773:17 "*" italic
+3773:20 "*" italic
+3773:21 "`tap`" italic purple
+3773:26 "*" italic
+3773:32 "*" italic
+3773:33 "`formula`" italic purple
+3773:42 "*" italic
+3774:11 "`style`" purple
+3777:1 "`--fix`" purple
+3781:1 "`--todo`" purple
+3783:7 "`rubocop:todo`" purple
+3784:29 "`--fix`" purple
+3786:1 "`--reset-cache`" purple
+3790:1 "`--changed`" purple
+3792:42 "`main`" purple
+3794:1 "`--formula`" purple
+3798:1 "`--cask`" purple
+3802:1 "`--only-cops`" purple
+3804:29 "*" italic
+3804:30 "`cops`" italic purple
+3804:36 "*" italic
+3807:1 "`--except-cops`" purple
+3809:29 "*" italic
+3809:30 "`cops`" italic purple
+3809:36 "*" italic
+3812:1 "### " bold indigo
+3812:5 "`tap-new`" bold purple
+3812:14 " \[*" bold indigo
+3812:18 "`options`" bold purple
+3812:27 "*\] *" bold indigo
+3812:32 "`user`" bold purple
+3812:38 "*" bold indigo
+3812:39 "`/`" bold purple
+3812:42 "*" bold indigo
+3812:43 "`repo`" bold purple
+3812:49 "*" bold indigo
+3816:1 "`--no-git`" purple
+3820:1 "`--branch`" purple
+3823:35 "`main`" purple
+3825:1 "`--github-packages`" purple
+3829:1 "### " bold indigo
+3829:5 "`test`" bold purple
+3829:11 " \[*" bold indigo
+3829:15 "`options`" bold purple
+3829:24 "*\] *" bold indigo
+3829:29 "`installed_formula`" bold purple
+3829:48 "* \[...\]" bold indigo
+3835:1 "*Example:*" italic
+3835:12 "`brew install jruby && brew test jruby`" purple
+3837:1 "`-f`" purple
+3837:7 "`--force`" purple
+3841:1 "`--HEAD`" purple
+3845:1 "`--keep-tmp`" purple
+3849:1 "`--retry`" purple
+3853:1 "### " bold indigo
+3853:5 "`test-bot`" bold purple
+3853:15 " \[*" bold indigo
+3853:19 "`options`" bold purple
+3853:28 "*\] \[*" bold indigo
+3853:35 "`formula`" bold purple
+3853:44 "*\|*" bold indigo
+3853:48 "`cask`" bold purple
+3853:54 "*\]" bold indigo
+3869:1 "`--dry-run`" purple
+3873:1 "`--cleanup`" purple
+3877:1 "`--skip-setup`" purple
+3881:1 "`--build-from-source`" purple
+3885:1 "`--build-dependents-from-source`" purple
+3891:1 "`--junit`" purple
+3895:1 "`--keep-old`" purple
+3897:7 "`brew bottle --keep-old`" purple
+3899:1 "`--skip-relocation`" purple
+3901:7 "`brew bottle --skip-relocation`" purple
+3904:1 "`--only-json-tab`" purple
+3906:7 "`brew bottle --only-json-tab`" purple
+3909:1 "`--local`" purple
+3911:44 "`./logs/`" purple
+3911:62 "`$HOME`" purple
+3912:3 "`./home/`" purple
+3914:1 "`--tap`" purple
+3919:1 "`--fail-fast`" purple
+3923:1 "`-v`" purple
+3923:7 "`--verbose`" purple
+3928:1 "`--test-default-formula`" purple
+3933:1 "`--root-url`" purple
+3935:21 "*" italic
+3935:22 "`URL`" italic purple
+3935:27 "*" italic
+3938:1 "`--git-name`" purple
+3942:1 "`--git-email`" purple
+3946:1 "`--publish`" purple
+3950:1 "`--skip-online-checks`" purple
+3954:1 "`--skip-new`" purple
+3956:14 "`--new`" purple
+3956:25 "`brew audit`" purple
+3958:1 "`--skip-new-strict`" purple
+3960:14 "`--strict`" purple
+3960:28 "`brew audit`" purple
+3962:1 "`--skip-dependents`" purple
+3966:1 "`--skip-livecheck`" purple
+3970:1 "`--skip-checksum-only-audit`" purple
+3974:1 "`--skip-stable-version-audit`" purple
+3978:1 "`--skip-revision-audit`" purple
+3982:1 "`--except`" purple
+3984:19 "`brew audit`" purple
+3986:1 "`--only-cleanup-before`" purple
+3988:40 "`--cleanup`" purple
+3990:1 "`--only-setup`" purple
+3994:1 "`--only-tap-syntax`" purple
+3998:1 "`--stable`" purple
+4002:1 "`--only-casks`" purple
+4006:1 "`--skip-install`" purple
+4008:8 "`--only-casks`" purple
+4010:1 "`--only-formulae`" purple
+4014:1 "`--only-packages-detect`" purple
+4018:1 "`--only-formulae-dependents`" purple
+4022:1 "`--only-bottles-fetch`" purple
+4029:1 "`--only-cleanup-after`" purple
+4031:41 "`--cleanup`" purple
+4033:1 "`--testing-formulae`" purple
+4037:1 "`--added-formulae`" purple
+4041:1 "`--deleted-formulae`" purple
+4045:1 "`--testing-casks`" purple
+4049:1 "`--added-casks`" purple
+4053:1 "`--skipped-or-failed-formulae`" purple
+4058:1 "`--tested-formulae`" purple
+4062:1 "### " bold indigo
+4062:5 "`tests`" bold purple
+4062:12 " \[*" bold indigo
+4062:16 "`options`" bold purple
+4062:25 "*\]" bold indigo
+4066:1 "`--coverage`" purple
+4070:1 "`--generic`" purple
+4074:1 "`--online`" purple
+4079:1 "`--debug`" purple
+4081:26 "`ruby/debug`" purple
+4081:64 "`odebug`" purple
+4083:1 "`--changed`" purple
+4085:55 "`main`" purple
+4087:1 "`--fail-fast`" purple
+4091:1 "`--load-only`" purple
+4095:1 "`--no-parallel`" purple
+4099:1 "`--stackprof`" purple
+4101:7 "`stackprof`" purple
+4103:1 "`--vernier`" purple
+4105:7 "`vernier`" purple
+4107:1 "`--ruby-prof`" purple
+4109:7 "`ruby-prof`" purple
+4111:1 "`--only`" purple
+4113:12 "`<test_script>" purple
+4113:26 "_spec.rb`" italic purple
+4113:35 ". Appending " italic
+4113:47 "`:<line_" italic purple
+4113:55 "number>`" purple
+4116:1 "`--shard`" purple
+4118:12 "`<index>`" purple
+4118:25 "`<total>`" purple
+4120:1 "`--profile`" purple
+4122:14 "*" italic
+4122:15 "`n`" italic purple
+4122:18 "*" italic
+4122:52 "`--no-parallel`" purple
+4125:1 "`--seed`" purple
+4127:38 "*" italic
+4127:39 "`value`" italic purple
+4127:46 "*" italic
+4129:1 "### " bold indigo
+4129:5 "`typecheck`" bold purple
+4129:16 ", " bold indigo
+4129:18 "`tc`" bold purple
+4129:22 " \[*" bold indigo
+4129:26 "`options`" bold purple
+4129:35 "*\] \[*" bold indigo
+4129:42 "`tap`" bold purple
+4129:47 "* ...\]" bold indigo
+4133:1 "`--fix`" purple
+4137:1 "`-q`" purple
+4137:7 "`--quiet`" purple
+4141:1 "`--update`" purple
+4145:1 "`--update-all`" purple
+4149:1 "`--suggest-typed`" purple
+4151:17 "`typed`" purple
+4153:1 "`--lsp`" purple
+4157:1 "`--dir`" purple
+4161:1 "`--file`" purple
+4165:1 "`--ignore`" purple
+4170:1 "### " bold indigo
+4170:5 "`unbottled`" bold purple
+4170:16 " \[*" bold indigo
+4170:20 "`options`" bold purple
+4170:29 "*\] \[*" bold indigo
+4170:36 "`formula`" bold purple
+4170:45 "* ...\]" bold indigo
+4174:1 "`--tag`" purple
+4176:38 "`big_sur`" purple
+4178:1 "`--dependents`" purple
+4182:1 "`--total`" purple
+4186:1 "`--lost`" purple
+4188:13 "`homebrew/core`" purple
+4190:1 "### " bold indigo
+4190:5 "`unpack`" bold purple
+4190:13 " \[*" bold indigo
+4190:17 "`options`" bold purple
+4190:26 "*\] *" bold indigo
+4190:31 "`formula`" bold purple
+4190:40 "*\|*" bold indigo
+4190:44 "`cask`" bold purple
+4190:50 "* \[...\]" bold indigo
+4192:26 "*" italic
+4192:27 "`formula`" italic purple
+4192:36 "*" italic
+4192:41 "*" italic
+4192:42 "`cask`" italic purple
+4192:48 "*" italic
+4195:1 "`--destdir`" purple
+4197:51 "*" italic
+4197:52 "`path`" italic purple
+4197:58 "*" italic
+4199:1 "`--patch`" purple
+4201:15 "*" italic
+4201:16 "`formula`" italic purple
+4201:25 "*" italic
+4203:1 "`-g`" purple
+4203:7 "`--git`" purple
+4208:1 "`-f`" purple
+4208:7 "`--force`" purple
+4212:1 "`--formula`" purple
+4216:1 "`--cask`" purple
+4220:1 "### " bold indigo
+4220:5 "`update-perl-resources`" bold purple
+4220:28 " \[" bold indigo
+4220:31 "`--print-only`" bold purple
+4220:45 "\] \[" bold indigo
+4220:50 "`--ignore-errors`" bold purple
+4220:67 "\] *" bold indigo
+4220:71 "`formula`" bold purple
+4220:80 "* \[...\]" bold indigo
+4222:45 "*" italic
+4222:46 "`formula`" italic purple
+4222:55 "*" italic
+4224:1 "`-p`" purple
+4224:7 "`--print-only`" purple
+4226:57 "*" italic
+4226:58 "`formula`" italic purple
+4226:67 "*" italic
+4228:1 "`--ignore-errors`" purple
+4232:1 "### " bold indigo
+4232:5 "`update-python-resources`" bold purple
+4232:30 " \[*" bold indigo
+4232:34 "`options`" bold purple
+4232:43 "*\] *" bold indigo
+4232:48 "`formula`" bold purple
+4232:57 "* \[...\]" bold indigo
+4234:45 "*" italic
+4234:46 "`formula`" italic purple
+4234:55 "*" italic
+4236:1 "`-p`" purple
+4236:7 "`--print-only`" purple
+4238:57 "*" italic
+4238:58 "`formula`" italic purple
+4238:67 "*" italic
+4240:1 "`--ignore-errors`" purple
+4245:1 "`--ignore-non-pypi-packages`" purple
+4247:17 "*" italic
+4247:18 "`formula`" italic purple
+4247:27 "*" italic
+4249:1 "`--ignore-main-package-cooldown`" purple
+4251:35 "*" italic
+4251:36 "`formula`" italic purple
+4251:45 "*" italic
+4255:1 "`--install-dependencies`" purple
+4259:1 "`--version`" purple
+4261:21 "*" italic
+4261:22 "`version`" italic purple
+4261:31 "*" italic
+4261:60 "*" italic
+4261:61 "`formula`" italic purple
+4261:70 "*" italic
+4262:49 "*" italic
+4262:50 "`formula`" italic purple
+4262:59 "*" italic
+4264:1 "`--package-name`" purple
+4266:21 "*" italic
+4266:22 "`package-name`" italic purple
+4266:36 "*" italic
+4266:65 "*" italic
+4266:66 "`formula`" italic purple
+4266:75 "*" italic
+4270:1 "`--extra-packages`" purple
+4274:1 "`--exclude-packages`" purple
+4278:1 "### " bold indigo
+4278:5 "`update-test`" bold purple
+4278:18 " \[*" bold indigo
+4278:22 "`options`" bold purple
+4278:31 "*\]" bold indigo
+4280:15 "`brew update`" purple
+4281:13 "`origin/main`" purple
+4283:1 "`--to-tag`" purple
+4285:7 "`$HOMEBREW_UPDATE_TO_TAG`" purple
+4287:1 "`--keep-tmp`" purple
+4291:1 "`--commit`" purple
+4293:21 "*" italic
+4293:22 "`commit`" italic purple
+4293:30 "*" italic
+4295:1 "`--before`" purple
+4297:35 "*" italic
+4297:36 "`date`" italic purple
+4297:42 "*" italic
+4299:1 "### " bold indigo
+4299:5 "`vendor-gems`" bold purple
+4299:18 " \[" bold indigo
+4299:21 "`--update=`" bold purple
+4299:32 "\] \[" bold indigo
+4299:37 "`--no-commit`" bold purple
+4299:50 "\]" bold indigo
+4303:1 "`--update`" purple
+4307:1 "`--no-commit`" purple
+4311:1 "### " bold indigo
+4311:5 "`verify`" bold purple
+4311:13 " \[*" bold indigo
+4311:17 "`options`" bold purple
+4311:26 "*\] *" bold indigo
+4311:31 "`formula`" bold purple
+4311:40 "* \[...\]" bold indigo
+4315:1 "`homebrew/core`" purple
+4317:55 "`brew install gh`" purple
+4319:1 "`--os`" purple
+4321:50 "`all`" purple
+4324:1 "`--arch`" purple
+4326:50 "`all`" purple
+4329:1 "`--bottle-tag`" purple
+4333:1 "`--deps`" purple
+4335:45 "*" italic
+4335:46 "`formula`" italic purple
+4335:55 "*" italic
+4337:1 "`-f`" purple
+4337:7 "`--force`" purple
+4341:1 "`-j`" purple
+4341:7 "`--json`" purple
+4345:1 "### " bold indigo
+4345:5 "`which-update`" bold purple
+4345:19 " \[*" bold indigo
+4345:23 "`options`" bold purple
+4345:32 "*\] *" bold indigo
+4345:37 "`database`" bold purple
+4345:47 "*" bold indigo
+4347:21 "`brew which-formula`" purple
+4349:1 "`--bottle-json-dir`" purple
+4354:1 "`--removed-formulae-file`" purple
+4358:1 "`--pull-request`" purple
+4362:1 "`--repository`" purple
+4364:25 "`--pull-request`" purple
+4364:52 "`$GITHUB_REPOSITORY`" purple
+4366:1 "`--summary-file`" purple
+4370:1 "## GLOBAL CASK OPTIONS" bold indigo
+4372:37 "`install`" purple
+4372:48 "`reinstall`" purple
+4372:64 "`upgrade`" purple
+4373:22 "`--cask`" purple
+4375:1 "`--appdir`" purple
+4377:46 "`/Applications`" purple
+4379:1 "`--appimagedir`" purple
+4381:43 "`~/Applications`" purple
+4383:1 "`--keyboard-layoutdir`" purple
+4385:50 "`/Library/Keyboard Layouts`" purple
+4387:1 "`--colorpickerdir`" purple
+4389:47 "`~/Library/ColorPickers`" purple
+4391:1 "`--prefpanedir`" purple
+4393:50 "`~/Library/PreferencePanes`" purple
+4395:1 "`--qlplugindir`" purple
+4397:52 "`~/Library/QuickLook`" purple
+4399:1 "`--mdimporterdir`" purple
+4401:51 "`~/Library/Spotlight`" purple
+4403:1 "`--dictionarydir`" purple
+4405:46 "`~/Library/Dictionaries`" purple
+4407:1 "`--fontdir`" purple
+4409:39 "`~/Library/Fonts`" purple
+4411:1 "`--servicedir`" purple
+4413:42 "`~/Library/Services`" purple
+4415:1 "`--input-methoddir`" purple
+4417:47 "`~/Library/Input Methods`" purple
+4419:1 "`--internet-plugindir`" purple
+4421:50 "`~/Library/Internet Plug-Ins`" purple
+4423:1 "`--audio-unit-plugindir`" purple
+4426:3 "`~/Library/Audio/Plug-Ins/Components`" purple
+4428:1 "`--vst-plugindir`" purple
+4430:45 "`~/Library/Audio/Plug-Ins/VST`" purple
+4432:1 "`--vst3-plugindir`" purple
+4434:46 "`~/Library/Audio/Plug-Ins/VST3`" purple
+4436:1 "`--screen-saverdir`" purple
+4438:47 "`~/Library/Screen Savers`" purple
+4440:1 "`--language`" purple
+4446:1 "## GLOBAL OPTIONS" bold indigo
+4450:1 "`-d`" purple
+4450:7 "`--debug`" purple
+4454:1 "`-q`" purple
+4454:7 "`--quiet`" purple
+4458:1 "`-v`" purple
+4458:7 "`--verbose`" purple
+4462:1 "`-h`" purple
+4462:7 "`--help`" purple
+4466:1 "## CUSTOM EXTERNAL COMMANDS" bold indigo
+4468:16 "`git`" purple
+4469:38 "`$PATH`" purple
+4469:53 "`brew-`" purple
+4469:60 "*" italic
+4469:61 "`cmdname`" italic purple
+4469:70 "*" italic
+4470:1 "`brew-`" purple
+4470:8 "*" italic
+4470:9 "`cmdname`" italic purple
+4470:18 "*" italic
+4470:19 "`.rb`" purple
+4470:52 "`brew`" purple
+4470:59 "*" italic
+4470:60 "`cmdname`" italic purple
+4470:69 "*" italic
+4476:1 "## SPECIFYING FORMULAE" bold indigo
+4478:43 "*" italic
+4478:44 "`formula`" italic purple
+4478:53 "*" italic
+4481:1 "* " indigo
+4481:31 "`git`" purple
+4481:38 "`node`" purple
+4481:46 "`wget`" purple
+4483:1 "* " indigo
+4484:46 "`homebrew/core`" purple
+4485:57 "`homebrew/dupes/vim`" purple
+4486:3 "`homebrew/versions/node4`" purple
+4488:1 "## SPECIFYING CASKS" bold indigo
+4490:55 "*" italic
+4490:56 "`cask`" italic purple
+4490:62 "*" italic
+4491:38 "*" italic
+4491:39 "`formula`" italic purple
+4491:48 "*" italic
+4492:1 "`SPECIFYING FORMULAE`" purple
+4494:1 "## ENVIRONMENT" bold indigo
+4497:14 "`export HOMEBREW_NO_INSECURE_REDIRECT=1`" purple
+4500:1 "`HOMEBREW_*`" purple
+4503:1 "* " indigo
+4503:3 "`/etc/homebrew/brew.env`" purple
+4505:1 "* " indigo
+4505:3 "`${HOMEBREW_PREFIX}/etc/homebrew/brew.en…" purple
+4507:1 "* " indigo
+4507:3 "`$XDG_CONFIG_HOME/homebrew/brew.env`" purple
+4507:43 "`$XDG_CONFIG_HOME`" purple
+4508:3 "`~/.homebrew/brew.env`" purple
+4512:1 "`$HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY`" purple
+4514:69 "`$HOME`" purple
+4515:25 "`$(cat file)`" purple
+4523:1 "`HOMEBREW_API_AUTO_UPDATE_SECS`" purple
+4526:3 "`$HOMEBREW_API_AUTO_UPDATE_SECS`" purple
+4527:36 "`$HOMEBREW_NO_AUTO_UPDATE`" purple
+4529:3 "*Default:*" italic
+4529:14 "`450`" purple
+4531:1 "`HOMEBREW_API_DOMAIN`" purple
+4537:3 "*Default:*" italic
+4537:14 "`https://formulae.brew.sh/api`" purple
+4539:1 "`HOMEBREW_ARTIFACT_DOMAIN`" purple
+4542:12 "`export HOMEBREW_ARTIFACT_DOMAIN=http://…" purple
+4543:24 "`https://example.com/foo.tar.gz`" purple
+4544:3 "`http://localhost:8080/https://example.c…" purple
+4546:3 "`https://ghcr.io/v2/homebrew/core/gettex…" purple
+4548:3 "`http://localhost:8080/v2/homebrew/core/…" purple
+4549:22 "`/v2`" purple
+4550:37 "`https://mirror.example.com/v2/ghcr-io`" purple
+4551:7 "`v2`" purple
+4552:3 "`https://mirror.example.com/v2/ghcr-io/h…" purple
+4554:1 "`HOMEBREW_ARTIFACT_DOMAIN_NO_FALLBACK`" purple
+4556:8 "`$HOMEBREW_ARTIFACT_DOMAIN`" purple
+4556:40 "`$HOMEBREW_ARTIFACT_DOMAIN_NO_FALLBACK`" purple
+4557:35 "`$HOMEBREW_ARTIFACT_DOMAIN`" purple
+4560:1 "`HOMEBREW_AUTO_UPDATE_QUIET`" purple
+4562:52 "`brew install`" purple
+4563:10 "` or `" purple
+4566:1 "`HOMEBREW_AUTO_UPDATE_SECS`" purple
+4568:7 "`brew update`" purple
+4568:32 "`$HOMEBREW_AUTO_UPDATE_SECS`" purple
+4569:18 "`brew install`" purple
+4569:34 "`brew upgrade`" purple
+4569:52 "`brew tap`" purple
+4570:37 "`$HOMEBREW_NO_AUTO_UPDATE`" purple
+4572:3 "*Default:*" italic
+4572:14 "`86400`" purple
+4572:34 "`3600`" purple
+4573:10 "`300`" purple
+4573:31 "`$HOMEBREW_NO_INSTALL_FROM_API`" purple
+4575:1 "`HOMEBREW_AVOID_NESTED_SANDBOXING`" purple
+4583:1 "`HOMEBREW_BAT`" purple
+4585:15 "`bat`" purple
+4585:29 "`brew cat`" purple
+4585:53 "`$BAT_CONFIG_PATH`" purple
+4586:33 "`$BAT_THEME`" purple
+4588:1 "`HOMEBREW_BOTTLE_DOMAIN`" purple
+4592:38 "`$HOMEBREW_ARTIFACT_DOMAIN`" purple
+4595:28 "`http://localhost:8080/`" purple
+4597:3 "*Default:*" italic
+4597:14 "`https://ghcr.io/v2/homebrew/core`" purple
+4599:1 "`HOMEBREW_BREW_GIT_REMOTE`" purple
+4601:37 "`git`" purple
+4603:3 "*Default:*" italic
+4603:14 "`https://github.com/Homebrew/brew`" purple
+4605:1 "`HOMEBREW_BROWSER`" purple
+4609:3 "*Default:*" italic
+4609:14 "`$BROWSER`" purple
+4611:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_BREW`" purple
+4613:11 "`brew bundle cleanup`" purple
+4615:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_CARGO`" purple
+4617:11 "`brew bundle cleanup`" purple
+4619:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_CASK`" purple
+4621:11 "`brew bundle cleanup`" purple
+4623:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_FLATPAK`" purple
+4625:11 "`brew bundle cleanup`" purple
+4627:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_GO`" purple
+4629:11 "`brew bundle cleanup`" purple
+4631:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_KREW`" purple
+4633:11 "`brew bundle cleanup`" purple
+4635:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_MAS`" purple
+4637:11 "`brew bundle cleanup`" purple
+4639:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_NPM`" purple
+4641:11 "`brew bundle cleanup`" purple
+4643:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_TAP`" purple
+4645:11 "`brew bundle cleanup`" purple
+4647:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_UV`" purple
+4649:11 "`brew bundle cleanup`" purple
+4651:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_VSCODE`" purple
+4653:11 "`brew bundle cleanup`" purple
+4656:1 "`HOMEBREW_BUNDLE_CLEANUP_NO_WINGET`" purple
+4658:11 "`brew bundle cleanup`" purple
+4660:1 "`HOMEBREW_BUNDLE_DUMP_NO_BREW`" purple
+4662:11 "`brew bundle dump`" purple
+4664:1 "`HOMEBREW_BUNDLE_DUMP_NO_CARGO`" purple
+4666:11 "`brew bundle dump`" purple
+4668:1 "`HOMEBREW_BUNDLE_DUMP_NO_CASK`" purple
+4670:11 "`brew bundle dump`" purple
+4672:1 "`HOMEBREW_BUNDLE_DUMP_NO_FLATPAK`" purple
+4674:11 "`brew bundle dump`" purple
+4676:1 "`HOMEBREW_BUNDLE_DUMP_NO_GO`" purple
+4678:11 "`brew bundle dump`" purple
+4680:1 "`HOMEBREW_BUNDLE_DUMP_NO_KREW`" purple
+4682:11 "`brew bundle dump`" purple
+4684:1 "`HOMEBREW_BUNDLE_DUMP_NO_MAS`" purple
+4686:11 "`brew bundle dump`" purple
+4688:1 "`HOMEBREW_BUNDLE_DUMP_NO_NPM`" purple
+4690:11 "`brew bundle dump`" purple
+4692:1 "`HOMEBREW_BUNDLE_DUMP_NO_TAP`" purple
+4694:11 "`brew bundle dump`" purple
+4696:1 "`HOMEBREW_BUNDLE_DUMP_NO_UV`" purple
+4698:11 "`brew bundle dump`" purple
+4700:1 "`HOMEBREW_BUNDLE_DUMP_NO_VSCODE`" purple
+4702:11 "`brew bundle dump`" purple
+4705:1 "`HOMEBREW_BUNDLE_DUMP_NO_WINGET`" purple
+4707:11 "`brew bundle dump`" purple
+4709:1 "`HOMEBREW_BUNDLE_NO_DESCRIBE`" purple
+4712:3 "`$HOMEBREW_BUNDLE_DESCRIBE`" purple
+4713:3 "`--describe`" purple
+4715:1 "`HOMEBREW_BUNDLE_SECRETS`" purple
+4718:12 "`--no-secrets`" purple
+4720:1 "`HOMEBREW_BUNDLE_USER_CACHE`" purple
+4722:37 "`bundle`" purple
+4724:1 "`HOMEBREW_CACHE`" purple
+4728:3 "*Default:*" italic
+4728:21 "`~/Library/Caches/Homebrew`" purple
+4729:3 "`$XDG_CACHE_HOME/Homebrew`" purple
+4729:33 "`~/.cache/Homebrew`" purple
+4731:1 "`HOMEBREW_CASK_OPTS`" purple
+4733:31 "`cask`" purple
+4733:52 "`--*dir`" purple
+4734:3 "`--language`" purple
+4734:17 "`--require-sha`" purple
+4734:37 "`--no-binaries`" purple
+4735:54 "`~/.profile`" purple
+4736:3 "`~/.bash_profile`" purple
+4736:25 "`~/.zshenv`" purple
+4741:1 "`HOMEBREW_CLEANUP_MAX_AGE_DAYS`" purple
+4745:3 "*Default:*" italic
+4745:14 "`120`" purple
+4747:1 "`HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`" purple
+4749:11 "`brew install`" purple
+4749:27 "`brew upgrade`" purple
+4749:46 "`brew reinstall`" purple
+4752:3 "*Default:*" italic
+4752:14 "`30`" purple
+4754:1 "`HOMEBREW_COLOR`" purple
+4758:1 "`HOMEBREW_CORE_GIT_REMOTE`" purple
+4760:46 "`git`" purple
+4762:3 "*Default:*" italic
+4762:14 "`https://github.com/Homebrew/homebrew-co…" purple
+4764:1 "`HOMEBREW_CURLRC`" purple
+4766:51 "`/`" purple
+4766:70 "`--config`" purple
+4767:17 "`curl`" purple
+4767:39 "*not*" italic
+4768:3 "`--disable`" purple
+4768:42 "`.curlrc`" purple
+4769:25 "`brew update`" purple
+4772:1 "`HOMEBREW_CURL_PATH`" purple
+4774:13 "`curl`" purple
+4777:1 "`HOMEBREW_CURL_RETRIES`" purple
+4779:33 "`--retry`" purple
+4779:57 "`curl`" purple
+4781:3 "*Default:*" italic
+4781:14 "`3`" purple
+4783:1 "`HOMEBREW_CURL_VERBOSE`" purple
+4785:16 "`--verbose`" purple
+4785:42 "`curl`" purple
+4787:1 "`HOMEBREW_DEBUG`" purple
+4789:25 "`--debug`" purple
+4791:1 "`HOMEBREW_DEVELOPER`" purple
+4796:1 "`HOMEBREW_DISABLE_DEBREW`" purple
+4798:58 "`--debug`" purple
+4801:1 "`HOMEBREW_DISABLE_LOAD_FORMULA`" purple
+4806:1 "`HOMEBREW_DISPLAY`" purple
+4811:3 "*Default:*" italic
+4811:14 "`$DISPLAY`" purple
+4813:1 "`HOMEBREW_DISPLAY_INSTALL_TIMES`" purple
+4817:1 "`HOMEBREW_DOCKER_REGISTRY_BASIC_AUTH_TOK…" purple
+4820:48 "`none`" purple
+4821:45 "`$HOMEBREW_ARTIFACT_DOMAIN`" purple
+4822:34 "`$HOMEBREW_DOCKER_REGISTRY_TOKEN`" purple
+4825:1 "`HOMEBREW_DOCKER_REGISTRY_TOKEN`" purple
+4828:35 "`$HOMEBREW_DOCKER_REGISTRY_BASIC_AUTH_TO…" purple
+4830:1 "`HOMEBREW_DOWNLOAD_CONCURRENCY`" purple
+4833:12 "`auto`" purple
+4834:65 "`1`" purple
+4837:3 "*Default:*" italic
+4837:14 "`auto`" purple
+4839:1 "`HOMEBREW_EDITOR`" purple
+4844:3 "*Note:*" italic
+4844:11 "`brew edit`" purple
+4848:3 "*Default:*" italic
+4848:14 "`$EDITOR`" purple
+4848:27 "`$VISUAL`" purple
+4850:1 "`HOMEBREW_ENV_SYNC_STRICT`" purple
+4852:11 "`brew *env-sync`" purple
+4855:1 "`HOMEBREW_FAIL_LOG_LINES`" purple
+4857:47 "`system`" purple
+4859:3 "*Default:*" italic
+4859:14 "`15`" purple
+4861:1 "`HOMEBREW_FORBIDDEN_CASKS`" purple
+4866:1 "`HOMEBREW_FORBIDDEN_FORMULAE`" purple
+4871:1 "`HOMEBREW_FORBIDDEN_LICENSES`" purple
+4876:1 "`HOMEBREW_FORBIDDEN_OWNER`" purple
+4878:30 "`$HOMEBREW_FORBIDDEN_*`" purple
+4880:3 "*Default:*" italic
+4880:14 "`you`" purple
+4882:1 "`HOMEBREW_FORBIDDEN_OWNER_CONTACT`" purple
+4884:22 "`$HOMEBREW_FORBIDDEN_OWNER`" purple
+4886:1 "`HOMEBREW_FORBIDDEN_TAPS`" purple
+4890:3 "`user/repository`" purple
+4893:1 "`HOMEBREW_FORBID_PACKAGES_FROM_PATHS`" purple
+4897:3 "*Default:*" italic
+4897:14 "`true`" purple
+4899:1 "`HOMEBREW_FORCE_API_AUTO_UPDATE`" purple
+4902:3 "`$HOMEBREW_NO_AUTO_UPDATE`" purple
+4904:1 "`HOMEBREW_FORCE_BREWED_CA_CERTIFICATES`" purple
+4906:43 "`ca-certificates`" purple
+4909:1 "`HOMEBREW_FORCE_BREWED_CURL`" purple
+4911:39 "`curl`" purple
+4912:36 "`curl`" purple
+4914:1 "`HOMEBREW_FORCE_BREWED_GIT`" purple
+4916:39 "`git`" purple
+4917:36 "`git`" purple
+4919:1 "`HOMEBREW_FORCE_VENDOR_RUBY`" purple
+4924:1 "`HOMEBREW_FORMULA_BUILD_NETWORK`" purple
+4927:63 "`allow`" purple
+4927:74 "`deny`" purple
+4929:16 "`allow`" purple
+4931:1 "`HOMEBREW_FORMULA_POSTINSTALL_NETWORK`" purple
+4934:73 "`allow`" purple
+4935:6 "`deny`" purple
+4936:28 "`allow`" purple
+4938:1 "`HOMEBREW_FORMULA_TEST_NETWORK`" purple
+4941:63 "`allow`" purple
+4941:74 "`deny`" purple
+4943:16 "`allow`" purple
+4945:1 "`HOMEBREW_GITHUB_API_TOKEN`" purple
+4952:3 "*Note:*" italic
+4955:1 "`HOMEBREW_GITHUB_PACKAGES_TOKEN`" purple
+4960:1 "`HOMEBREW_GITHUB_PACKAGES_USER`" purple
+4965:1 "`HOMEBREW_GIT_COMMITTER_EMAIL`" purple
+4969:1 "`HOMEBREW_GIT_COMMITTER_NAME`" purple
+4973:1 "`HOMEBREW_GIT_EMAIL`" purple
+4975:35 "`$HOMEBREW_GIT_COMMITTER_EMAIL`" purple
+4978:1 "`HOMEBREW_GIT_NAME`" purple
+4980:35 "`$HOMEBREW_GIT_COMMITTER_NAME`" purple
+4983:1 "`HOMEBREW_GIT_PATH`" purple
+4985:13 "`git`" purple
+4988:1 "`HOMEBREW_INSTALL_BADGE`" purple
+4992:3 "*Default:*" italic
+4994:1 "`HOMEBREW_LIVECHECK_AUTOBUMP`" purple
+4996:11 "`brew livecheck`" purple
+4999:1 "`HOMEBREW_LIVECHECK_WATCHLIST`" purple
+5002:25 "`brew livecheck`" purple
+5004:3 "*Default:*" italic
+5004:14 "`${XDG_CONFIG_HOME}/homebrew/livecheck_w…" purple
+5005:3 "`$XDG_CONFIG_HOME`" purple
+5005:32 "`~/.homebrew/livecheck_watchlist.txt`" purple
+5007:1 "`HOMEBREW_LOCK_CONTEXT`" purple
+5010:39 "`brew`" purple
+5012:1 "`HOMEBREW_LOGS`" purple
+5016:3 "*Default:*" italic
+5016:21 "`~/Library/Logs/Homebrew`" purple
+5017:3 "`${XDG_CACHE_HOME}/Homebrew/Logs`" purple
+5017:40 "`~/.cache/Homebrew/Logs`" purple
+5019:1 "`HOMEBREW_MAKE_JOBS`" purple
+5022:3 "`make`" purple
+5024:3 "*Default:*" italic
+5026:1 "`HOMEBREW_NO_ANALYTICS`" purple
+5031:1 "`HOMEBREW_NO_ASK`" purple
+5034:3 "`--ask`" purple
+5036:1 "`HOMEBREW_NO_AUTOREMOVE`" purple
+5038:20 "`brew cleanup`" purple
+5038:39 "`brew uninstall`" purple
+5041:1 "`HOMEBREW_NO_AUTO_UPDATE`" purple
+5044:10 "`, `" purple
+5044:26 "` or `" purple
+5045:11 "`$HOMEBREW_AUTO_UPDATE_SECS`" purple
+5047:47 "`brew update`" purple
+5050:1 "`HOMEBREW_NO_BOOTSNAP`" purple
+5052:52 "`brew`" purple
+5054:1 "`HOMEBREW_NO_CLEANUP_FORMULAE`" purple
+5059:1 "`HOMEBREW_NO_COLOR`" purple
+5063:3 "*Default:*" italic
+5063:14 "`$NO_COLOR`" purple
+5065:1 "`HOMEBREW_NO_EMOJI`" purple
+5067:24 "`$HOMEBREW_INSTALL_BADGE`" purple
+5069:1 "`HOMEBREW_NO_ENV_HINTS`" purple
+5074:1 "`HOMEBREW_NO_GITHUB_API`" purple
+5079:1 "`HOMEBREW_NO_INSECURE_REDIRECT`" purple
+5083:3 "*Note:*" italic
+5087:1 "`HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK`" purple
+5092:44 "`brew install`" purple
+5092:59 "*" italic
+5092:60 "`formula`" italic purple
+5092:69 "*" italic
+5093:10 "` " purple
+5093:12 "*`" italic purple
+5093:14 "formula`*" italic
+5095:1 "`HOMEBREW_NO_INSTALL_CLEANUP`" purple
+5097:11 "`brew install`" purple
+5097:27 "`brew upgrade`" purple
+5097:46 "`brew reinstall`" purple
+5099:9 "`$HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`" purple
+5100:3 "`$HOMEBREW_NO_CLEANUP_FORMULAE`" purple
+5103:1 "`HOMEBREW_NO_INSTALL_FROM_API`" purple
+5109:1 "`HOMEBREW_NO_INSTALL_UPGRADE`" purple
+5111:11 "`brew install`" purple
+5111:26 "*" italic
+5111:27 "`formula|cask`" italic purple
+5111:41 "*" italic
+5111:60 "*" italic
+5111:61 "`formula|cask`" italic purple
+5111:75 "*" italic
+5114:1 "`HOMEBREW_NO_PATH_SHADOW_CHECK`" purple
+5116:11 "`brew info`" purple
+5116:27 "`brew install`" purple
+5117:57 "`$PATH`" purple
+5119:1 "`HOMEBREW_NO_RELOCATE_BUILD_PREFIX`" purple
+5124:1 "`HOMEBREW_NO_SUDO`" purple
+5126:36 "`sudo`" purple
+5126:74 "`sudo`" purple
+5129:10 "`sudo`" purple
+5131:1 "`HOMEBREW_NO_UPDATE_REPORT_NEW`" purple
+5133:11 "`brew update`" purple
+5135:1 "`HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS`" purple
+5137:11 "`brew upgrade`" purple
+5138:7 "`. Does not affect `" purple
+5138:35 "` or `" purple
+5140:1 "`HOMEBREW_NO_UPGRADE_QUIT_CASKS`" purple
+5142:11 "`brew upgrade`" purple
+5145:1 "`HOMEBREW_NO_VERIFY_ATTESTATIONS`" purple
+5148:31 "`homebrew/core`" purple
+5150:1 "`HOMEBREW_PIP_INDEX_URL`" purple
+5152:11 "`brew install`" purple
+5152:26 "*" italic
+5152:27 "`formula`" italic purple
+5152:36 "*" italic
+5155:3 "*Default:*" italic
+5155:14 "`https://pypi.org/simple`" purple
+5157:1 "`HOMEBREW_SIMULATE_MACOS_ON_LINUX`" purple
+5162:1 "`HOMEBREW_SKIP_OR_LATER_BOTTLES`" purple
+5164:21 "`$HOMEBREW_DEVELOPER`" purple
+5167:1 "`HOMEBREW_SORBET_RECURSIVE`" purple
+5169:21 "`$HOMEBREW_SORBET_RUNTIME`" purple
+5170:52 "`brew tests`" purple
+5172:1 "`HOMEBREW_SORBET_RUNTIME`" purple
+5175:3 "`brew test`" purple
+5175:16 "`brew test-bot`" purple
+5175:35 "`brew tests`" purple
+5177:1 "`HOMEBREW_SSH_CONFIG_PATH`" purple
+5179:62 "`~/.ssh/config`" purple
+5182:3 "*Default:*" italic
+5182:14 "`~/.ssh/config`" purple
+5184:1 "`HOMEBREW_SUDO_THROUGH_SUDO_USER`" purple
+5186:33 "`$SUDO_USER`" purple
+5187:11 "`sudo`" purple
+5187:42 "`sudo`" purple
+5189:1 "`HOMEBREW_SVN`" purple
+5191:14 "`svn`" purple
+5194:1 "`HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY`" purple
+5196:54 "`/etc/homebrew/brew.env`" purple
+5200:1 "`HOMEBREW_TEMP`" purple
+5208:3 "*Default:*" italic
+5208:21 "`/private/tmp`" purple
+5208:44 "`/var/tmp`" purple
+5210:1 "`HOMEBREW_UPDATE_TO_TAG`" purple
+5215:1 "`HOMEBREW_UPGRADE_GREEDY`" purple
+5217:16 "`--greedy`" purple
+5219:1 "`HOMEBREW_UPGRADE_GREEDY_CASKS`" purple
+5221:60 "`--greedy`" purple
+5224:1 "`HOMEBREW_VERBOSE`" purple
+5226:25 "`--verbose`" purple
+5228:1 "`HOMEBREW_VERBOSE_USING_DOTS`" purple
+5230:39 "`.`" purple
+5234:1 "`HOMEBREW_VERIFY_ATTESTATIONS`" purple
+5236:33 "`gh`" purple
+5237:40 "`homebrew/core`" purple
+5240:1 "`SUDO_ASKPASS`" purple
+5242:20 "`-A`" purple
+5242:45 "`sudo`" purple
+5244:1 "`all_proxy`" purple
+5246:29 "`curl`" purple
+5246:40 "`git`" purple
+5246:53 "`svn`" purple
+5249:1 "`ftp_proxy`" purple
+5251:26 "`curl`" purple
+5251:37 "`git`" purple
+5251:50 "`svn`" purple
+5254:1 "`http_proxy`" purple
+5256:27 "`curl`" purple
+5256:38 "`git`" purple
+5256:51 "`svn`" purple
+5259:1 "`https_proxy`" purple
+5261:28 "`curl`" purple
+5261:39 "`git`" purple
+5261:52 "`svn`" purple
+5264:1 "`no_proxy`" purple
+5267:3 "`curl`" purple
+5267:14 "`git`" purple
+5267:27 "`svn`" purple
+5269:1 "## USING HOMEBREW BEHIND A PROXY" bold indigo
+5271:9 "`http_proxy`" purple
+5271:23 "`https_proxy`" purple
+5271:38 "`all_proxy`" purple
+5271:51 "`ftp_proxy`" purple
+5271:70 "`no_proxy`" purple
+5284:1 "## SEE ALSO" bold indigo
+5292:1 "`git`" purple
+5292:11 "`git-log`" purple
+5294:1 "## AUTHORS" bold indigo
+5310:1 "## BUGS" bold indigo
+5314:1 "**Homebrew/brew**" bold
+5318:1 "**Homebrew/homebrew-core**" bold
+5322:1 "**Homebrew/homebrew-cask**" bold

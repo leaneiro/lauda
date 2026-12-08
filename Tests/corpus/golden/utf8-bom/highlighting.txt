@@ -1,0 +1,5 @@
+styled runs: 4
+1:1 "# Caderno de campo" bold indigo
+5:1 "## Segunda seção" bold indigo
+7:7 "**forte**" bold
+7:19 "_leve_" italic

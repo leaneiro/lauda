@@ -246,8 +246,20 @@ the app, in light and dark and in two window sizes, from the working tree
 and from `ref` (`main` by default), and writes what differs to a folder in
 /tmp. A difference is something to read: it has to be one the change
 meant. The suite behind it, `UIAuditTests`, only runs when `UI_AUDIT_OUT`
-names the folder for the captures, which is the one place a test writes
-outside its temporary folder. It needs the screen unlocked.
+names the folder for the captures. That folder and `CORPUS_OUT` (below)
+are the only places a test writes outside its temporary folder, and only
+when someone names them. It needs the screen unlocked.
+
+`Tests/corpus` holds real Markdown under open licenses and the edge cases
+real files have (encodings, line endings, raw HTML, scripts, fences), each
+with its source in `FONTES.md`. `CorpusTests` reads every file with the
+decoding, the word count, the outline, the editor's highlighting and the
+renderer, and compares each output with its golden in `Tests/corpus/golden`.
+A golden changes only with the behaviour it records: run
+`CORPUS_OUT=<folder> swift test --filter CorpusTests`, read what changed in
+that folder, and copy it over the golden only when it is right. A file that
+broke the app joins the corpus, with its golden, before the fix. An output
+that waits for a decision or a fix has a disabled test that says which.
 
 ### Probing the app
 

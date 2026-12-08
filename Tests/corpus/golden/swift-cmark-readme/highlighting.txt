@@ -1,0 +1,84 @@
+styled runs: 83
+4:1 "`cmark-gfm`" purple
+9:21 "`cmark`" purple
+9:54 "`cmark-gfm`" purple
+10:47 "`cmark`" purple
+14:66 "`-gfm`" purple
+17:1 "## License" bold indigo
+19:14 "`cmark`" purple
+20:44 "`cmark-gfm`" purple
+24:31 "`libcmark`" purple
+28:23 "`cmark`" purple
+33:1 "- " indigo
+33:3 "**Portable.**" bold
+37:1 "- " indigo
+37:3 "**Fast.**" bold
+37:52 "*War and Peace*" italic
+40:50 "`Markdown.pl`" purple
+43:1 "- " indigo
+43:3 "**Accurate.**" bold
+45:1 "- " indigo
+45:3 "**Standardized.**" bold
+47:15 "`commonmark.js`" purple
+48:40 "`cmark`" purple
+50:1 "- " indigo
+50:3 "**Robust.**" bold
+55:1 "- " indigo
+55:3 "**Flexible.**" bold
+58:1 "- " indigo
+58:3 "**Multiple renderers.**" bold
+62:1 "- " indigo
+62:3 "**Free.**" bold
+64:19 "`libcmark`" purple
+65:20 "`wrappers/`" purple
+67:36 "`libcmark`" purple
+68:2 "Go" link
+68:6 "https://github.com/rhinoman/go-commonmar…" tertiary
+69:2 "Haskell" link
+69:11 "https://hackage.haskell.org/package/cmar…" tertiary
+70:2 "Ruby" link
+70:8 "https://github.com/gjtorikian/commonmark…" tertiary
+71:2 "Lua" link
+71:7 "https://github.com/jgm/cmark-lua" tertiary
+72:2 "Perl" link
+72:8 "https://metacpan.org/release/CommonMark" tertiary
+73:2 "Python" link
+73:10 "https://pypi.python.org/pypi/paka.cmark" tertiary
+74:2 "R" link
+74:5 "https://cran.r-project.org/package=commo…" tertiary
+75:2 "Tcl" link
+75:7 "https://github.com/apnadkarni/tcl-cmark" tertiary
+76:2 "Scala" link
+76:9 "https://github.com/sparsetech/cmark-scal…" tertiary
+77:2 "Node.js" link
+77:11 "https://github.com/killa123/node-cmark" tertiary
+82:25 "`cmark`" purple
+82:54 "`libcmark`" purple
+83:34 "`scanners.re`" purple
+84:54 "`scanners.c`" purple
+85:1 "`scanners.re`" purple
+85:50 "`scanners.c`" purple
+88:38 "`make`" purple
+88:46 "`make test`" purple
+89:8 "`.  This calls [cmake] to create a `" purple
+89:52 "` in the `" purple
+90:27 "`Makefile`" purple
+91:40 "`build/src`" purple
+92:24 "`/usr/local`" purple
+93:18 "`INSTALL_PREFIX`" purple
+93:55 "`make`" purple
+94:13 "`make INSTALL_PREFIX=path`" purple
+123:38 "`valgrind`" purple
+127:31 "`clang-format`" purple
+141:40 "`$HOME/src/llvm/build`" purple
+158:1 "`mingw32`" purple
+162:25 "`build-mingw/windows/bin`" purple
+168:34 "`man`" purple
+174:18 "`javascript:`" purple
+174:33 "`vbscript:`" purple
+174:46 "`data:`" purple
+174:55 "`file:`" purple
+176:32 "`CMARK_OPT_UNSAFE`" purple
+177:1 "`--unsafe`" purple
+188:10 "github issue tracker" link
+188:32 "http://github.com/commonmark/CommonMark/…" tertiary

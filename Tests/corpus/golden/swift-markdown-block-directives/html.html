@@ -1,0 +1,111 @@
+<h1>Block Directives</h1>
+<p>Block directives are a syntax extension that create attributed containers to hold other block elements, such as paragraphs and lists, or even other block directives. Here is what one looks like:</p>
+<pre class="keep"><code class="language-markdown">@Directive(x: 1, y: 2
+           z: 3) {
+    - A
+    - B
+    - C
+}
+</code></pre>
+<p>This creates a syntax tree that looks like this:</p>
+<pre><code>Document
+└─ BlockDirective name: &quot;Directive&quot;
+   ├─ Argument text segments:
+   |    &quot;x: 1, y: 2&quot;
+   |    &quot;           z: 3&quot;
+   └─ UnorderedList
+      ├─ ListItem
+      │  └─ Paragraph
+      │     └─ Text &quot;A&quot;
+      ├─ ListItem
+      │  └─ Paragraph
+      │     └─ Text &quot;B&quot;
+      └─ ListItem
+         └─ Paragraph
+            └─ Text &quot;C&quot;
+</code></pre>
+<p>There are three main pieces to a block directive: the name, the argument text, and its content.</p>
+<h2>Names</h2>
+<p>Block directives are opened with an at-symbol <code>@</code> immediately followed by a non-empty name. Most characters are allowed except whitespace and punctuation used for other parts of block directive syntax unless they are escaped, such as parentheses <code>()</code>, curly brackets <code>{}</code>, commas <code>,</code>, and colons <code>:</code>.</p>
+<pre class="keep"><code>BlockDirectiveOpening -&gt; @ BlockDirectiveName
+BlockDirectiveName -&gt; [^(){}:, \t]
+</code></pre>
+<h2>Argument Text</h2>
+<p>Block directives can have one or more <em>argument text segments</em> inside parentheses.</p>
+<pre class="keep"><code>ArgumentText -&gt; ( ArgumentTextSegment ArgumentTextRest? )
+              | ε
+ArgumentTextRest -&gt; \n ArgumentText
+ArgumentTextSegment* -&gt; [^)]
+
+* Escaping allowed with a backslash \ character.
+</code></pre>
+<p>If you don’t need any argument text, you can simply omit the parentheses.</p>
+<pre class="keep"><code>@Directive {
+    - A
+    - B
+    - C
+}
+</code></pre>
+<p>You can parse argument text segments however you like. Swift Markdown also includes a default name-value argument parser that can cover lots of use cases. These are comma-separated pairs of name and value <em>literals</em>. For example:</p>
+<pre class="keep"><code class="language-markdown">@Directive(x: 1, y: &quot;2&quot;)
+</code></pre>
+<p>When using the name-value argument parser, this results in arguments <code>x</code> with value <code>1</code> and <code>y</code> with value <code>2</code>. Names and values are both strings; it’s up to you to decide how to convert them into something more specific.</p>
+<p>When using the name-value argument parser, the first argument can be unnamed for when the directive name also describes the purpose of the first argument. This parsed name-value pair will have an empty name. All other arguments have both names and values.</p>
+<p>Here is the grammar of name-value argument syntax:</p>
+<pre><code>Arguments -&gt; FirstArgument ArgumentsRest?
+ArgumentsRest -&gt; , NamedArguments
+NamedArguments -&gt; Argument ArgumentsRest?
+FirstArgument -&gt; UnnamedArgument
+               | Argument
+Argument -&gt; Literal : Literal
+UnnamedArgument -&gt; Literal
+Literal -&gt; QuotedLiteral
+         | UnquotedLiteral
+QuotedLiteral -&gt; &quot; QuotedLiteralContent &quot;
+QuotedLiteralContent* -&gt; [^:{}(),&quot;]
+UnquotedLiteral* -&gt; [^ \t:{}(),&quot;]
+
+* Escaping allowed with a backslash \ character.
+</code></pre>
+<blockquote>
+<p>Note: Because of the way Markdown is usually parsed, name-value arguments cannot span multiple lines.</p>
+</blockquote>
+<h2>Content</h2>
+<p>Wrap content with curly brackets <code>{}</code>.</p>
+<pre><code class="language-markdown">@Outer {
+  @Inner {
+    - A
+    - B
+    - C
+  }
+}
+</code></pre>
+<p>If a block directive doesn’t have any content, you can omit the curly brackets:</p>
+<pre class="keep"><code>@TOC
+
+# Title
+
+...
+</code></pre>
+<h2>Nesting and Indentation</h2>
+<p>Since it’s very common for block directives to nest, you can indent the lines that make up the name, arguments, and contents any amount.</p>
+<pre class="keep"><code class="language-markdown">@Outer {
+        @Inner {
+          - A
+            - B
+        }
+}
+</code></pre>
+<p>For the contents, indentation is established by the first non-blank line, assuming that indentation for the rest of a directive’s contents. Runs of lines that don’t make up the definition of a block directive are handed off to the cmark parser. For <code>@Inner</code>’s contents above, the cmark parser will see:</p>
+<pre class="keep"><code class="language-markdown">- A
+  - B
+</code></pre>
+<p>Swift Markdown adjusts the source locations reported by cmark after parsing.</p>
+<h2>Enabling Block Directive Syntax</h2>
+<p>Pass the <code>.parseBlockDirectives</code> option when parsing a document to enable block directive syntax:</p>
+<pre class="keep"><code class="language-swift"><span class="hl-kw">let</span> document = Document(parsing: source, options: .parseBlockDirectives)
+</code></pre>
+<h2>Collecting Diagnostics</h2>
+<p>When parsing block directive syntax, you can optionally provide an array of errors<br>
+to collect parsing problems and report them to a user. See <code>DirectiveArgumentText/ParseError</code>.</p>
+<!-- Copyright (c) 2021-2022 Apple Inc and the Swift Project authors. All Rights Reserved. -->

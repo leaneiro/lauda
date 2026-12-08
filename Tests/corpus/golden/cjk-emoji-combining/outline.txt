@@ -1,0 +1,5 @@
+h1 line 1: 旅行記 🗾
+  h2 line 5: 中文段落
+  h2 line 9: Emoji
+  h2 line 13: Combining marks
+  h2 line 19: العربية

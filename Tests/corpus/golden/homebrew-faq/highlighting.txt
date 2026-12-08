@@ -1,0 +1,263 @@
+styled runs: 262
+5:1 "# FAQ (Frequently Asked Questions)" bold indigo
+7:1 "* " indigo
+10:1 "## Is there a glossary of terms around?" bold indigo
+12:37 "Homebrew terminology" link
+12:59 "Formula-Cookbook.md#homebrew-terminology" tertiary
+14:1 "## How do I update my local packages?" bold indigo
+18:1 "```sh\nbrew update\n```\n" purple
+24:1 "```sh\nbrew outdated\n```\n" purple
+30:1 "```sh\nbrew upgrade\n```\n" purple
+36:1 "```sh\nbrew upgrade <formula>\n```\n" purple
+40:1 "## How do I stop certain formulae from b…" bold indigo
+44:1 "```sh\nbrew pin <formula_or_cask>\n```\n" purple
+50:1 "```sh\nexport HOMEBREW_NO_AUTO_UPDATE=1\n`…" purple
+54:42 "Locking installed formulae at specific v…" link
+54:91 "Versions.md#locking-installed-formulae-a…" tertiary
+58:1 "```sh\nbrew unpin <formula_or_cask>\n```\n" purple
+62:200 "Locking installed formulae at specific v…" link
+62:249 "Versions.md#locking-installed-formulae-a…" tertiary
+64:29 "`brew upgrade`" purple
+66:1 "## How do I uninstall Homebrew?" bold indigo
+68:33 "uninstall script from the Homebrew/insta…" link
+68:88 "https://github.com/homebrew/install#unin…" tertiary
+70:1 "## How do I keep old versions of a formu…" bold indigo
+72:86 "`brew upgrade`" purple
+74:4 "__disable__" bold
+74:26 "`brew cleanup`" purple
+76:1 "```sh\nexport HOMEBREW_NO_INSTALL_CLEANUP…" purple
+80:22 "`brew cleanup`" purple
+80:55 "`foo`" purple
+80:65 "`bar`" purple
+82:1 "```sh\nexport HOMEBREW_NO_CLEANUP_FORMULA…" purple
+86:16 "`brew cleanup`" purple
+86:311 "`brew upgrade`" purple
+88:57 "`brew uninstall --force <formula>`" purple
+90:1 "## Why does " bold indigo
+90:13 "`brew upgrade <formula>`" bold purple
+90:37 " or " bold indigo
+90:41 "`brew install <formula>`" bold purple
+90:65 " also upgrade a bunch of other stuff?" bold indigo
+92:278 "`upgrade`" purple
+92:291 "`install`" purple
+92:403 "`python`" purple
+92:415 "`openssl`" purple
+94:1 "## Where does stuff get downloaded?" bold indigo
+96:1 "```sh\nbrew --cache\n```\n" purple
+100:19 "`~/Library/Caches/Homebrew`" purple
+102:5 "`HOMEBREW_CACHE`" purple
+103:47 "`HOMEBREW_TEMP`" purple
+104:6 "`HOMEBREW_TEMP`" purple
+106:1 "## How do I authenticate private Git sou…" bold indigo
+108:34 "`gh`" purple
+109:2 "GitHub recommends " link
+109:20 "`gh`" purple
+109:24 " for HTTPS authentication" link
+109:51 "https://docs.github.com/en/get-started/g…" tertiary
+110:36 "`github.com`" purple
+110:59 "`gh`" purple
+111:24 "`GH_TOKEN`" purple
+118:24 "`gh`" purple
+118:46 "`PATH`" purple
+118:135 "`gh`" purple
+120:61 "`HOMEBREW_GITHUB_API_TOKEN`" purple
+122:1 "```sh\nHOMEBREW_GITHUB_API_TOKEN="$HOMEBR…" purple
+127:24 "`HOMEBREW_GITHUB_API_TOKEN`" purple
+132:1 "```sh\nssh-add -l\nssh-add ~/.ssh/id_ed255…" purple
+139:1 "* " indigo
+139:103 "`brew doctor`" purple
+141:1 "* " indigo
+142:16 "`gh`" purple
+143:1 "* " indigo
+143:8 "`GH_TOKEN`" purple
+143:137 "`HOMEBREW_GITHUB_API_TOKEN`" purple
+144:1 "* " indigo
+152:1 "## Why does a private " bold indigo
+152:23 "`brew tap`" bold purple
+152:33 " work when " bold indigo
+152:44 "`brew install`" bold purple
+152:58 " cannot authenticate?" bold indigo
+154:1 "`brew tap`" purple
+154:16 "`brew update`" purple
+158:1 "`brew install`" purple
+158:20 "`brew fetch`" purple
+161:10 "token handoff or SSH agent described abo…" link
+161:54 "#how-do-i-authenticate-private-git-sourc…" tertiary
+162:1 "`brew trust`" purple
+164:1 "## My macOS " bold indigo
+164:13 "`.app`" bold purple
+164:19 "s don’t find Homebrew utilities" bold indigo
+166:57 "`PATH`" purple
+166:104 "`sudo launchctl config user path "$(brew…" purple
+166:206 "`man launchctl`" purple
+166:247 "`launchctl`" purple
+166:259 "`PATH`" purple
+166:270 "*all users*" italic
+168:1 "## Why does Homebrew update more frequen…" bold indigo
+170:35 "`brew edit`" purple
+170:48 "`brew create`" purple
+172:1 "* " indigo
+172:25 "`brew update`" purple
+173:1 "* " indigo
+173:38 "`main`" purple
+175:46 "`brew developer off`" purple
+175:120 "`HOMEBREW_UPDATE_TO_TAG=1`" purple
+175:212 "`HOMEBREW_AUTO_UPDATE_SECS`" purple
+175:279 "`HOMEBREW_NO_AUTO_UPDATE=1`" purple
+177:1 "## How do I contribute to Homebrew?" bold indigo
+179:11 "contribution guidelines" link
+179:36 "https://github.com/Homebrew/brew/blob/HE…" tertiary
+181:1 "## Why do you compile everything?" bold indigo
+183:90 "bottles" link
+183:99 "Bottles.md" tertiary
+187:1 "* " indigo
+187:7 "`--build-from-source`" purple
+188:1 "* " indigo
+189:1 "* " indigo
+190:1 "* " indigo
+190:68 "`brew install <formula>`" purple
+190:132 "`brew install --with-foo <formula>`" purple
+194:1 "## Why should I install Homebrew in the …" bold indigo
+196:77 "bottles" link
+196:86 "Bottles.md" tertiary
+198:1 "* " indigo
+198:3 "`/opt/homebrew`" purple
+199:1 "* " indigo
+199:3 "`/usr/local`" purple
+199:45 "Tier 3 support" link
+199:61 "Support-Tiers.md#tier-3" tertiary
+200:1 "* " indigo
+200:3 "`/home/linuxbrew/.linuxbrew`" purple
+202:13 "custom prefixes" link
+202:30 "Support-Tiers.md#custom-prefixes" tertiary
+204:1 "## Why is the default installation prefi…" bold indigo
+204:43 "`/opt/homebrew`" bold purple
+204:58 " on Apple Silicon?" bold indigo
+206:12 "`/opt/homebrew`" purple
+206:65 "`/opt/homebrew`" purple
+206:103 "`/usr/local`" purple
+208:1 "## Why is the default installation prefi…" bold indigo
+208:43 "`/home/linuxbrew/.linuxbrew`" bold purple
+208:71 " on Linux?" bold indigo
+210:12 "`/home/linuxbrew/.linuxbrew`" purple
+211:62 "dedicated account" link
+211:81 "Installation.md#running-as-the-homebrew-…" tertiary
+212:6 "Support Tiers" link
+212:21 "Support-Tiers.md#unsupported" tertiary
+214:1 "## Why does Homebrew say sudo is bad?" bold indigo
+217:63 "running without sudo" link
+217:85 "Installation.md#running-without-sudo" tertiary
+219:13 "`brew`" purple
+219:33 "`sudo`" purple
+220:17 "`bin/brew`" purple
+220:80 "`sudo`" purple
+222:32 "`rm -rf /path/to/data`" purple
+222:58 "`bin/brew`" purple
+222:79 "`sudo brew ...`" purple
+224:8 "`brew services`" purple
+224:32 "`sudo`" purple
+226:1 "## What are the default ownership and pe…" bold indigo
+228:55 "`admin`" purple
+233:41 "`0755 (u=rwx,g=rx,o=rx)`" purple
+235:53 "`staff`" purple
+240:8 "single owning account" link
+240:31 "Installation.md#running-as-the-homebrew-…" tertiary
+242:1 "## Why isn’t a particular command docume…" bold indigo
+244:17 "`man brew`" purple
+244:29 "Manpage.md" tertiary
+244:60 "external command" link
+244:78 "External-Commands.md" tertiary
+244:135 "`--help`" purple
+246:1 "## Why haven’t you merged my pull reques…" bold indigo
+250:1 "## Can I edit formulae myself?" bold indigo
+252:20 "`brew tap`" purple
+252:44 "`homebrew/core`" purple
+254:1 "1. " indigo
+254:8 "`HOMEBREW_NO_INSTALL_FROM_API=1`" purple
+255:1 "2. " indigo
+255:8 "`brew tap --force homebrew/core`" purple
+256:1 "3. " indigo
+256:8 "`brew edit <formula>`" purple
+256:53 "`EDITOR`" purple
+258:48 "`homebrew/core`" purple
+258:119 "`brew install <formula>`" purple
+258:157 "`brew update`" purple
+258:254 "__with__" bold
+260:66 "`HOMEBREW_NO_INSTALL_FROM_API=1`" purple
+260:112 "`brew install`" purple
+260:130 "`brew update`" purple
+262:74 "`brew update-reset`" purple
+264:1 "## Can I make new formulae?" bold indigo
+266:53 "`homebrew/core`" purple
+266:96 "`brew create`" purple
+266:109 " command" link
+266:119 "Manpage.md#create-options-url" tertiary
+266:190 "`EDITOR`" purple
+266:261 "`brew install <formula>`" purple
+266:341 "`--debug`" purple
+266:367 "`brew install --debug <formula>`" purple
+268:44 "`homebrew/core`" purple
+268:128 "Formula Cookbook" link
+268:146 "Formula-Cookbook.md" tertiary
+270:1 "## How do I get a formula from someone e…" bold indigo
+272:20 "local copy of " link
+272:34 "`homebrew/core`" purple
+272:51 "#can-i-edit-formulae-myself" tertiary
+274:1 "```sh\nbrew update\nbrew install gh\ncd "$(…" purple
+281:1 "## Why was a formula deleted or disabled…" bold indigo
+283:5 "`brew log <formula>`" purple
+283:62 "unresolved issues" link
+283:81 "Acceptable-Formulae.md" tertiary
+283:113 "our analytics" link
+283:128 "https://formulae.brew.sh/analytics/" tertiary
+285:47 "`brew info <formula>`" purple
+287:1 "## Why was a cask disabled or removed af…" bold indigo
+291:6 "Cask security model" link
+291:27 "Homebrew-Security-and-Supply-Chain.md#ca…" tertiary
+293:1 "## Homebrew is a poor name, it's too gen…" bold indigo
+297:1 "## What does "keg-only" mean?" bold indigo
+299:234 "`PATH`" purple
+299:253 "`brew info <formula>`" purple
+301:10 "modify a tool's build configuration" link
+301:47 "How-to-Build-Software-Outside-Homebrew-w…" tertiary
+301:209 "`brew link <formula>`" purple
+303:1 "## How can I specify different configure…" bold indigo
+305:1 "`brew edit <formula>`" purple
+309:1 "## How does " bold indigo
+309:13 "`brew upgrade`" bold purple
+309:27 " handle apps that update themselves?" bold indigo
+318:38 "`auto_updates true`" purple
+320:13 "`brew upgrade`" purple
+322:11 "`brew uninstall`" purple
+322:32 "`brew uninstall --zap`" purple
+322:148 "`brew reinstall --cask <cask>`" purple
+326:55 "`auto_updates true`" purple
+326:86 "`export HOMEBREW_NO_UPGRADE_AUTO_UPDATES…" purple
+327:46 "`--greedy`" purple
+327:60 "`--greedy-auto-updates`" purple
+329:17 "`version :latest`" purple
+329:36 "Cask-Cookbook.md#special-value-latest" tertiary
+329:143 "`brew upgrade`" purple
+330:55 "`--greedy-latest`" purple
+333:33 "`--greedy-auto-updates`" purple
+333:78 "`--greedy`" purple
+335:5 "`HOMEBREW_UPGRADE_GREEDY=1`" purple
+335:42 "`--greedy`" purple
+335:134 "`HOMEBREW_UPGRADE_GREEDY_CASKS`" purple
+336:14 "`upgrade`" purple
+336:40 "`brew`" purple
+336:46 " manual page" link
+336:60 "Manpage.md" tertiary
+338:1 "## Why don't you rewrite Homebrew in Rus…" bold indigo
+340:2 "We tried" link
+340:12 "https://github.com/Homebrew/brew-rs/blob…" tertiary
+341:10 "`brew-rs`" purple
+345:5 "`brew install`" purple
+352:1 "## Why do my cask apps lose their Dock p…" bold indigo
+352:103 "`brew upgrade`" bold purple
+352:117 "?" bold indigo
+354:218 "macOS thinks the app is being deleted wi…" link
+354:292 "https://github.com/Homebrew/brew/pull/15…" tertiary
+354:746 "certain permissions granted" link
+354:775 "https://github.com/Homebrew/brew/pull/15…" tertiary
+358:62 "`root`" purple

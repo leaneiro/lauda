@@ -1,0 +1,59 @@
+<h1><span class="wordmark">Lauda</span>へようこそ 👋</h1>
+<p><span class="wordmark">Lauda</span>は2つのパネルで構成されたMarkdownエディタです。左側で書くと、右側にフォーマットされた結果が入力と同時に表示されます。</p>
+<p>これは名称未設定の書類なので、自由に試してみてください。残したい場合は⌘Sで保存し、不要ならそのまま閉じてください。このガイドは<strong>ヘルプ → ようこそガイド</strong>からいつでも開き直せます。</p>
+<h2>書く</h2>
+<p>テキストは<strong>ボールド</strong>（⌘B）、<em>イタリック</em>（⌘I）、<u>下線</u>（⌘U）、<del>取り消し線</del>（⇧⌘X）、<code>コード</code>にできます。テキストを選択して⌘Kを押すと<a href="https://daringfireball.net/projects/markdown/">リンク</a>になります。選択範囲の上にURLをペーストしても同じです。</p>
+<p>コードの外で<code>-&gt;</code>や<code>&lt;-</code>と入力すると、→や←に変わります。</p>
+<p><code>(</code>、<code>[</code>、<code>*</code>、<code>&quot;</code>を入力すると、閉じる記号も一緒に入り、カーソルはその間に置かれます。テキストを選択していると、その範囲を囲みます。</p>
+<blockquote>
+<p>引用はこのように表示されます。</p>
+</blockquote>
+<h2>リスト</h2>
+<ul>
+<li>項目の最後でReturnキーを押すと、次の項目が始まります</li>
+<li>TabとShift+Tabでインデントを増減できます
+<ul>
+<li>このように</li>
+</ul>
+</li>
+</ul>
+<ol>
+<li>番号付きリストも続きます</li>
+<li>次の番号が自動で入ります</li>
+</ol>
+<h3>タスク</h3>
+<ul>
+<li class="task"><input type="checkbox" disabled checked> <span class="wordmark">Lauda</span>を開く</li>
+<li class="task"><input type="checkbox" disabled> すばらしい文章を書く</li>
+</ul>
+<h2>コード</h2>
+<pre><code class="language-swift"><span class="hl-kw">struct</span> Greeting {
+    <span class="hl-kw">let</span> name: String
+
+    <span class="hl-kw">func</span> sayHello() -&gt; String {
+        <span class="hl-str">&quot;Hello, \(name)!&quot;</span>
+    }
+}
+</code></pre>
+<h2>表</h2>
+<table>
+<thead>
+<tr><th style="text-align:left">機能</th><th style="text-align:center">ショートカット</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align:left">エディタのみ</td><td style="text-align:center">⌘1</td></tr>
+<tr><td style="text-align:left">エディタとプレビュー</td><td style="text-align:center">⌘2</td></tr>
+<tr><td style="text-align:left">プレビューのみ</td><td style="text-align:center">⌘3</td></tr>
+<tr><td style="text-align:left">検索</td><td style="text-align:center">⌘F</td></tr>
+<tr><td style="text-align:left">PDFとして書き出す</td><td style="text-align:center">⇧⌘E</td></tr>
+</tbody>
+</table>
+<h2>画像</h2>
+<p>画像をエディタにドラッグするか、スクリーンショットをペーストすると、書類と同じ場所にコピーされ、Markdownも自動で入力されます。画像の保存先フォルダが必要なので、先に書類を保存してください。</p>
+<h2>使いこなす</h2>
+<ul>
+<li>ツールバーの<strong>目次</strong>ボタンで見出しの一覧を表示し、その場所へ移動できます。</li>
+<li>2つのパネルは一緒にスクロールします。別々にスクロールするには、パネルの間の区切り線に表示されるチェーンをクリックします。もう一度クリックすると、また一緒にスクロールします。</li>
+<li>フォント、サイズ、外観、改行の設定は<strong>設定</strong>（⌘,）にあります。</li>
+</ul>
+<p>楽しく書きましょう！ ✍️</p>

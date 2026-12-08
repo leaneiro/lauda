@@ -1,0 +1,12 @@
+styled runs: 11
+1:1 "# The <span class="wordmark">Lauda</span…" bold indigo
+13:1 "## Closing hashes ##" bold indigo
+15:1 "#### Skipped from h2 to h4" bold indigo
+17:1 "## Duplicate" bold indigo
+19:1 "## Duplicate" bold indigo
+21:1 "> ## Heading in a quote" secondary
+23:1 "- " indigo
+25:1 "```\n# Not a heading, inside a fence\n```\n" purple
+33:1 "## *Emphasis* and " bold indigo
+33:19 "`code`" bold purple
+33:25 " in a heading" bold indigo

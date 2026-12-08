@@ -1,0 +1,37 @@
+styled runs: 36
+1:1 "# Boas-vindas ao <span class="wordmark">…" bold indigo
+5:173 "**Ajuda → Guia de Boas-Vindas**" bold
+7:1 "## Escrevendo" bold indigo
+9:23 "**negrito**" bold
+9:41 "*itálico*" italic
+9:57 "<u>sublinhado</u>" underline
+9:81 "~~tachado~~" strikethrough
+9:108 "`código`" purple
+9:170 "link" link
+9:176 "https://daringfireball.net/projects/mark…" tertiary
+11:8 "`->`" purple
+11:16 "`<-`" purple
+13:8 "`(`" purple
+13:13 "`[`" purple
+13:18 "`*`" purple
+13:25 "`"`" purple
+15:1 "> Citações ficam assim." secondary
+17:1 "## Listas" bold indigo
+19:1 "- " indigo
+20:1 "- " indigo
+21:1 "  - " indigo
+23:1 "1. " indigo
+24:1 "2. " indigo
+26:1 "### Tarefas" bold indigo
+28:1 "- " indigo
+29:1 "- " indigo
+31:1 "## Código" bold indigo
+33:1 "```swift\nstruct Saudacao {\n    let nome:…" purple
+43:1 "## Tabelas" bold indigo
+53:1 "## Imagens" bold indigo
+57:1 "## Para se localizar" bold indigo
+59:1 "- " indigo
+59:11 "**Sumário**" bold
+60:1 "- " indigo
+61:1 "- " indigo
+61:59 "**Ajustes**" bold

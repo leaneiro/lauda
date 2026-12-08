@@ -1,0 +1,37 @@
+styled runs: 36
+1:1 "# <span class="wordmark">Lauda</span>へよう…" bold indigo
+5:65 "**ヘルプ → ようこそガイド**" bold
+7:1 "## 書く" bold indigo
+9:6 "**ボールド**" bold
+9:19 "*イタリック*" italic
+9:31 "<u>下線</u>" underline
+9:45 "~~取り消し線~~" strikethrough
+9:60 "`コード`" purple
+9:87 "リンク" link
+9:92 "https://daringfireball.net/projects/mark…" tertiary
+11:7 "`->`" purple
+11:12 "`<-`" purple
+13:1 "`(`" purple
+13:5 "`[`" purple
+13:9 "`*`" purple
+13:13 "`"`" purple
+15:1 "> 引用はこのように表示されます。" secondary
+17:1 "## リスト" bold indigo
+19:1 "- " indigo
+20:1 "- " indigo
+21:1 "  - " indigo
+23:1 "1. " indigo
+24:1 "2. " indigo
+26:1 "### タスク" bold indigo
+28:1 "- " indigo
+29:1 "- " indigo
+31:1 "## コード" bold indigo
+33:1 "```swift\nstruct Greeting {\n    let name:…" purple
+43:1 "## 表" bold indigo
+53:1 "## 画像" bold indigo
+57:1 "## 使いこなす" bold indigo
+59:1 "- " indigo
+59:9 "**目次**" bold
+60:1 "- " indigo
+61:1 "- " indigo
+61:21 "**設定**" bold
