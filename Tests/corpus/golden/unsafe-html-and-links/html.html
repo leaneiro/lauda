@@ -1,13 +1,19 @@
 <h1>Scripts and links that must not run</h1>
-<script>document.title = "ran"</script>
-<img src="missing.png" onerror="document.title = 'ran'">
-<iframe src="https://example.com"></iframe>
-<form name="getElementById"><input name="querySelector"></form>
-<img name="createElement" src="data:image/png;base64,iVBORw0KGgo=">
+<div class="raw"><script>document.title = "ran"</script>
+</div>
+<div class="raw"><img src="missing.png" onerror="document.title = 'ran'">
+</div>
+<div class="raw"><iframe src="https://example.com"></iframe>
+</div>
+<div class="raw"><form name="getElementById"><input name="querySelector"></form>
+</div>
+<div class="raw"><img name="createElement" src="data:image/png;base64,iVBORw0KGgo=">
+</div>
 <p>a javascript link</p>
 <p>a data link</p>
 <p><a href="notes/other.md">a relative link</a> and <a href="#scripts-and-links-that-must-not-run">an anchor</a></p>
 <p><img src="images/photo%201.png" alt="an image" title="A title"></p>
 <p><a href="javascript:alert(1)">raw anchor</a></p>
-<style>body { display: none }</style>
+<div class="raw"><style>body { display: none }</style>
+</div>
 <p><object data="file.swf"></object></p>

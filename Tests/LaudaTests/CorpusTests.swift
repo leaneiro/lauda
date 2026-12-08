@@ -5,8 +5,9 @@ import Testing
 
 /// The corpus (Tests/corpus): real Markdown under open licenses and the edge
 /// cases real files have, each read by everything that reads a document
-/// (decoding, word count, outline, the editor's highlighting and the
-/// preview's HTML) and compared with its golden output. A golden changes
+/// (decoding, word count, outline, the editor's highlighting, and the
+/// preview's HTML with the lines its scroll is anchored on) and compared
+/// with its golden output. A golden changes
 /// only with the behaviour it records, so a difference anywhere else is a
 /// regression. With CORPUS_OUT set, every output is also written there,
 /// golden or not, to be read before it becomes one.
@@ -29,7 +30,7 @@ struct CorpusTests {
 
     @Test(.disabled("Waiting for a decision: YAML front matter reads as a heading in the outline and the preview"))
     func frontMatter() throws {
-        try Corpus.expectGoldens(of: "homebrew-faq.md", for: [.words, .outline, .html])
+        try Corpus.expectGoldens(of: "homebrew-faq.md", for: [.words, .outline, .html, .anchors])
     }
 
     @Test(.disabled("A bug to fix first: the outline shows the backticks of inline code in a heading"))
@@ -64,7 +65,7 @@ struct CorpusTests {
         #expect(storage.attribute(.foregroundColor, at: 0, effectiveRange: nil) == nil)
         #expect(WordCount.count(in: twice) == 2 * WordCount.count(in: manpage))
         #expect(Outline.items(in: twice).count == 2 * Outline.items(in: manpage).count)
-        #expect(HTMLRenderer.render(twice).count > HTMLRenderer.render(manpage).count)
+        #expect(HTMLRenderer.renderWithLines(twice).anchorLines.count == 2 * HTMLRenderer.renderWithLines(manpage).anchorLines.count)
     }
 
     private static let highlighterLimit = 150_000
@@ -87,6 +88,7 @@ enum Corpus {
         case outline
         case highlighting
         case html
+        case anchors
 
         var goldenName: String { self == .html ? "html.html" : "\(rawValue).txt" }
     }
@@ -103,7 +105,7 @@ enum Corpus {
     private static let pending: [String: Set<Reader>] = [
         "utf16le-bom.md": Set(Reader.allCases),
         "windows-1252.md": Set(Reader.allCases),
-        "homebrew-faq.md": [.words, .outline, .html],
+        "homebrew-faq.md": [.words, .outline, .html, .anchors],
         "headings-edge.md": [.outline],
         "homebrew-manpage.md": [.outline],
         "unclosed-fence.md": [.highlighting],
@@ -170,8 +172,15 @@ enum Corpus {
         case .words: return words(text)
         case .outline: return outline(text)
         case .highlighting: return highlighting(text)
-        case .html: return HTMLRenderer.render(text)
+        case .html: return HTMLRenderer.renderWithLines(text).html
+        case .anchors: return anchors(HTMLRenderer.renderWithLines(text))
         }
+    }
+
+    /// The source lines the preview anchors its scroll on, 0-based and in
+    /// the order it walks the page, which keeps the two panes together.
+    private static func anchors(_ content: RenderedContent) -> String {
+        (["source lines: \(content.lineCount)"] + content.anchorLines.map(String.init)).joined(separator: "\n") + "\n"
     }
 
     /// What the document's text is made of once decoded, which is where a

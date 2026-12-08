@@ -255,8 +255,10 @@ below. The audit needs the screen unlocked.
 `Tests/corpus` holds real Markdown under open licenses and the edge cases
 real files have (encodings, line endings, raw HTML, scripts, fences), each
 with its source in `FONTES.md`. `CorpusTests` reads every file with the
-decoding, the word count, the outline, the editor's highlighting and the
-renderer, and compares each output with its golden in `Tests/corpus/golden`.
+decoding, the word count, the outline, the editor's highlighting, and the
+preview's HTML with the lines its scroll is anchored on
+(`HTMLRenderer.renderWithLines`), and compares each output with its golden
+in `Tests/corpus/golden`.
 A golden changes only with the behaviour it records: run
 `CORPUS_OUT=<folder> swift test --filter CorpusTests`, read what changed in
 that folder, and copy it over the golden only when it is right. A file that

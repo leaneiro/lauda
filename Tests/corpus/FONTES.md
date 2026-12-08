@@ -2,7 +2,8 @@
 
 Real Markdown under open licenses, and the edge cases real files have. Every
 file in `files/` goes through each reader of a document (decoding, word
-count, outline, the editor's highlighting and the preview's HTML) in
+count, outline, the editor's highlighting, and the preview's HTML with the
+lines its scroll is anchored on) in
 `Tests/LaudaTests/CorpusTests.swift`, and the output is compared with the
 golden in `golden/<file>/`. A file that broke the app joins this list before
 the fix, with the golden recording the right behaviour.
