@@ -149,6 +149,27 @@ struct MiddleClickTests {
         #expect(clicks == 0)
     }
 
+    /// A tab scrolled partly out of the strip (F02, TABS-02.4): what lies
+    /// past the strip's edge is under the title bar's controls, and their
+    /// clicks are not the tab's.
+    @Test func thePartScrolledOutOfSightTakesNoClick() throws {
+        var clicks = 0
+        let (view, window) = makeView { clicks += 1 }
+        let strip = NSView(frame: NSRect(x: 100, y: 10, width: 100, height: 28))
+        window.contentView?.addSubview(strip)
+        strip.addSubview(view)
+        view.setFrameOrigin(NSPoint(x: -60, y: 0))
+        let pastTheEdge = location(30, 14, in: view)
+        let inSight = location(90, 14, in: view)
+
+        #expect(!view.takes(.otherMouseDown, button: Self.middle, at: pastTheEdge, in: window))
+        #expect(!view.takes(.otherMouseUp, button: Self.middle, at: pastTheEdge, in: window))
+        #expect(clicks == 0)
+        #expect(view.takes(.otherMouseDown, button: Self.middle, at: inSight, in: window))
+        #expect(view.takes(.otherMouseUp, button: Self.middle, at: inSight, in: window))
+        #expect(clicks == 1)
+    }
+
     @Test func itStaysOutOfHitTesting() {
         let (view, _) = makeView {}
         #expect(view.hitTest(NSPoint(x: 100, y: 24)) == nil)

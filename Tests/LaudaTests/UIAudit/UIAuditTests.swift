@@ -105,5 +105,15 @@ struct UIAuditTests {
         reopened.close()
         stage.resize(to: NSSize(width: size.width + 300, height: size.height))
         await stage.capture("16-one-document-window-grown")
+
+        // More tabs than fit even at their narrowest: the strip scrolls to
+        // the one in front, cut at its edges, never under the controls.
+        var many: [MarkdownDocument] = []
+        for number in 1...19 {
+            many.append(try stage.open(String(format: "%02d.md", number), text: AuditDocuments.short))
+        }
+        stage.resize(to: size)
+        workspace.select(many[9])
+        await stage.capture("17-twenty-tabs-one-in-the-middle-in-front")
     }
 }

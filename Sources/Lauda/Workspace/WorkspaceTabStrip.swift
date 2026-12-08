@@ -6,7 +6,9 @@ import SwiftUI
 /// Each tab is a capsule of its own, as wide as its name asks for between a
 /// minimum (so short names still make tabs of one size) and a maximum (so a
 /// long name truncates instead of taking the bar). They line up from the
-/// leading edge; the rest of the bar stays empty.
+/// leading edge; the rest of the bar stays empty. Tabs that don't fit even
+/// at the minimum make a row wider than the strip, which scrolls under it
+/// (see TabStripScroll).
 struct WorkspaceTabStrip: View {
     let workspace: Workspace
     /// The room the title bar has. The tabs don't fill it, but the item
@@ -27,8 +29,10 @@ struct WorkspaceTabStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let height: CGFloat = 28
-    private static let spacing: CGFloat = 6
-    private static let minTabWidth: CGFloat = 120
+    /// The keyboard's ring around the selected tab, drawn outside it.
+    private static let focusRing: CGFloat = 3
+    private static let spacing = TabStripScroll.spacing
+    private static let minTabWidth = TabStripScroll.minTabWidth
     private static let maxTabWidth: CGFloat = 220
     /// How far the pointer goes before a press on a tab becomes a drag;
     /// less is still a click.
@@ -66,7 +70,21 @@ struct WorkspaceTabStrip: View {
 
     var body: some View {
         container
+            .frame(width: scroll.scrolls ? scroll.rowWidth : width, height: Self.height, alignment: .leading)
+            .offset(x: -scroll.offset)
+            .animation(scroll.slides ? motion : nil, value: scroll.offset)
             .frame(width: width, height: Self.height, alignment: .leading)
+            // A tab scrolled partly out of the strip is cut at its edge, never
+            // drawn under the window's buttons or the controls beside it. The
+            // cut leaves room for the keyboard's ring on a tab brought against
+            // the edge, well short of the controls.
+            .clipShape(StripEdges(sideReach: scroll.scrolls ? Self.focusRing : width))
+            .onScrollWheel(isEnabled: scroll.scrolls && workspace.tabsAreIn) { turn in
+                workspace.scrollTabStrip(by: TabStripScroll.distance(of: turn))
+            }
+            .onChange(of: width, initial: true) { _, width in
+                workspace.tabStripResized(to: width)
+            }
             // The strip animates its own tabs. Done from the workspace, with
             // the whole change inside an animation, the window's update
             // sometimes stopped halfway (see Workspace.stack).
@@ -79,6 +97,8 @@ struct WorkspaceTabStrip: View {
             .allowsHitTesting(workspace.tabsAreIn)
             .animation(motion, value: workspace.tabsAreIn)
     }
+
+    private var scroll: TabStripScroll { workspace.tabStrip }
 
     /// How the tabs move, or not with Reduce Motion.
     private var motion: Animation? {
@@ -303,8 +323,8 @@ struct WorkspaceTabStrip: View {
         .overlay {
             if isFocused && isSelected && !isLifted {
                 Capsule()
-                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 3)
-                    .padding(-3)
+                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: Self.focusRing)
+                    .padding(-Self.focusRing)
             }
         }
     }
@@ -371,6 +391,16 @@ struct WorkspaceTabStrip: View {
         let place: CGFloat?
         /// On its way into its place: the slide has begun.
         var isSliding = false
+    }
+}
+
+/// What of the tabs shows: `sideReach` past the strip's sides, and above
+/// and below it as far as the glass and the keyboard's ring reach.
+private struct StripEdges: Shape {
+    let sideReach: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(rect.insetBy(dx: -sideReach, dy: -rect.height))
     }
 }
 

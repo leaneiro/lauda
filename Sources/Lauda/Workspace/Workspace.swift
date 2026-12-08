@@ -62,6 +62,9 @@ final class Workspace: NSObject, DocumentHost {
     /// later, once the strip has been on screen: what is already there when
     /// the strip is first drawn is simply there.
     private(set) var tabsAreIn = false
+    /// How far the tab strip is scrolled. Until the window says how wide the
+    /// strip is, it has room for every tab.
+    private(set) var tabStrip = TabStripScroll(width: .infinity, count: 0)
 
     /// Every open document's panes. The workspace keeps it current itself,
     /// as the tabs change, rather than leaving it to a SwiftUI update: what
@@ -107,6 +110,7 @@ final class Workspace: NSObject, DocumentHost {
     /// have faded out.
     private func tabsChanged(keyboard: KeyboardAfterChoice = .follows) {
         stack.show(documents, selected: selected, in: self, keyboard: keyboard)
+        tabStrip.show(selectedIndex, among: documents.count)
         let wantsTabs = documents.count >= 2
         guard wantsTabs != showsTabs else { return }
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
@@ -126,6 +130,17 @@ final class Workspace: NSObject, DocumentHost {
                 self.tabsChangedInWindow()
             }
         }
+    }
+
+    /// The room the window leaves the tab strip, as the window is resized
+    /// or the controls beside the strip change.
+    func tabStripResized(to width: CGFloat) {
+        tabStrip.resize(to: width, keepingInView: selectedIndex)
+    }
+
+    /// The strip turned by the wheel or the trackpad.
+    func scrollTabStrip(by distance: CGFloat) {
+        tabStrip.scroll(by: distance)
     }
 
     /// A tab dropped at `index` among the others: the order the strip shows,
