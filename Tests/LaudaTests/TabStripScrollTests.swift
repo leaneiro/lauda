@@ -2,6 +2,14 @@ import AppKit
 import Testing
 @testable import Lauda
 
+extension TabStripScroll {
+    func showsWhole(tab index: Int) -> Bool {
+        guard scrolls else { return true }
+        let span = span(ofTab: index)
+        return span.lowerBound >= offset && span.upperBound <= offset + width
+    }
+}
+
 private enum Row {
     static let eightTabs = end(of: 8)
 

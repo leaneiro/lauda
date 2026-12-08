@@ -48,12 +48,6 @@ struct TabStripScroll: Equatable {
         return leading...(leading + Self.minTabWidth)
     }
 
-    func showsWhole(tab index: Int) -> Bool {
-        guard scrolls else { return true }
-        let span = span(ofTab: index)
-        return span.lowerBound >= offset && span.upperBound <= offset + width
-    }
-
     /// The tabs as they are now, `count` of them, with the one at `index`
     /// showing.
     mutating func show(_ index: Int?, among count: Int) {
