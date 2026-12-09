@@ -96,6 +96,6 @@ struct MarkdownHighlighterTests {
         ("plain prose", "an arrow -> here", 9, false),
     ])
     func codeIsWhereTheMarkersSayItIs(_ what: String, text: String, location: Int, expected: Bool) {
-        #expect(MarkdownHighlighter().isInsideCode(at: location, in: text as NSString) == expected, "\(what)")
+        #expect(MarkdownSyntax.isInsideCode(at: location, in: text as NSString) == expected, "\(what)")
     }
 }

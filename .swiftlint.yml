@@ -12,7 +12,7 @@ custom_rules:
   text_core_imports_no_ui:
     name: "The text core imports no UI framework"
     message: "The text core imports Foundation, os and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
-    included: 'Sources/Lauda/([^/]+|Sync/[^/]+|Preview/(HTMLRenderer|CodeHighlighter|RawHTML|PreviewTemplate|PreviewResources)|Editor/(AutoPairing|InlineFormatting|ListContinuation))\.swift$'
+    included: 'Sources/Lauda/([^/]+|Sync/[^/]+|Preview/(HTMLRenderer|CodeHighlighter|RawHTML|PreviewTemplate|PreviewResources)|Editor/(AutoPairing|InlineFormatting|ListContinuation|MarkdownSyntax))\.swift$'
     regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?(AppKit|Cocoa|SwiftUI|UIKit|WebKit)\b'
     severity: error
 

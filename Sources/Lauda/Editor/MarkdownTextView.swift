@@ -215,7 +215,7 @@ struct MarkdownTextView: NSViewRepresentable {
         private func highlightAfterEdit() {
             guard let textView, let storage = textView.textStorage else { return }
             let text = textView.string as NSString
-            let fences = highlighter.fencedBlockRanges(in: text)
+            let fences = MarkdownSyntax.fencedBlockRanges(in: text)
             guard fences.count == lastFenceCount else {
                 lastFenceCount = fences.count
                 highlighter.highlight(storage, fenceRanges: fences)
@@ -319,7 +319,7 @@ struct MarkdownTextView: NSViewRepresentable {
                 composing: composing,
                 in: textView.string as NSString,
                 openPair: openPairs.innermost,
-                isCode: { self.highlighter.isInsideCode(at: range.location, in: textView.string as NSString) }
+                isCode: { MarkdownSyntax.isInsideCode(at: range.location, in: textView.string as NSString) }
             )
         }
 
@@ -361,7 +361,7 @@ struct MarkdownTextView: NSViewRepresentable {
                    affectedRange: affectedRange,
                    replacement: replacement
                ),
-               !highlighter.isInsideCode(at: affectedRange.location, in: textView.string as NSString) {
+               !MarkdownSyntax.isInsideCode(at: affectedRange.location, in: textView.string as NSString) {
                 textView.insertText(substitution.replacement, replacementRange: substitution.range)
                 return false
             }
@@ -493,7 +493,7 @@ struct MarkdownTextView: NSViewRepresentable {
 
         func highlight() {
             guard let textView else { return }
-            let fences = highlighter.fencedBlockRanges(in: textView.string as NSString)
+            let fences = MarkdownSyntax.fencedBlockRanges(in: textView.string as NSString)
             lastFenceCount = fences.count
             highlighter.highlight(textView.textStorage, fenceRanges: fences)
         }
