@@ -57,24 +57,9 @@ struct TrashEndToEndTests {
 
         @MainActor var window: NSWindow? { stage.window }
 
-        /// The editor of the document in front.
-        @MainActor var editor: EditorTextView? {
-            Self.editors(under: window?.contentView).first { !$0.isHiddenOrHasHiddenAncestor }
-        }
-
-        /// How many editors in the window take no text, hidden tabs' too.
-        @MainActor var lockedEditors: Int {
-            Self.editors(under: window?.contentView).filter { !$0.isEditable }.count
-        }
-
-        @MainActor var keyboardIsInTheEditor: Bool {
-            window?.firstResponder is NSTextView
-        }
-
-        private static func editors(under view: NSView?) -> [EditorTextView] {
-            guard let view else { return [] }
-            return ((view as? EditorTextView).map { [$0] } ?? []) + view.subviews.flatMap { editors(under: $0) }
-        }
+        @MainActor var editor: EditorTextView? { stage.editor }
+        @MainActor var lockedEditors: Int { stage.lockedEditors }
+        @MainActor var keyboardIsInTheEditor: Bool { stage.keyboardIsInTheEditor }
 
         @MainActor func throwAway() async throws {
             try await Self.move(home, to: trashed)
@@ -90,17 +75,8 @@ struct TrashEndToEndTests {
             try await FinderMove.move(from, to: target)
         }
 
-        /// A key pressed, sent to the window as the keyboard's are. Only
-        /// while a text view has the keyboard: a key nobody takes makes the
-        /// Mac beep.
         @MainActor func press(_ character: String, keyCode: UInt16) {
-            guard let window, keyboardIsInTheEditor,
-                let event = NSEvent.keyEvent(
-                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: window.windowNumber, context: nil, characters: character,
-                    charactersIgnoringModifiers: character, isARepeat: false, keyCode: keyCode)
-            else { return }
-            window.sendEvent(event)
+            stage.press(character, keyCode: keyCode)
         }
 
         /// A key typed and left unsaved, then the file thrown away: the
@@ -145,17 +121,15 @@ struct TrashEndToEndTests {
         }
     }
 
-    private static let x: UInt16 = 7
+    private static let x = AuditStage.x
 
     private static func buttons(under view: NSView?) -> [NSButton] {
         guard let view else { return [] }
         return ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap { buttons(under: $0) }
     }
 
-    /// Whether `text` is `original` with `key` typed once, wherever the
-    /// caret was: where a document opens its caret is not this rule's.
     private static func typed(_ key: String, into original: String, gives text: String) -> Bool {
-        text.count == original.count + key.count && text.replacingOccurrences(of: key, with: "") == original
+        AuditStage.typed(key, into: original, gives: text)
     }
 
     @Test("a key typed in the window reaches the text while the file is where it was") func aKeyTypedInTheWindowReachesTheTextWhileTheFileIsWhereItWas() async throws {
