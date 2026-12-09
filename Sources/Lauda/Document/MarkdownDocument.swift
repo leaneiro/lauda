@@ -173,9 +173,9 @@ final class MarkdownDocument: NSDocument {
         // Nor into the file while the reader is being asked which text to
         // keep (see readAgainAfterPutBack): a save then, the autosave's or
         // Save's, would answer for them. Nor ever over a file Lauda isn't
-        // sure of (ENCODING-01.6), by any save that writes the file in place.
-        let overwritesTheFile = url == fileURL || saveOperation == .saveOperation || saveOperation == .autosaveInPlaceOperation
-        guard !Trash.contains(url), !(overwritesTheFile && (asksWhichTextToKeep || encoding == nil)) else {
+        // sure of (ENCODING-01.6).
+        let keepsTheFile = url == fileURL && (asksWhichTextToKeep || encoding == nil)
+        guard !Trash.contains(url), !keepsTheFile else {
             completionHandler(nil)
             return
         }
