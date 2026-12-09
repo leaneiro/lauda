@@ -315,7 +315,11 @@ final class MarkdownDocument: NSDocument {
             do {
                 // A file that can't be read can't be compared: nothing is
                 // saved now and the edits stay, for the next save to take.
-                guard TextEncoding.decode(try Data(contentsOf: fileURL)).text != self.savedText else {
+                // Nor is a file in another encoding the one saved, whatever
+                // its text: rewritten in one Lauda isn't sure of, it is not
+                // to be saved over without asking (ENCODING-01.6).
+                let onDisk = TextEncoding.decode(try Data(contentsOf: fileURL))
+                guard onDisk.text != self.savedText || onDisk.encoding != self.encoding else {
                     self.saveKeptEdits()
                     return
                 }

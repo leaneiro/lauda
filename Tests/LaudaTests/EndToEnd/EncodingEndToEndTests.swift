@@ -265,6 +265,38 @@ struct EncodingEndToEndTests {
 
     // MARK: - The file moves or changes
 
+    /// The Trash's put back with an edit kept (TRASH-01.11) saves it only
+    /// over the file it read: rewritten there in an encoding Lauda isn't
+    /// sure of, the file changed, even with the same text, and the reader is
+    /// asked (TRASH-01.13).
+    @Test("ENCODING-01.6 an edit kept in the Trash is not saved over a file rewritten there in Windows-1252, even with the same text") func anEditKeptIsNotSavedOverAFileRewrittenWithoutCertainty() async throws {
+        try await AuditStage.run(opening: "cafe.md", data: Data("café".utf8)) { stage, document in
+            let home = try #require(document.fileURL)
+            let trash = stage.folder.appendingPathComponent(".Trash", isDirectory: true)
+            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+            let trashed = trash.appendingPathComponent(home.lastPathComponent)
+            #expect(await stage.wait { stage.keyboardIsInTheEditor })
+            stage.press(Self.z, keyCode: Self.zKey)
+            #expect(await stage.wait { document.isDocumentEdited })
+            try await FinderMove.move(home, to: trashed)
+            #expect(await stage.wait { document.lock == .inTrash })
+            // "café" in Windows-1252.
+            let windows1252 = Data([0x63, 0x61, 0x66, 0xE9])
+            try windows1252.write(to: trashed)
+
+            try await FinderMove.move(trashed, to: home)
+
+            #expect(await stage.wait { stage.window?.attachedSheet != nil })
+            #expect(try Data(contentsOf: home) == windows1252)
+            // Use the File: the file is read, and Lauda isn't sure of it.
+            if let window = stage.window, let sheet = window.attachedSheet {
+                window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+            }
+            #expect(await stage.wait { document.lock == .unsureOfEncoding })
+            #expect(try Data(contentsOf: home) == windows1252)
+        }
+    }
+
     /// Move To… and Rename… both move the file AppKit's way, with
     /// NSDocument.move(to:).
     @Test("Move To and Rename take the file along with its bytes, and it stays locked") func moveToAndRenameTakeTheFileAlong() async throws {
