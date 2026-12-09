@@ -101,8 +101,10 @@ enum TextEncoding: CaseIterable, Sendable {
         }
     }
 
-    /// Whether some character in `bytes` is UTF-8 of more than one byte,
-    /// which a file in Windows-1252 or Latin-1 almost never holds by chance.
+    /// Whether some character in `bytes` is UTF-8 of more than one byte.
+    /// A file in Windows-1252 or Latin-1 holds one only by chance: a letter
+    /// or symbol from 0xC2 to 0xF4 right before one to three bytes from 0x80
+    /// to 0xBF (curly quotes, dashes, symbols), such as "é”…".
     private static func hasMultibyteUTF8(_ bytes: [UInt8]) -> Bool {
         var iterator = bytes.makeIterator()
         var decoder = UTF8()
