@@ -46,21 +46,12 @@ final class MarkdownHighlighter {
         } else {
             range = NSRange(location: 0, length: text.length)
         }
-        let fences = fenceRanges ?? MarkdownSyntax.fencedBlockRanges(in: text)
 
         textStorage.beginEditing()
         textStorage.setAttributes(baseAttributes, range: range)
-
-        MarkdownSyntax.enumerateMarks(in: text, range: range) { mark, markRange in
+        MarkdownSyntax.enumerateMarks(in: text, range: range, fenceRanges: fenceRanges) { mark, markRange in
             style(mark, in: textStorage, range: markRange)
         }
-        for fence in fences {
-            let intersection = NSIntersectionRange(fence, range)
-            guard intersection.length > 0 else { continue }
-            textStorage.setAttributes(baseAttributes, range: intersection)
-            textStorage.addAttribute(.foregroundColor, value: NSColor.systemPurple, range: intersection)
-        }
-
         textStorage.endEditing()
     }
 
@@ -86,6 +77,9 @@ final class MarkdownHighlighter {
             textStorage.addAttribute(.font, value: boldFont, range: range)
             textStorage.addAttribute(.foregroundColor, value: NSColor.systemIndigo, range: range)
         case .inlineCode:
+            textStorage.addAttribute(.foregroundColor, value: NSColor.systemPurple, range: range)
+        case .codeBlock:
+            textStorage.setAttributes(baseAttributes, range: range)
             textStorage.addAttribute(.foregroundColor, value: NSColor.systemPurple, range: range)
         }
     }

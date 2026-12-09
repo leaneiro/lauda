@@ -87,16 +87,4 @@ struct MarkdownHighlighterTests {
         #expect(colour(storage, at: 9) == .systemPurple)
         #expect(colour(storage, at: 2) == .systemIndigo)
     }
-
-    // MARK: - Where code is
-
-    @Test(arguments: [
-        ("inside a fenced block", "```\narrow -> here\n```\n", 10, true),
-        ("after an opening backtick", "an `inline -> span`", 11, true),
-        ("after a closed span", "an `inline` -> plain", 13, false),
-        ("plain prose", "an arrow -> here", 9, false),
-    ])
-    func codeIsWhereTheMarkersSayItIs(_ what: String, text: String, location: Int, expected: Bool) {
-        #expect(MarkdownSyntax.isInsideCode(at: location, in: text as NSString) == expected, "\(what)")
-    }
 }

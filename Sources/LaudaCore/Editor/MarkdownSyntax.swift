@@ -4,9 +4,13 @@ import Foundation
 /// source, found with regular expressions while typing. How each mark looks
 /// is up to the app that shows it (`MarkdownHighlighter` on the Mac).
 public enum MarkdownSyntax {
-    public enum Mark {
+    public enum Mark: Sendable {
         case listMarker, blockquote, bold, italic, strikethrough, underline
         case linkText, linkDestination, heading, inlineCode
+        /// A fenced code block's part of the range, reported after every
+        /// other mark: nothing inside a fence is Markdown, so its style
+        /// replaces whatever the marks above laid on it.
+        case codeBlock
     }
 
     private static func regex(_ pattern: String, options: NSRegularExpression.Options = [.anchorsMatchLines]) -> NSRegularExpression {
@@ -32,8 +36,15 @@ public enum MarkdownSyntax {
 
     private static let fenceLineRegex = regex(#"^[ \t]{0,3}(?:`{3,}|~{3,})"#)
 
-    /// Calls `body` with every mark found in `range`, in the order of `rules`.
-    public static func enumerateMarks(in text: NSString, range: NSRange, _ body: (Mark, NSRange) -> Void) {
+    /// Calls `body` with every mark found in `range`, in the order of `rules`,
+    /// then with each fenced block's part of `range`. Pass precomputed
+    /// `fenceRanges` to avoid a second fence scan.
+    public static func enumerateMarks(
+        in text: NSString,
+        range: NSRange,
+        fenceRanges: [NSRange]? = nil,
+        _ body: (Mark, NSRange) -> Void
+    ) {
         for rule in rules {
             rule.regex.enumerateMatches(in: text as String, range: range) { match, _, _ in
                 guard let match else { return }
@@ -41,6 +52,11 @@ public enum MarkdownSyntax {
                     body(mark, match.range(at: group))
                 }
             }
+        }
+        for fence in fenceRanges ?? fencedBlockRanges(in: text) {
+            let intersection = NSIntersectionRange(fence, range)
+            guard intersection.length > 0 else { continue }
+            body(.codeBlock, intersection)
         }
     }
 
