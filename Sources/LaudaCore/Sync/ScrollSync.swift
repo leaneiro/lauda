@@ -4,10 +4,10 @@ import Foundation
 /// both show the same block even when images or tables make the preview much
 /// taller than the text. `source` marks which pane the user scrolled, so the
 /// other pane follows and echoes are ignored.
-public struct ScrollSync: Equatable {
+public struct ScrollSync: Equatable, Sendable {
     /// Which pane the user scrolled (the other follows, echoes are ignored),
     /// or `navigation` for a jump both panes follow, like the outline's.
-    public enum Source { case editor, preview, navigation }
+    public enum Source: Sendable { case editor, preview, navigation }
     /// Fractional source line at the top of the pane; [-1, 0) is the padding
     /// above the first line. nil when the pane has no line map.
     public var line: Double?

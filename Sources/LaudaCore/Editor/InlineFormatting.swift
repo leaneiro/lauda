@@ -2,7 +2,7 @@ import Foundation
 
 /// A text replacement and the selection after it, worked out without the text
 /// view, so the formatting rules can be tested on plain strings.
-public struct TextEdit: Equatable {
+public struct TextEdit: Equatable, Sendable {
     public var range: NSRange
     public var replacement: String
     public var selection: NSRange

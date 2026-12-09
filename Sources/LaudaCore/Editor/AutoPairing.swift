@@ -10,7 +10,7 @@ import Foundation
 /// (see OpenPairs). What the writer typed stays as typed.
 public enum AutoPairing {
     /// What a keystroke does instead of inserting its character.
-    public struct Typing: Equatable {
+    public struct Typing: Equatable, Sendable {
         public var edit: TextEdit
         /// Where a pair the editor just typed opens, for OpenPairs.
         public var opensPairAt: Int?
@@ -124,8 +124,8 @@ public enum AutoPairing {
 /// The pairs the editor typed that the caret hasn't left yet, innermost
 /// last. They move with the edits around them, and an edit that takes
 /// either of a pair's characters ends that pair.
-public struct OpenPairs {
-    public struct Pair: Equatable {
+public struct OpenPairs: Sendable {
+    public struct Pair: Equatable, Sendable {
         var opener: Int
         var closer: Int
     }

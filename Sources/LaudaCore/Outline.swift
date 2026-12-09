@@ -2,7 +2,7 @@ import Foundation
 import Markdown
 
 /// A heading in the document outline.
-public struct OutlineItem: Identifiable, Equatable {
+public struct OutlineItem: Identifiable, Equatable, Sendable {
     public let id: Int
     public let level: Int
     public let title: String

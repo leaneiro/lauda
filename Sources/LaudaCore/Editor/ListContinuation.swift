@@ -30,7 +30,7 @@ public enum ListContinuation {
     }
 
     /// What Tab or Shift-Tab does on a list line.
-    public enum IndentOutcome: Equatable {
+    public enum IndentOutcome: Equatable, Sendable {
         /// Not a list line: the key does whatever it does elsewhere.
         case notAList
         /// A list line already at the left edge: the key is spoken for, and

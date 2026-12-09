@@ -5,7 +5,7 @@ import Markdown
 /// A document rendered for the preview: its HTML, the source line each
 /// anchor element came from (in the order the preview walks them) and how
 /// many lines the document has, which is what the two panes align by.
-public struct RenderedContent {
+public struct RenderedContent: Sendable {
     public let html: String
     public let anchorLines: [Int]
     public let lineCount: Int
