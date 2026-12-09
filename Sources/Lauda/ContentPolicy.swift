@@ -17,4 +17,10 @@ enum ImageFileTypes {
 /// makes a link.
 enum ExternalLinks {
     static let allowedSchemes: Set<String> = ["http", "https", "mailto"]
+
+    static func isLikelyURL(_ string: String) -> Bool {
+        guard !string.isEmpty, !string.contains(where: { $0.isWhitespace }) else { return false }
+        guard let url = URL(string: string), let scheme = url.scheme?.lowercased() else { return false }
+        return allowedSchemes.contains(scheme) && (url.host != nil || scheme == "mailto")
+    }
 }

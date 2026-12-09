@@ -81,10 +81,10 @@ enum InlineFormatting {
     static func linkFromPaste(in text: NSString, selection: NSRange, clipboard: String?) -> TextEdit? {
         guard selection.length > 0 else { return nil }
         let url = (clipboard ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard EditorTextView.isLikelyURL(url) else { return nil }
+        guard ExternalLinks.isLikelyURL(url) else { return nil }
         let selected = text.substring(with: selection)
         guard !selected.contains("\n"),
-              !EditorTextView.isLikelyURL(selected.trimmingCharacters(in: .whitespaces)) else { return nil }
+              !ExternalLinks.isLikelyURL(selected.trimmingCharacters(in: .whitespaces)) else { return nil }
         let replacement = "[\(selected)](\(url))"
         return TextEdit(
             range: selection,
@@ -98,7 +98,7 @@ enum InlineFormatting {
     static func link(in text: NSString, selection range: NSRange, clipboard: String?) -> TextEdit {
         let selected = range.length > 0 ? text.substring(with: range) : ""
         let pasted = clipboard?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let url = EditorTextView.isLikelyURL(pasted) ? pasted : ""
+        let url = ExternalLinks.isLikelyURL(pasted) ? pasted : ""
 
         let selectedLength = (selected as NSString).length
         let newSelection: NSRange
