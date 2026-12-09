@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Lauda
 @testable import LaudaCore
 
 /// How a file's bytes become text and go back (features/F03, ENCODING-01):
