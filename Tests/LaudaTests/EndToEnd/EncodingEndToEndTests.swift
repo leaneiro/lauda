@@ -95,15 +95,18 @@ struct EncodingEndToEndTests {
         }
     }
 
-    @Test("ENCODING-01.2 Save writes the file back in the encoding it came in, behind the same mark", arguments: readWithCertainty)
-    func saveWritesTheFileBackInTheEncodingItCameIn(_ file: String) async throws {
+    /// Saved as the autosave saves: Save (⌘S) writes the same bytes, and
+    /// would also put the file in Open Recent, kept in the settings of
+    /// whoever runs this.
+    @Test("ENCODING-01.2 the autosave writes the file back in the encoding it came in, behind the same mark", arguments: readWithCertainty)
+    func theAutosaveWritesTheFileBackInTheEncodingItCameIn(_ file: String) async throws {
         try await Scene.run(file) { scene in
             let encoding = try #require(TextEncoding.decode(scene.bytes).encoding)
             #expect(await scene.stage.wait { scene.stage.keyboardIsInTheEditor })
             scene.stage.press(Self.z, keyCode: Self.zKey)
             #expect(await scene.stage.wait { scene.document.isDocumentEdited })
 
-            await Self.save(scene.document, to: scene.url, as: .saveOperation)
+            await Self.save(scene.document, to: scene.url, as: .autosaveInPlaceOperation)
 
             #expect(TextEncoding.decode(scene.onDisk) == DecodedText(text: scene.document.text, encoding: encoding))
         }
