@@ -65,7 +65,8 @@ Building needs Xcode 26 or later, or the matching Command Line Tools: the
 toolbar's Liquid Glass comes from the macOS 26 SDK. The app itself still
 runs on macOS 14.
 Xcode's `xcstringstool` compiles the translations; without it the app
-still builds, in English only.
+still builds, in English only. `make core-ios` builds the text core for
+iOS and needs Xcode itself, for its iOS SDK.
 
 ## Building
 
@@ -73,6 +74,7 @@ still builds, in English only.
 make app     # builds build/Lauda.app (universal)
 make run     # builds and opens the app
 make dev     # debug build (swift build)
+make core-ios  # the text core (LaudaCore) built for iOS
 make dmg     # disk image for distribution
 make icon    # rebuilds the app icon from Resources/Icons
 make clean
