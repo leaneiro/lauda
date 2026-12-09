@@ -25,6 +25,11 @@ enum PreviewTemplate {
         """
     }()
 
+    /// The scheme the preview reads the document's own images through
+    /// (`DocumentSchemeHandler` serves it), named here because the content
+    /// policy below allows it.
+    static let documentScheme = "lauda-doc"
+
     /// Content Security Policy of the live preview. The document's raw HTML
     /// can't run script (tags, inline handlers, javascript: URLs) or open
     /// connections. Images and media may come from the document's folder,
@@ -34,8 +39,8 @@ enum PreviewTemplate {
     /// app's own script runs in a separate content world, outside this policy.
     static let previewContentSecurityPolicy = [
         "default-src 'none'",
-        "img-src \(DocumentSchemeHandler.scheme): data: https: http:",
-        "media-src \(DocumentSchemeHandler.scheme): data: https: http:",
+        "img-src \(PreviewTemplate.documentScheme): data: https: http:",
+        "media-src \(PreviewTemplate.documentScheme): data: https: http:",
         "style-src 'unsafe-inline'",
         "font-src data:",
         "frame-src https:",

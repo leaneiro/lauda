@@ -15,7 +15,7 @@ private final class PreviewPage: NSObject, WKNavigationDelegate, WKScriptMessage
 
     init(width: CGFloat, height: CGFloat) {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
         configuration.userContentController.addUserScript(WKUserScript(
             source: PreviewTemplate.script,
             injectionTime: .atDocumentEnd,

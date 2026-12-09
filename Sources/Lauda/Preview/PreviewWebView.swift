@@ -48,7 +48,7 @@ struct PreviewWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> PreviewPageView {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
         let controller = configuration.userContentController
         controller.addUserScript(WKUserScript(
             source: PreviewTemplate.script,
