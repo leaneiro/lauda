@@ -1,10 +1,33 @@
 import AppKit
+import Testing
 @testable import Lauda
 
 /// What the end-to-end tests ask the stage's window: the editor in front,
 /// the ones that take no text, who has the keyboard, and a key pressed as
 /// the keyboard sends it.
 extension AuditStage {
+    /// Runs `body` with a file of these bytes open in a stage of its own,
+    /// in split view, and takes the stage down whatever happens in it: a
+    /// window, documents and a folder left behind would be the next
+    /// suite's to trip over.
+    static func run(opening name: String, data: Data, _ body: (AuditStage, MarkdownDocument) async throws -> Void) async throws {
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("lauda-e2e-\(UUID().uuidString)")
+        let stage = try AuditStage(named: "e2e", into: scratch)
+        // Where captures would go: an end-to-end test takes none.
+        try? FileManager.default.removeItem(at: scratch)
+        stage.workspace.viewMode = .split
+        do {
+            let document = try stage.open(name, data: data)
+            stage.resize(to: NSSize(width: 1100, height: 800))
+            #expect(await stage.wait { stage.editor != nil })
+            try await body(stage, document)
+        } catch {
+            await stage.close()
+            throw error
+        }
+        await stage.close()
+    }
+
     /// The editor of the document in front.
     var editor: EditorTextView? {
         Self.views(under: window?.contentView, as: EditorTextView.self).first { !$0.isHiddenOrHasHiddenAncestor }
@@ -18,9 +41,6 @@ extension AuditStage {
     var keyboardIsInTheEditor: Bool {
         window?.firstResponder is NSTextView
     }
-
-    /// The key code of x, a key the tests type.
-    static let x: UInt16 = 7
 
     /// Whether `text` is `original` with `key` typed once, wherever the
     /// caret was: where a document opens its caret is no test's concern.

@@ -20,36 +20,13 @@ struct EncodingEndToEndTests {
         let url: URL
         let bytes: Data
 
-        @MainActor init(_ file: String) async throws {
-            let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("lauda-e2e-\(UUID().uuidString)")
-            let stage = try AuditStage(named: "e2e", into: scratch)
-            try? FileManager.default.removeItem(at: scratch)
-            self.stage = stage
-            stage.workspace.viewMode = .split
-            do {
-                bytes = try Data(contentsOf: Corpus.files.appendingPathComponent(file))
-                document = try stage.open(file, data: bytes)
-                url = try #require(document.fileURL)
-            } catch {
-                // Half a scene is still a window and a folder to take down.
-                await stage.close()
-                throw error
-            }
-            stage.resize(to: NSSize(width: 1100, height: 800))
-            #expect(await stage.wait { stage.editor != nil })
-        }
-
-        /// Runs `body` on a scene and takes the scene down whatever happens
+        /// Runs `body` on a scene of its own, taken down whatever happens
         /// in it.
         @MainActor static func run(_ file: String, _ body: (Scene) async throws -> Void) async throws {
-            let scene = try await Scene(file)
-            do {
-                try await body(scene)
-            } catch {
-                await scene.stage.close()
-                throw error
+            let bytes = try Data(contentsOf: Corpus.files.appendingPathComponent(file))
+            try await AuditStage.run(opening: file, data: bytes) { stage, document in
+                try await body(Scene(stage: stage, document: document, url: try #require(document.fileURL), bytes: bytes))
             }
-            await scene.stage.close()
         }
 
         @MainActor var onDisk: Data {

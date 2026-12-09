@@ -20,69 +20,39 @@ struct TrashEndToEndTests {
         let home: URL
         let trashed: URL
 
-        @MainActor init(text: String = "draft") async throws {
-            let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("lauda-e2e-\(UUID().uuidString)")
-            let stage = try AuditStage(named: "e2e", into: scratch)
-            try? FileManager.default.removeItem(at: scratch)
-            self.stage = stage
-            stage.workspace.viewMode = .split
-            let trash = stage.folder.appendingPathComponent(".Trash", isDirectory: true)
-            do {
-                document = try stage.open("notes.md", text: text)
-                home = try #require(document.fileURL)
-                try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
-            } catch {
-                // Half a scene is still a window and a folder to take down.
-                await stage.close()
-                throw error
-            }
-            stage.resize(to: NSSize(width: 1100, height: 800))
-            trashed = trash.appendingPathComponent(home.lastPathComponent)
-            #expect(await stage.wait { editor != nil && keyboardIsInTheEditor })
-        }
-
-        /// Runs `body` on a scene and takes the scene down whatever
-        /// happens in it: a window, documents and a folder left behind
-        /// would be the next suite's to trip over.
+        /// Runs `body` on a scene of its own, taken down whatever happens
+        /// in it.
         @MainActor static func run(_ body: (Scene) async throws -> Void) async throws {
-            let scene = try await Scene()
-            do {
+            try await AuditStage.run(opening: "notes.md", data: Data("draft".utf8)) { stage, document in
+                let trash = stage.folder.appendingPathComponent(".Trash", isDirectory: true)
+                try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+                let home = try #require(document.fileURL)
+                let scene = Scene(stage: stage, document: document, home: home, trashed: trash.appendingPathComponent(home.lastPathComponent))
+                #expect(await stage.wait { stage.keyboardIsInTheEditor })
                 try await body(scene)
-            } catch {
-                await scene.stage.close()
-                throw error
             }
-            await scene.stage.close()
         }
 
         @MainActor var window: NSWindow? { stage.window }
 
-        @MainActor var editor: EditorTextView? { stage.editor }
-        @MainActor var lockedEditors: Int { stage.lockedEditors }
-        @MainActor var keyboardIsInTheEditor: Bool { stage.keyboardIsInTheEditor }
-
         @MainActor func throwAway() async throws {
             try await Self.move(home, to: trashed)
-            #expect(await stage.wait { document.isInTrash && editor?.isEditable == false })
+            #expect(await stage.wait { document.isInTrash && stage.editor?.isEditable == false })
         }
 
         @MainActor func putBack() async throws {
             try await Self.move(trashed, to: home)
-            #expect(await stage.wait { !document.isInTrash && editor?.isEditable == true })
+            #expect(await stage.wait { !document.isInTrash && stage.editor?.isEditable == true })
         }
 
         static func move(_ from: URL, to target: URL) async throws {
             try await FinderMove.move(from, to: target)
         }
 
-        @MainActor func press(_ character: String, keyCode: UInt16) {
-            stage.press(character, keyCode: keyCode)
-        }
-
         /// A key typed and left unsaved, then the file thrown away: the
         /// edit the document keeps while the file is in the Trash.
         @MainActor func throwAwayWithAnEditKept() async throws {
-            press("x", keyCode: TrashEndToEndTests.x)
+            stage.press("x", keyCode: TrashEndToEndTests.x)
             #expect(await stage.wait { document.isDocumentEdited })
             try await throwAway()
         }
@@ -121,32 +91,23 @@ struct TrashEndToEndTests {
         }
     }
 
-    private static let x = AuditStage.x
-
-    private static func buttons(under view: NSView?) -> [NSButton] {
-        guard let view else { return [] }
-        return ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap { buttons(under: $0) }
-    }
-
-    private static func typed(_ key: String, into original: String, gives text: String) -> Bool {
-        AuditStage.typed(key, into: original, gives: text)
-    }
+    private static let x: UInt16 = 7
 
     @Test("a key typed in the window reaches the text while the file is where it was") func aKeyTypedInTheWindowReachesTheTextWhileTheFileIsWhereItWas() async throws {
         try await Scene.run { scene in
 
-            scene.press("x", keyCode: Self.x)
+            scene.stage.press("x", keyCode: Self.x)
 
-            #expect(await scene.stage.wait { Self.typed("x", into: "draft", gives: scene.document.text) })
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "draft", gives: scene.document.text) })
         }
     }
 
     @Test("TRASH-01.4 the editor gives up the keyboard and takes no text while the file is in the Trash") func theEditorGivesUpTheKeyboardAndTakesNoTextWhileTheFileIsInTheTrash() async throws {
         try await Scene.run { scene in
             try await scene.throwAway()
-            let editor = try #require(scene.editor)
+            let editor = try #require(scene.stage.editor)
 
-            #expect(await scene.stage.wait { !scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { !scene.stage.keyboardIsInTheEditor })
             // What a key ends in, what Delete does and what Edit > Undo sends,
             // given to the editor all the same.
             editor.insertText("x", replacementRange: NSRange(location: 0, length: 0))
@@ -162,15 +123,15 @@ struct TrashEndToEndTests {
 
     @Test("TRASH-01.4 an edit made before the file went is not undone in the Trash") func anEditMadeBeforeTheFileWentIsNotUndoneInTheTrash() async throws {
         try await Scene.run { scene in
-            scene.press("x", keyCode: Self.x)
-            #expect(await scene.stage.wait { Self.typed("x", into: "draft", gives: scene.document.text) })
+            scene.stage.press("x", keyCode: Self.x)
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "draft", gives: scene.document.text) })
             try await scene.throwAway()
-            let editor = try #require(scene.editor)
+            let editor = try #require(scene.stage.editor)
 
             editor.tryToPerform(Selector(("undo:")), with: nil)
             editor.undoManager?.undo()
 
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
         }
     }
 
@@ -189,7 +150,7 @@ struct TrashEndToEndTests {
 
     @Test("TRASH-01.10 TRASH-01.11 an edit not yet saved stays out of the Trash and is saved once the file is back") func anEditNotYetSavedStaysOutOfTheTrashAndIsSavedOnceTheFileIsBack() async throws {
         try await Scene.run { scene in
-            scene.press("x", keyCode: Self.x)
+            scene.stage.press("x", keyCode: Self.x)
             #expect(await scene.stage.wait { scene.document.isDocumentEdited })
             try await scene.throwAway()
 
@@ -199,20 +160,20 @@ struct TrashEndToEndTests {
             #expect(try String(contentsOf: scene.trashed, encoding: .utf8) == "draft")
 
             try await scene.putBack()
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             // With nothing typed and nothing asked: the document saves by
             // itself what it had kept.
             #expect(await scene.stage.wait {
-                Self.typed("x", into: "draft", gives: (try? String(contentsOf: scene.home, encoding: .utf8)) ?? "")
+                AuditStage.typed("x", into: "draft", gives: (try? String(contentsOf: scene.home, encoding: .utf8)) ?? "")
             })
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
         }
     }
 
     @Test("TRASH-01.4 the Format menu's commands change nothing while the file is in the Trash") func theFormatMenusCommandsChangeNothingWhileTheFileIsInTheTrash() async throws {
         try await Scene.run { scene in
             try await scene.throwAway()
-            let editor = try #require(scene.editor)
+            let editor = try #require(scene.stage.editor)
 
             scene.document.editorActions.toggleBold()
             scene.document.editorActions.toggleItalic()
@@ -233,46 +194,46 @@ struct TrashEndToEndTests {
             #expect(await scene.stage.wait { !scene.document.findSession.isPresented })
             // And the Find commands have nothing to open until it is back.
             #expect(scene.document.findSessionInReach == nil)
-            #expect(await scene.stage.wait { !scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { !scene.stage.keyboardIsInTheEditor })
         }
     }
 
     @Test("TRASH-01.4 the editor's own replace bar closes when the file goes to the Trash and opens again once it is back") func theEditorsOwnReplaceBarClosesWhenTheFileGoesToTheTrash() async throws {
         try await Scene.run { scene in
             scene.document.findSession.replace(in: .split)
-            #expect(await scene.stage.wait { scene.editor?.enclosingScrollView?.isFindBarVisible == true })
+            #expect(await scene.stage.wait { scene.stage.editor?.enclosingScrollView?.isFindBarVisible == true })
 
             try await scene.throwAway()
 
-            #expect(await scene.stage.wait { scene.editor?.enclosingScrollView?.isFindBarVisible == false })
+            #expect(await scene.stage.wait { scene.stage.editor?.enclosingScrollView?.isFindBarVisible == false })
             #expect(await scene.stage.wait { scene.window?.firstResponder === scene.window })
 
             // Hidden from outside the text finder, the bar still opens
             // again once the file is back.
             try await scene.putBack()
             scene.document.findSession.replace(in: .split)
-            #expect(await scene.stage.wait { scene.editor?.enclosingScrollView?.isFindBarVisible == true })
+            #expect(await scene.stage.wait { scene.stage.editor?.enclosingScrollView?.isFindBarVisible == true })
         }
     }
 
     @Test("TRASH-01.2 a change of tab and back leaves the file's document locked, and Escape goes to the window, not to a pane") func aChangeOfTabAndBackLeavesTheFilesDocumentLocked() async throws {
         try await Scene.run { scene in
             try await scene.throwAway()
-            #expect(await scene.stage.wait { !scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { !scene.stage.keyboardIsInTheEditor })
             // Escape as it arrives with the notice in front: at whoever has
             // the keyboard, which is the window.
             #expect(scene.window?.firstResponder === scene.window)
             scene.window?.tryToPerform(#selector(NSResponder.cancelOperation(_:)), with: nil)
             #expect(scene.document.isInTrash)
-            #expect(scene.editor?.isEditable == false)
+            #expect(scene.stage.editor?.isEditable == false)
 
             let other = try scene.stage.open("other.md", text: "other")
-            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.stage.keyboardIsInTheEditor })
             scene.stage.workspace.select(scene.document)
 
-            #expect(await scene.stage.wait { scene.stage.workspace.selected === scene.document && scene.editor?.isEditable == false })
+            #expect(await scene.stage.wait { scene.stage.workspace.selected === scene.document && scene.stage.editor?.isEditable == false })
             #expect(scene.document.isInTrash)
-            #expect(await scene.stage.wait { !scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { !scene.stage.keyboardIsInTheEditor })
         }
     }
 
@@ -281,10 +242,10 @@ struct TrashEndToEndTests {
             try await scene.throwAway()
 
             let other = try scene.stage.open("other.md", text: "other")
-            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.keyboardIsInTheEditor })
-            scene.press("x", keyCode: Self.x)
+            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.stage.keyboardIsInTheEditor })
+            scene.stage.press("x", keyCode: Self.x)
 
-            #expect(await scene.stage.wait { Self.typed("x", into: "other", gives: other.text) })
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "other", gives: other.text) })
             #expect(scene.document.text == "draft")
         }
     }
@@ -292,17 +253,17 @@ struct TrashEndToEndTests {
     @Test("TRASH-01.5 a file in a tab behind goes to the Trash and the tab in front keeps the keyboard") func aFileInATabBehindGoesToTheTrashAndTheTabInFrontKeepsTheKeyboard() async throws {
         try await Scene.run { scene in
             let other = try scene.stage.open("other.md", text: "other")
-            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { scene.stage.workspace.selected === other && scene.stage.keyboardIsInTheEditor })
             let typing = scene.window?.firstResponder
 
             try await Scene.move(scene.home, to: scene.trashed)
             // Until the panes behind have heard of it, which is when they
             // would have taken the keyboard: their editor stops taking text.
-            #expect(await scene.stage.wait { scene.document.isInTrash && scene.lockedEditors == 1 })
+            #expect(await scene.stage.wait { scene.document.isInTrash && scene.stage.lockedEditors == 1 })
 
             #expect(scene.window?.firstResponder === typing)
-            scene.press("x", keyCode: Self.x)
-            #expect(await scene.stage.wait { Self.typed("x", into: "other", gives: other.text) })
+            scene.stage.press("x", keyCode: Self.x)
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "other", gives: other.text) })
         }
     }
 
@@ -316,11 +277,11 @@ struct TrashEndToEndTests {
             // has it: a key pressed in between went into the text before
             // (seen on the CI's Apple silicon runner).
             #expect(await scene.stage.wait {
-                scene.document.text == "final" && scene.editor?.string == "final" && scene.keyboardIsInTheEditor
+                scene.document.text == "final" && scene.stage.editor?.string == "final" && scene.stage.keyboardIsInTheEditor
             })
-            scene.press("x", keyCode: Self.x)
+            scene.stage.press("x", keyCode: Self.x)
 
-            #expect(await scene.stage.wait { Self.typed("x", into: "final", gives: scene.document.text) })
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "final", gives: scene.document.text) })
         }
     }
 
@@ -333,7 +294,7 @@ struct TrashEndToEndTests {
 
             #expect(scene.isOpen)
             #expect(scene.document.isInTrash)
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             #expect(try String(contentsOf: scene.trashed, encoding: .utf8) == "draft")
         }
     }
@@ -388,7 +349,7 @@ struct TrashEndToEndTests {
             }
 
             #expect(scene.onDisk() == "final")
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             try await scene.answer(.alertSecondButtonReturn)
         }
     }
@@ -401,8 +362,8 @@ struct TrashEndToEndTests {
             try await scene.putBack()
             try await scene.answer(.alertFirstButtonReturn)
 
-            #expect(await scene.stage.wait { Self.typed("x", into: "draft", gives: scene.onDisk()) })
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "draft", gives: scene.onDisk()) })
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             #expect(scene.window?.attachedSheet == nil)
         }
     }
@@ -430,7 +391,7 @@ struct TrashEndToEndTests {
 
             #expect(mayQuit == false)
             #expect(scene.isOpen)
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
         }
     }
 
@@ -446,15 +407,15 @@ struct TrashEndToEndTests {
         try await Scene.run { scene in
             try await scene.throwAwayWithAnEditKept()
 
-            #expect(Self.typed("x", into: "draft", gives: scene.editor?.string ?? ""))
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.stage.editor?.string ?? ""))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             #expect(try String(contentsOf: scene.trashed, encoding: .utf8) == "draft")
         }
     }
 
     @Test("TRASH-01.10 a file saved before it went to the Trash keeps no edit") func aFileSavedBeforeItWentToTheTrashKeepsNoEdit() async throws {
         try await Scene.run { scene in
-            scene.press("x", keyCode: Self.x)
+            scene.stage.press("x", keyCode: Self.x)
             #expect(await scene.stage.wait { scene.document.isDocumentEdited })
             await withCheckedContinuation { done in
                 scene.document.autosave(withImplicitCancellability: false) { _ in done.resume() }
@@ -492,7 +453,7 @@ struct TrashEndToEndTests {
 
             try await scene.putBack()
 
-            #expect(await scene.stage.wait { Self.typed("x", into: "draft", gives: scene.onDisk()) })
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "draft", gives: scene.onDisk()) })
             #expect(scene.window?.attachedSheet == nil)
             #expect(scene.isOpen)
         }
@@ -522,7 +483,7 @@ struct TrashEndToEndTests {
 
             #expect(scene.isOpen)
             #expect(scene.document.isInTrash)
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
         }
     }
 
@@ -635,12 +596,12 @@ struct TrashEndToEndTests {
             try Data("final".utf8).write(to: scene.trashed)
             try await scene.putBack()
             try await scene.answer(.alertFirstButtonReturn)
-            #expect(await scene.stage.wait { scene.keyboardIsInTheEditor })
+            #expect(await scene.stage.wait { scene.stage.keyboardIsInTheEditor })
             let before = scene.document.text
 
-            scene.press("y", keyCode: 16)
+            scene.stage.press("y", keyCode: 16)
 
-            #expect(await scene.stage.wait { Self.typed("y", into: before, gives: scene.document.text) })
+            #expect(await scene.stage.wait { AuditStage.typed("y", into: before, gives: scene.document.text) })
         }
     }
 
@@ -654,12 +615,12 @@ struct TrashEndToEndTests {
             // has it: a key pressed in between went into the text before
             // (seen on the CI's Apple silicon runner).
             #expect(await scene.stage.wait {
-                scene.document.text == "final" && scene.editor?.string == "final" && scene.keyboardIsInTheEditor
+                scene.document.text == "final" && scene.stage.editor?.string == "final" && scene.stage.keyboardIsInTheEditor
             })
 
-            scene.press("y", keyCode: 16)
+            scene.stage.press("y", keyCode: 16)
 
-            #expect(await scene.stage.wait { Self.typed("y", into: "final", gives: scene.document.text) })
+            #expect(await scene.stage.wait { AuditStage.typed("y", into: "final", gives: scene.document.text) })
         }
     }
 
@@ -707,7 +668,7 @@ struct TrashEndToEndTests {
             let sheet = try await scene.sheet()
 
             #expect(sheet.defaultButtonCell == nil)
-            let buttons = Self.buttons(under: sheet.contentView)
+            let buttons = AuditStage.views(under: sheet.contentView, as: NSButton.self)
             #expect(buttons.first { $0.title == "Close" }?.hasDestructiveAction == true)
             // Escape still means Cancel.
             #expect(buttons.first { $0.title == "Cancel" }?.keyEquivalent == "\u{1b}")
@@ -730,7 +691,7 @@ struct TrashEndToEndTests {
             #expect(scene.isOpen)
             #expect(scene.onDisk() == "final")
             try await scene.answer(.alertFirstButtonReturn)
-            #expect(await scene.stage.wait { Self.typed("x", into: "draft", gives: scene.onDisk()) })
+            #expect(await scene.stage.wait { AuditStage.typed("x", into: "draft", gives: scene.onDisk()) })
         }
     }
 
@@ -761,7 +722,7 @@ struct TrashEndToEndTests {
 
             try await scene.answer(.alertSecondButtonReturn)
 
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
             #expect(scene.document.isDocumentEdited)
             #expect(try String(contentsOf: scene.trashed, encoding: .utf8) == "final")
         }
@@ -788,15 +749,15 @@ struct TrashEndToEndTests {
 
             try FileManager.default.removeItem(at: scene.trashed)
 
-            #expect(await scene.stage.wait { !scene.document.isInTrash && scene.editor?.isEditable == true })
+            #expect(await scene.stage.wait { !scene.document.isInTrash && scene.stage.editor?.isEditable == true })
             #expect(scene.isOpen)
             #expect(scene.document.fileURL == nil)
             #expect(scene.document.title == "Untitled", "title is \(scene.document.title)")
             #expect(scene.document.isDocumentEdited)
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
-            #expect(await scene.stage.wait { scene.keyboardIsInTheEditor })
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
+            #expect(await scene.stage.wait { scene.stage.keyboardIsInTheEditor })
             let kept = scene.document.text
-            scene.press("x", keyCode: Self.x)
+            scene.stage.press("x", keyCode: Self.x)
             // A second x beside the first: the text grows by the key.
             #expect(await scene.stage.wait { scene.document.text.count == kept.count + 1 })
             #expect(scene.document.text.filter { $0 == "x" }.count == 2)
@@ -843,7 +804,7 @@ struct TrashEndToEndTests {
             #expect(scene.isOpen)
             #expect(scene.document.title == "Untitled")
             #expect(scene.document.isDocumentEdited)
-            #expect(Self.typed("x", into: "draft", gives: scene.document.text))
+            #expect(AuditStage.typed("x", into: "draft", gives: scene.document.text))
         }
     }
 
