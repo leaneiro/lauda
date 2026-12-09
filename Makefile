@@ -1,4 +1,4 @@
-.PHONY: app run dev icon dmg clean ui-audit
+.PHONY: app run dev core-ios icon dmg clean ui-audit
 
 dmg:
 	Scripts/make-dmg.sh
@@ -13,6 +13,11 @@ run: app
 
 dev:
 	swift build
+
+# LaudaCore for iOS, where AppKit doesn't exist: a core file that imports
+# it, or a type of the Mac app, fails here.
+core-ios:
+	swift build --target LaudaCore --triple arm64-apple-ios --sdk "$$(xcrun --sdk iphoneos --show-sdk-path)" --scratch-path .build/ios
 
 icon:
 	Scripts/make-icon.sh
