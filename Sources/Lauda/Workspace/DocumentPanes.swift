@@ -26,20 +26,20 @@ struct DocumentPanes: View {
             editorActions: document.editorActions,
             previewActions: document.previewActions,
             previewWidth: PreviewWidth.showing(level: previewWidthLevel, in: workspace.viewMode),
-            isEditable: !document.isInTrash,
+            isEditable: document.lock == nil,
             animatesModeChanges: workspace.selected === document
         )
         .overlay(alignment: .topTrailing) {
             DocumentFindBar(session: document.findSession, mode: workspace.viewMode)
         }
-        // Over the find bar too: in the Trash, nothing in the panes answers.
+        // Over the find bar too: locked, nothing in the panes answers.
         .overlay {
-            if document.isInTrash {
-                TrashNotice(fileURL: document.fileURL)
+            if let lock = document.lock {
+                LockNotice(lock: lock, fileURL: document.fileURL)
                     .transition(.opacity)
             }
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: ModeChange.duration), value: document.isInTrash)
+        .animation(reduceMotion ? nil : .easeOut(duration: ModeChange.duration), value: document.lock)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBar(
                 text: document.text,
@@ -53,23 +53,23 @@ struct DocumentPanes: View {
         .onChange(of: workspace.viewMode) {
             document.findSession.modeChanged(to: workspace.viewMode)
         }
-        .onChange(of: document.isInTrash) { _, isInTrash in
-            keyboardFollowsTrash(isInTrash)
+        .onChange(of: document.lock != nil) { _, isLocked in
+            keyboardFollowsLock(isLocked)
         }
     }
 
-    /// In the Trash the panes let go of the keyboard, the preview's as well
-    /// as the editor's. Put back, the document in front takes it again,
-    /// unless something else has taken it in the meantime.
-    private func keyboardFollowsTrash(_ isInTrash: Bool) {
-        if isInTrash {
+    /// Locked, the panes let go of the keyboard, the preview's as well as
+    /// the editor's. Unlocked, the document in front takes it again, unless
+    /// something else has taken it in the meantime.
+    private func keyboardFollowsLock(_ isLocked: Bool) {
+        if isLocked {
             // An open find bar goes too, ours or the editor's own for
             // replacing: its field would keep the keyboard.
             document.findSession.close()
             document.editorActions.hideFindBar()
         }
         guard let window = workspace.window, let panes = workspace.stack.panes(of: document) else { return }
-        if isInTrash {
+        if isLocked {
             if let responder = window.firstResponder as? NSView, responder.isDescendant(of: panes) {
                 window.makeFirstResponder(nil)
             }

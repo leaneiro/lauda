@@ -29,6 +29,22 @@ extension AuditStage {
         text.count == original.count + key.count && text.replacingOccurrences(of: key, with: "") == original
     }
 
+    /// File > Duplicate, as AppKit makes the copy: what the document writes
+    /// for it, read into an untitled document that joins the window. The
+    /// test process declares no document types, so the controller can't
+    /// make the copy itself here (measured: it "cannot open files in the
+    /// Markdown text file format"); the app declares them in its Info.plist.
+    func duplicate(_ document: MarkdownDocument) throws -> MarkdownDocument {
+        let type = "net.daringfireball.markdown"
+        let contents = folder.appendingPathComponent("duplicate-\(UUID().uuidString).md")
+        try document.data(ofType: type).write(to: contents)
+        let copy = try MarkdownDocument(for: nil, withContentsOf: contents, ofType: type)
+        NSDocumentController.shared.addDocument(copy)
+        copy.makeWindowControllers()
+        copy.showWindows()
+        return copy
+    }
+
     /// A key pressed, sent to the window as the keyboard's are. Only while
     /// a text view has the keyboard: a key nobody takes makes the Mac beep.
     func press(_ character: String, keyCode: UInt16) {

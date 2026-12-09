@@ -123,15 +123,15 @@ The app is one executable target, `Lauda`, in `Sources/Lauda`, tested by
 | Folder | What goes in | What stays out |
 |---|---|---|
 | `App/` | the app's start (`LaudaApp`, `AppDelegate`), the menus and the commands they call, the Open panel | what one document does with its file |
-| `Document/` | `MarkdownDocument`: reading, saving, and following its file when it moves, is renamed or goes to the Trash. What is remembered between launches (`OpenSession`, `RecentDocuments`, `Bookmarks`) and the welcome guide | views |
+| `Document/` | `MarkdownDocument`: reading, saving, locking its text while the file is in the Trash or in an encoding Lauda isn't sure of, and following its file when it moves, is renamed or goes to the Trash. What is remembered between launches (`OpenSession`, `RecentDocuments`, `Bookmarks`) and the welcome guide | views |
 | `Workspace/` | the one window and its tabs: `Workspace`, each document's panes (`DocumentStack`), the tab strip | what is drawn around the panes |
-| `Window/` | the views around the panes: toolbar, find bar, status bar, divider, the Trash notice | the panes themselves |
+| `Window/` | the views around the panes: toolbar, find bar, status bar, divider, the notice over a locked document | the panes themselves |
 | `Editor/` | the editor (`MarkdownTextView`, an `NSTextView` on TextKit 1), its highlighting, the typing rules (pairs, lists, inline formatting) and images dropped or pasted | anything of the preview |
 | `Preview/` | the renderer (`HTMLRenderer`, `CodeHighlighter`, `RawHTML`), the page (`PreviewTemplate`, `preview.css`, `preview.js`) and the `WKWebView` that shows it and serves the document's images | anything of the editor |
 | `Sync/` | the source line arithmetic both panes scroll by | views |
 | `Export/` | HTML and PDF export, rendered and styled as the preview is, with the save panel as a sheet on the window | a renderer of its own |
 | `Settings/` | every stored setting (`AppSettings`) and the Settings window | state that is not a setting |
-| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy` | views, except the outline's popover for now |
+| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy`, `TextEncoding` (a file's bytes to text and back) | views, except the outline's popover for now |
 
 #### Boundaries
 

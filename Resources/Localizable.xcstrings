@@ -1663,6 +1663,47 @@
         }
       }
     },
+    "Lauda isn't sure of the text encoding. Duplicate the file to edit a copy." : {
+      "comment" : "Under “This file opens read-only”. “Duplicate” is the File menu's command of that name. Use the same word the menu uses.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Lauda não tem certeza da codificação do texto. Duplique o arquivo para editar uma cópia."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lauda ist sich der Textcodierung nicht sicher. Dupliziere die Datei, um eine Kopie zu bearbeiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lauda no está seguro de la codificación del texto. Duplica el archivo para editar una copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lauda n’est pas sûr de l’encodage du texte. Dupliquez le fichier pour modifier une copie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lauda はテキストのエンコーディングを確定できません。ファイルを複製して、コピーを編集してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lauda 无法确定文本编码。请复制此文件，然后编辑副本。"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "pt-BR" : {
@@ -3397,6 +3438,47 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此文件在废纸篓中"
+          }
+        }
+      }
+    },
+    "This file opens read-only" : {
+      "comment" : "Over a document whose file Lauda can't read with certainty (an encoding it isn't sure of): why its text takes no edits. Shown where “This file is in the Trash” is.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo abre só para leitura"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diese Datei wird schreibgeschützt geöffnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este archivo se abre como solo lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce fichier s’ouvre en lecture seule"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このファイルは読み出し専用で開きます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此文件以只读方式打开"
           }
         }
       }
