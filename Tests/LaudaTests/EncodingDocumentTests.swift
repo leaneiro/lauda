@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// A document and the encoding of its file (features/F03, ENCODING-01),
 /// without a window: whether it takes edits, and what it writes. What a

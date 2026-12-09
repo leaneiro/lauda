@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import LaudaCore
 
 /// Keeps a document's counts current. Counting walks the whole text, which
 /// is slow for long Japanese or Chinese documents, and characters are

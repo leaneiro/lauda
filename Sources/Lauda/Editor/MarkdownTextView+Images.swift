@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 // MARK: - Image insertion (drag & drop / paste)
 

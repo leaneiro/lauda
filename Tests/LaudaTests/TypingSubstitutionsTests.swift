@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct TypingSubstitutionsTests {
     private func substitute(text: String, typing: String, at location: Int) -> (NSRange, String)? {

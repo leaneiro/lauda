@@ -3,8 +3,8 @@ import Foundation
 /// The editor's highlighting rules: where the Markdown marks are in the
 /// source, found with regular expressions while typing. How each mark looks
 /// is up to the app that shows it (`MarkdownHighlighter` on the Mac).
-enum MarkdownSyntax {
-    enum Mark {
+public enum MarkdownSyntax {
+    public enum Mark {
         case listMarker, blockquote, bold, italic, strikethrough, underline
         case linkText, linkDestination, heading, inlineCode
     }
@@ -33,7 +33,7 @@ enum MarkdownSyntax {
     private static let fenceLineRegex = regex(#"^[ \t]{0,3}(?:`{3,}|~{3,})"#)
 
     /// Calls `body` with every mark found in `range`, in the order of `rules`.
-    static func enumerateMarks(in text: NSString, range: NSRange, _ body: (Mark, NSRange) -> Void) {
+    public static func enumerateMarks(in text: NSString, range: NSRange, _ body: (Mark, NSRange) -> Void) {
         for rule in rules {
             rule.regex.enumerateMatches(in: text as String, range: range) { match, _, _ in
                 guard let match else { return }
@@ -48,7 +48,7 @@ enum MarkdownSyntax {
     /// odd number of backticks on its line, which is inside an inline span.
     /// Typing substitutions and marker pairing stay out of code, where `->`
     /// and `*` are usually meant as they are written.
-    static func isInsideCode(at location: Int, in text: NSString) -> Bool {
+    public static func isInsideCode(at location: Int, in text: NSString) -> Bool {
         for range in fencedBlockRanges(in: text) where NSLocationInRange(location, range) {
             return true
         }
@@ -66,7 +66,7 @@ enum MarkdownSyntax {
     /// to the end of the document (avoids the pathological backtracking a
     /// multiline regex has on documents with orphan fences). Also used by the
     /// editor to suppress typing substitutions inside code.
-    static func fencedBlockRanges(in text: NSString) -> [NSRange] {
+    public static func fencedBlockRanges(in text: NSString) -> [NSRange] {
         var ranges: [NSRange] = []
         var openLocation: Int?
         var location = 0

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct HTMLRendererTests {
     @Test func heading() {

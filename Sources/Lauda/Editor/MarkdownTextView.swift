@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import LaudaCore
 
 /// Plain-text markdown editor: NSTextView in a scroll view, with lightweight
 /// syntax highlighting and scroll-position reporting for preview sync.

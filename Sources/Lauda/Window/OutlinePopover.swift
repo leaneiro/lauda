@@ -1,4 +1,5 @@
 import SwiftUI
+import LaudaCore
 
 /// Where picking a heading in the outline takes the window: both panes
 /// scroll to its line, and the editor's caret moves there when the editor

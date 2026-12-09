@@ -2,6 +2,7 @@ import AppKit
 import Testing
 import WebKit
 @testable import Lauda
+@testable import LaudaCore
 
 /// The real preview page (template, stylesheet and script in its content
 /// world), loaded in an offscreen web view the way the app loads it, with

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct ExternalLinksTests {
     @Test(arguments: ["https://example.com/page", "http://example.com"])

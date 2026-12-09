@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct InlineFormattingTests {
     private func apply(_ edit: TextEdit, to text: NSString) -> String {

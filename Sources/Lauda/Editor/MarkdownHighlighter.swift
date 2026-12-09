@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Lightweight regex-based markdown highlighting for the editor pane.
 /// Skipped above a size threshold to keep typing responsive on huge files.

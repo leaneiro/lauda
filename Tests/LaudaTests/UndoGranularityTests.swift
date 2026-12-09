@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// Exercises the real Coordinator + NSTextView undo pipeline: typing goes
 /// through insertText (delegate callbacks included) with a runloop turn per

@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// What the editor pane shows as you write: the markers keep their place in
 /// the text and take the styling with them.

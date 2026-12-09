@@ -1,6 +1,7 @@
 import AppKit
 import WebKit
 import UniformTypeIdentifiers
+import LaudaCore
 
 /// Exports the rendered document: standalone HTML (written directly) or a
 /// paginated PDF (offscreen WKWebView + print operation with save-to-file).

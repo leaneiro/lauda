@@ -1,5 +1,6 @@
 import WebKit
 import UniformTypeIdentifiers
+import LaudaCore
 
 /// Serves relative image references (e.g. `![](./figura.png)`) to the preview
 /// from the document's folder, via a custom scheme. Scoped on purpose: only

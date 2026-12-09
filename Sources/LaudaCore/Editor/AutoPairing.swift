@@ -8,12 +8,12 @@ import Foundation
 /// Only a pair the editor typed is the editor's to take back: typing its
 /// closing character steps over it, and deleting into it empty removes both
 /// (see OpenPairs). What the writer typed stays as typed.
-enum AutoPairing {
+public enum AutoPairing {
     /// What a keystroke does instead of inserting its character.
-    struct Typing: Equatable {
-        var edit: TextEdit
+    public struct Typing: Equatable {
+        public var edit: TextEdit
         /// Where a pair the editor just typed opens, for OpenPairs.
-        var opensPairAt: Int?
+        public var opensPairAt: Int?
     }
 
     /// Opening characters and the ones that close them.
@@ -33,7 +33,7 @@ enum AutoPairing {
     /// inserting it. `composing` says `range` holds what an input method is
     /// still composing (an accent's dead key), which the typed character
     /// replaces; otherwise `range` is the selection.
-    static func typing(
+    public static func typing(
         _ typed: String,
         replacing range: NSRange,
         composing: Bool,
@@ -101,7 +101,7 @@ enum AutoPairing {
 
     /// Deleting the opening character of an empty pair the editor typed
     /// takes the closing one with it.
-    static func deletingBackward(selection: NSRange, openPair: OpenPairs.Pair?) -> TextEdit? {
+    public static func deletingBackward(selection: NSRange, openPair: OpenPairs.Pair?) -> TextEdit? {
         guard selection.length == 0, let pair = openPair,
               pair.opener == selection.location - 1, pair.closer == selection.location
         else { return nil }
@@ -124,21 +124,23 @@ enum AutoPairing {
 /// The pairs the editor typed that the caret hasn't left yet, innermost
 /// last. They move with the edits around them, and an edit that takes
 /// either of a pair's characters ends that pair.
-struct OpenPairs {
-    struct Pair: Equatable {
+public struct OpenPairs {
+    public struct Pair: Equatable {
         var opener: Int
         var closer: Int
     }
 
     private(set) var pairs: [Pair] = []
 
-    var innermost: Pair? { pairs.last }
+    public init() {}
 
-    mutating func opened(at location: Int) {
+    public var innermost: Pair? { pairs.last }
+
+    public mutating func opened(at location: Int) {
         pairs.append(Pair(opener: location, closer: location + 1))
     }
 
-    mutating func textWillChange(in range: NSRange, replacementLength: Int) {
+    public mutating func textWillChange(in range: NSRange, replacementLength: Int) {
         let shift = replacementLength - range.length
         pairs = pairs.compactMap { pair in
             if NSLocationInRange(pair.opener, range) || NSLocationInRange(pair.closer, range) {
@@ -151,11 +153,11 @@ struct OpenPairs {
         }
     }
 
-    mutating func selectionDidChange(to selection: NSRange) {
+    public mutating func selectionDidChange(to selection: NSRange) {
         pairs.removeAll { selection.location <= $0.opener || NSMaxRange(selection) > $0.closer }
     }
 
-    mutating func removeAll() {
+    public mutating func removeAll() {
         pairs.removeAll()
     }
 }

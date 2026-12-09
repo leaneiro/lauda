@@ -11,8 +11,8 @@ included:
 custom_rules:
   text_core_imports_no_ui:
     name: "The text core imports no UI framework"
-    message: "The text core imports Foundation, os and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
-    included: 'Sources/Lauda/([^/]+|Sync/[^/]+|Preview/(HTMLRenderer|CodeHighlighter|RawHTML|PreviewTemplate|PreviewResources)|Editor/(AutoPairing|InlineFormatting|ListContinuation|MarkdownSyntax))\.swift$'
+    message: "LaudaCore imports Foundation, os and swift-markdown only, so an iOS edition can share it (CONTRIBUTING.md, Boundaries)."
+    included: 'Sources/LaudaCore/'
     regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?(AppKit|Cocoa|SwiftUI|UIKit|WebKit)\b'
     severity: error
 
@@ -27,8 +27,8 @@ custom_rules:
   markdown_parser_in_renderer_and_outline:
     name: "Only the renderer and the outline parse Markdown"
     message: "swift-markdown is imported by HTMLRenderer and Outline only, so the preview, the outline and scroll sync read one tree (CONTRIBUTING.md, Boundaries)."
-    included: 'Sources/Lauda/'
-    excluded: 'Sources/Lauda/(Preview/HTMLRenderer|Outline)\.swift$'
+    included: 'Sources/'
+    excluded: 'Sources/LaudaCore/(Preview/HTMLRenderer|Outline)\.swift$'
     regex: '^[ \t]*(@\w+[ \t]+)*import[ \t]+(\w+[ \t]+)?Markdown\b'
     severity: error
 
@@ -44,7 +44,7 @@ custom_rules:
     name: "Only Log writes to the system log"
     message: "Log through Log (os.Logger, subsystem com.carneirolabs.lauda), and never with document text or file names (CONTRIBUTING.md, Settings and logs)."
     included: 'Sources/'
-    excluded: 'Sources/Lauda/Log\.swift$'
+    excluded: 'Sources/LaudaCore/Log\.swift$'
     regex: '\b(print|debugPrint|NSLog|os_log)[ \t]*\(|\bLogger[ \t]*\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     severity: error

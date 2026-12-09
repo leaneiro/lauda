@@ -2,16 +2,16 @@ import Foundation
 import Markdown
 
 /// A heading in the document outline.
-struct OutlineItem: Identifiable, Equatable {
-    let id: Int
-    let level: Int
-    let title: String
+public struct OutlineItem: Identifiable, Equatable {
+    public let id: Int
+    public let level: Int
+    public let title: String
     /// 0-based source line, the same numbering scroll sync uses.
-    let line: Int
+    public let line: Int
 }
 
-enum Outline {
-    static func items(in markdown: String) -> [OutlineItem] {
+public enum Outline {
+    public static func items(in markdown: String) -> [OutlineItem] {
         var collector = HeadingCollector()
         collector.visit(Document(parsing: markdown))
         return collector.items

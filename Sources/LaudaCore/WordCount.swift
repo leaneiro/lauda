@@ -4,8 +4,8 @@ import Foundation
 /// boundaries, so languages written without spaces between words (Japanese,
 /// Chinese) are counted by word too, and Markdown markers (#, -, **) don't
 /// count as words.
-enum WordCount {
-    static func count(in text: String) -> Int {
+public enum WordCount {
+    public static func count(in text: String) -> Int {
         var count = 0
         text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in
             count += 1
@@ -15,10 +15,10 @@ enum WordCount {
 }
 
 /// Estimated reading time for the status bar (~200 words per minute).
-enum ReadingTime {
+public enum ReadingTime {
     static let wordsPerMinute = 200
 
-    static func label(forWordCount wordCount: Int) -> String? {
+    public static func label(forWordCount wordCount: Int) -> String? {
         guard wordCount > 0 else { return nil }
         let minutes = Int((Double(wordCount) / Double(wordsPerMinute)).rounded())
         return minutes < 1 ? String(localized: "less than 1 min read") : String(localized: "~\(minutes) min read")

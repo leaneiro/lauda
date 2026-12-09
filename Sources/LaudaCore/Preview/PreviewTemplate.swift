@@ -1,6 +1,6 @@
 import Foundation
 
-enum PreviewTemplate {
+public enum PreviewTemplate {
     /// UI language, used as the page's lang (hyphenation, CJK font choice).
     static let languageTag = Bundle.main.preferredLocalizations.first ?? "en"
 
@@ -28,7 +28,7 @@ enum PreviewTemplate {
     /// The scheme the preview reads the document's own images through
     /// (`DocumentSchemeHandler` serves it), named here because the content
     /// policy below allows it.
-    static let documentScheme = "lauda-doc"
+    public static let documentScheme = "lauda-doc"
 
     /// Content Security Policy of the live preview. The document's raw HTML
     /// can't run script (tags, inline handlers, javascript: URLs) or open
@@ -55,7 +55,7 @@ enum PreviewTemplate {
 
     /// Page for the live preview. It carries no script of its own: `script`
     /// is injected into `PreviewWebView.contentWorld`.
-    static let html = """
+    public static let html = """
     <!DOCTYPE html>
     <html lang="\(PreviewTemplate.languageTag)">
     <head>
@@ -74,7 +74,7 @@ enum PreviewTemplate {
     /// The preview's script (Preview/preview.js). It runs in its own content
     /// world, so the document's raw HTML, which shares the page, can't see or
     /// replace it.
-    static let script = PreviewResources.text(named: "preview", extension: "js")
+    public static let script = PreviewResources.text(named: "preview", extension: "js")
 
     /// A number as CSS writes it: 18 where Swift would print 18.0, so the
     /// exported page reads the same from the Electron edition, whose numbers
@@ -85,7 +85,7 @@ enum PreviewTemplate {
 
     /// Self-contained document (no scripts) for HTML/PDF export, styled like
     /// the preview and honoring the user's preview font settings.
-    static func standalone(
+    public static func standalone(
         title: String,
         bodyHTML: String,
         fontFamily: String,
