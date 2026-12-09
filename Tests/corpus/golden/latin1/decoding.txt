@@ -1,3 +1,4 @@
+encoding: unsure, opens read-only
 bytes: 86
 characters: 86
 lines: 8

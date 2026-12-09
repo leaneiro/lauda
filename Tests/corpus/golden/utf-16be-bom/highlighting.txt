@@ -1,0 +1,4 @@
+styled runs: 3
+1:1 "# Notas da reunião" bold indigo
+5:1 "- " indigo
+6:1 "- " indigo

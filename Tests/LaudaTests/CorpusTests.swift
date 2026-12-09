@@ -18,16 +18,6 @@ struct CorpusTests {
         try Corpus.expectGolden(for: reading)
     }
 
-    @Test(.disabled("Waiting for a decision: a UTF-16 file with a byte order mark opens as Latin-1, NULs and all"))
-    func utf16WithAByteOrderMark() throws {
-        try Corpus.expectGoldens(of: "utf16le-bom.md", for: Corpus.Reader.allCases)
-    }
-
-    @Test(.disabled("Waiting for a decision: Windows-1252 punctuation opens as Latin-1 control characters"))
-    func windows1252() throws {
-        try Corpus.expectGoldens(of: "windows-1252.md", for: Corpus.Reader.allCases)
-    }
-
     @Test(.disabled("Waiting for a decision: YAML front matter reads as a heading in the outline and the preview"))
     func frontMatter() throws {
         try Corpus.expectGoldens(of: "homebrew-faq.md", for: [.words, .outline, .html, .anchors])
@@ -103,8 +93,6 @@ enum Corpus {
     /// Readings whose right output waits for a decision or a fix: each has
     /// a disabled test in CorpusTests that says which.
     private static let pending: [String: Set<Reader>] = [
-        "utf16le-bom.md": Set(Reader.allCases),
-        "windows-1252.md": Set(Reader.allCases),
         "homebrew-faq.md": [.words, .outline, .html, .anchors],
         "headings-edge.md": [.outline],
         "homebrew-manpage.md": [.outline],
@@ -132,7 +120,7 @@ enum Corpus {
 
     @MainActor static func expectGolden(for reading: Reading) throws {
         let data = try Data(contentsOf: files.appendingPathComponent(reading.file))
-        let actual = try output(of: reading.reader, for: data)
+        let actual = output(of: reading.reader, for: data)
         let stem = (reading.file as NSString).deletingPathExtension
         if let outputFolder {
             let folder = outputFolder.appendingPathComponent(stem, isDirectory: true)
@@ -164,9 +152,9 @@ enum Corpus {
 
     // MARK: - The readers
 
-    @MainActor static func output(of reader: Reader, for data: Data) throws -> String {
+    @MainActor static func output(of reader: Reader, for data: Data) -> String {
         guard reader != .decoding else { return decoding(data) }
-        let text = try MarkdownDocument.decode(data)
+        let text = TextEncoding.decode(data).text
         switch reader {
         case .decoding: return decoding(data)
         case .words: return words(text)
@@ -185,9 +173,11 @@ enum Corpus {
 
     /// What the document's text is made of once decoded, which is where a
     /// wrong encoding shows: control characters, replacement characters, or
-    /// letters that are not the ones written.
+    /// letters that are not the ones written. And the encoding it is saved
+    /// back in, or none when the file opens read-only (ENCODING-01).
     private static func decoding(_ data: Data) -> String {
-        guard let text = try? MarkdownDocument.decode(data) else { return "unreadable\n" }
+        let decoded = TextEncoding.decode(data)
+        let text = decoded.text
         let scalars = Array(text.unicodeScalars)
         let byteOrderMark = Unicode.Scalar(0xFEFF as UInt32)
         let replacement = Unicode.Scalar(0xFFFD as UInt32)
@@ -196,6 +186,7 @@ enum Corpus {
         var seen: Set<Unicode.Scalar> = []
         let nonASCII = scalars.filter { !$0.isASCII && seen.insert($0).inserted }.prefix(Self.nonASCIIShown)
         return [
+            "encoding: \(decoded.encoding.map { "\($0)" } ?? "unsure, opens read-only")",
             "bytes: \(data.count)",
             "characters: \(text.count)",
             "lines: \(SourceLines.count(in: text))",

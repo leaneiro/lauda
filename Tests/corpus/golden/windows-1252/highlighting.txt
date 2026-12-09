@@ -1,0 +1,4 @@
+styled runs: 3
+1:1 "# Orçamento" bold indigo
+5:1 "## Próximos passos" bold indigo
+7:1 "- " indigo

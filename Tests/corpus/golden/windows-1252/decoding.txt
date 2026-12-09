@@ -1,0 +1,8 @@
+encoding: unsure, opens read-only
+bytes: 117
+characters: 117
+lines: 8
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+00E7 ç, U+201C “, U+201D ”, U+2013 –, U+20AC €, U+2026 …, U+00F3 ó, U+2014 —, U+00E9 é

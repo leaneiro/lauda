@@ -1,0 +1,8 @@
+encoding: utf16LittleEndian
+bytes: 232
+characters: 115
+lines: 8
+byte order mark: none
+control characters: 0
+replacement characters: 0
+first non-ASCII: U+00F3 ó, U+00E3 ã, U+00E7 ç
