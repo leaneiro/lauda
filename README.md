@@ -71,12 +71,12 @@ iOS and needs Xcode itself, for its iOS SDK.
 ## Building
 
 ```bash
-make app     # builds build/Lauda.app (universal)
-make run     # builds and opens the app
-make dev     # debug build (swift build)
+make app       # builds build/Lauda.app (universal)
+make run       # builds and opens the app
+make dev       # debug build (swift build)
 make core-ios  # the text core (LaudaCore) built for iOS
-make dmg     # disk image for distribution
-make icon    # rebuilds the app icon from Resources/Icons
+make dmg       # disk image for distribution
+make icon      # rebuilds the app icon from Resources/Icons
 make clean
 ```
 
