@@ -75,8 +75,13 @@ final class AuditStage {
     var window: NSWindow? { workspace.window }
 
     func open(_ name: String, text: String) throws -> MarkdownDocument {
+        try open(name, data: Data(text.utf8))
+    }
+
+    /// A file of exactly these bytes, as one in another encoding is.
+    func open(_ name: String, data: Data) throws -> MarkdownDocument {
         let url = folder.appendingPathComponent(name)
-        try Data(text.utf8).write(to: url)
+        try data.write(to: url)
         let document = try MarkdownDocument(contentsOf: url, ofType: "net.daringfireball.markdown")
         show(document)
         return document
@@ -219,7 +224,7 @@ final class AuditStage {
         }
     }
 
-    private static func views<Kind: NSView>(under view: NSView?, as kind: Kind.Type) -> [Kind] {
+    static func views<Kind: NSView>(under view: NSView?, as kind: Kind.Type) -> [Kind] {
         guard let view else { return [] }
         return ((view as? Kind).map { [$0] } ?? []) + view.subviews.flatMap { views(under: $0, as: kind) }
     }

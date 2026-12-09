@@ -42,6 +42,11 @@ final class MarkdownDocument: NSDocument {
     /// there as anywhere else, and typing would go on saving into the
     /// Trash; so the text takes no edits until the file is put back.
     private(set) var isInTrash = false
+    /// The encoding the file was read in with certainty, which saving
+    /// writes it back in (ENCODING-01.2). Nil when Lauda isn't sure of it:
+    /// the text takes no edits and nothing is written over the file
+    /// (ENCODING-01.3, ENCODING-01.6).
+    private(set) var encoding: TextEncoding? = .utf8
     /// What Revert to Saved brings back: the text as the file was opened, or
     /// as it was last saved with Save, as in the Electron edition.
     @ObservationIgnored private var revertText: String?
@@ -96,49 +101,61 @@ final class MarkdownDocument: NSDocument {
 
     override class var autosavesInPlace: Bool { true }
 
+    /// Why the text takes no edits now, when it takes none.
+    enum Lock {
+        /// The file is in the Trash (TRASH-01).
+        case inTrash
+        /// Lauda isn't sure of the file's encoding (ENCODING-01.3).
+        case unsureOfEncoding
+    }
+
+    /// The Trash first, as for any file: put back, a file Lauda isn't sure
+    /// of is locked again for its encoding (ENCODING-01.6).
+    var lock: Lock? {
+        if isInTrash { return .inTrash }
+        return encoding == nil ? .unsureOfEncoding : nil
+    }
+
     /// Gives the keyboard to the pane that types or scrolls in `mode`;
     /// false while that pane doesn't exist yet.
     func takeKeyboard(in mode: ViewMode) -> Bool {
-        // In the Trash the panes take nothing, the keyboard included: done,
-        // with nothing to wait for.
-        guard !isInTrash else { return true }
+        // Locked, the panes take nothing, the keyboard included: done, with
+        // nothing to wait for.
+        guard lock == nil else { return true }
         return mode == .previewOnly ? previewActions.focus() : editorActions.focus()
     }
 
     // MARK: - Reading and writing
 
-    /// Strict UTF-8 with Latin-1 fallback — never lossy, so a save can't
-    /// silently corrupt a file that came in another encoding.
-    static func decode(_ data: Data) throws -> String {
-        if let utf8 = String(data: data, encoding: .utf8) {
-            return utf8
-        }
-        if let latin1 = String(data: data, encoding: .isoLatin1) {
-            Log.documents.notice("Opened a file that isn't valid UTF-8 as Latin-1")
-            return latin1
-        }
-        throw CocoaError(.fileReadInapplicableStringEncoding)
-    }
-
+    /// Every read decides again whether the text takes edits: another app
+    /// may have written the file in another encoding since.
     override func read(from data: Data, ofType typeName: String) throws {
-        let decoded = try Self.decode(data)
-        text = decoded
-        savedText = decoded
+        let decoded = TextEncoding.decode(data)
+        if decoded.encoding == nil {
+            Log.documents.notice("Opened a file read-only: its encoding is uncertain")
+        }
+        text = decoded.text
+        savedText = decoded.text
+        encoding = decoded.encoding
         // The first read is the opening; later ones bring in another app's
         // changes, which a revert takes back as well.
         if revertText == nil {
-            revertText = decoded
+            revertText = decoded.text
         }
     }
 
+    /// The text in the encoding the file came in. A document Lauda isn't
+    /// sure of is never saved over its file (see save), so what this
+    /// writes for it goes somewhere new, as Duplicate's copy does: in
+    /// UTF-8, which the copy reads back with certainty (ENCODING-01.10).
     override func data(ofType typeName: String) throws -> Data {
-        Data(text.utf8)
+        (encoding ?? .utf8).encode(text)
     }
 
     /// What typing does: the text changes and the document knows it did,
     /// which marks it edited and schedules the autosave.
     func edit(_ newText: String) {
-        guard newText != text, !isInTrash else { return }
+        guard newText != text, lock == nil else { return }
         text = newText
         updateChangeCount(.changeDone)
     }
@@ -155,8 +172,10 @@ final class MarkdownDocument: NSDocument {
         // Saving somewhere else (Save As, Duplicate) is a way out and goes on.
         // Nor into the file while the reader is being asked which text to
         // keep (see readAgainAfterPutBack): a save then, the autosave's or
-        // Save's, would answer for them.
-        guard !Trash.contains(url), !(asksWhichTextToKeep && url == fileURL) else {
+        // Save's, would answer for them. Nor ever over a file Lauda isn't
+        // sure of (ENCODING-01.6).
+        let keepsTheFile = url == fileURL && (asksWhichTextToKeep || encoding == nil)
+        guard !Trash.contains(url), !keepsTheFile else {
             completionHandler(nil)
             return
         }
@@ -276,9 +295,9 @@ final class MarkdownDocument: NSDocument {
         }
     }
 
-    /// What the Find commands reach: nothing while the file is in the
-    /// Trash, where the bar would open under the notice, with the keyboard.
-    var findSessionInReach: FindSession? { isInTrash ? nil : findSession }
+    /// What the Find commands reach: nothing while the text is locked,
+    /// when the bar would open under the notice, with the keyboard.
+    var findSessionInReach: FindSession? { lock == nil ? findSession : nil }
 
     /// Out of the Trash, put back by the Finder or moved anywhere else: the
     /// file may have changed while it was there, so the text is read from it
@@ -296,7 +315,11 @@ final class MarkdownDocument: NSDocument {
             do {
                 // A file that can't be read can't be compared: nothing is
                 // saved now and the edits stay, for the next save to take.
-                guard try Self.decode(Data(contentsOf: fileURL)) != self.savedText else {
+                // Nor is a file in another encoding the one saved, whatever
+                // its text: rewritten in one Lauda isn't sure of, it is not
+                // to be saved over without asking (ENCODING-01.6).
+                let onDisk = TextEncoding.decode(try Data(contentsOf: fileURL))
+                guard onDisk.text != self.savedText || onDisk.encoding != self.encoding else {
                     self.saveKeptEdits()
                     return
                 }
@@ -489,7 +512,7 @@ final class MarkdownDocument: NSDocument {
     /// window of its own can't enter: it found no window to show, and the
     /// old versions it opened came up as tabs.
     override func revertToSaved(_ sender: Any?) {
-        guard fileURL != nil, !isInTrash, let revertText, revertText != text, let window = windowForSheet else { return }
+        guard fileURL != nil, lock == nil, let revertText, revertText != text, let window = windowForSheet else { return }
         let alert = NSAlert()
         alert.messageText = String(localized: "Revert to the last saved version of “\(title)”?")
         alert.informativeText = String(localized: "Your current changes will be lost.")

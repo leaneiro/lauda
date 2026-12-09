@@ -19,8 +19,8 @@ struct EditorPanes: View {
     let editorActions: EditorActions
     let previewActions: PreviewActions
     let previewWidth: PreviewWidth
-    /// False while the file is in the Trash: neither pane takes the
-    /// pointer or the keyboard, and the editor takes no edits.
+    /// False while the document is locked (MarkdownDocument.Lock): neither
+    /// pane takes the pointer or the keyboard, and the editor takes no edits.
     var isEditable = true
     /// False for a document behind another tab: nobody sees its panes
     /// change, so they change at once.

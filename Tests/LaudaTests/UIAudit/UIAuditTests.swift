@@ -115,5 +115,16 @@ struct UIAuditTests {
         stage.resize(to: size)
         workspace.select(many[9])
         await stage.capture("17-twenty-tabs-one-in-the-middle-in-front")
+
+        // A file in Windows-1252, which Lauda isn't sure of: it opens
+        // read-only, under a notice shaped as the Trash's (ENCODING-01.3).
+        for document in many {
+            document.close()
+        }
+        _ = try stage.open("windows-1252.md", data: try Data(contentsOf: Corpus.files.appendingPathComponent("windows-1252.md")))
+        await stage.capture("18-file-opens-read-only")
+
+        notes.close()
+        await stage.capture("19-file-opens-read-only-alone")
     }
 }

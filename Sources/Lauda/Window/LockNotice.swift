@@ -1,11 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// Over a document whose file is in the Trash: the text fades into the
-/// background, as a tab not showing does, and a card in front says why it
-/// takes no edits. It stays until the file is put back; the rest of the
-/// window (the tabs, the menus, other documents) goes on as usual.
-struct TrashNotice: View {
+/// Over a document whose text takes no edits (MarkdownDocument.Lock): the
+/// text fades into the background, as a tab not showing does, and a card in
+/// front says why. It stays as long as the lock; the rest of the window (the
+/// tabs, the menus, other documents) goes on as usual. A file Lauda isn't
+/// sure of has the Trash's notice with its own words and no button, so the
+/// two look alike (ENCODING-01.3).
+struct LockNotice: View {
+    let lock: MarkdownDocument.Lock
     let fileURL: URL?
 
     var body: some View {
@@ -22,16 +25,16 @@ struct TrashNotice: View {
 
     private var card: some View {
         VStack(spacing: 6) {
-            Image(systemName: "trash")
+            Image(systemName: words.symbol)
                 .font(.system(size: 26, weight: .regular))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 6)
-            Text("This file is in the Trash")
+            Text(words.title)
                 .font(.headline)
-            Text("Put it back to keep editing.")
+            Text(words.detail)
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            if let fileURL {
+            if lock == .inTrash, let fileURL {
                 Button("Show in Trash") {
                     NSWorkspace.shared.activateFileViewerSelecting([fileURL])
                 }
@@ -44,6 +47,15 @@ struct TrashNotice: View {
         .padding(.vertical, 28)
         .modifier(NoticeCard())
         .accessibilityElement(children: .contain)
+    }
+
+    private var words: (symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey) {
+        switch lock {
+        case .inTrash:
+            ("trash", "This file is in the Trash", "Put it back to keep editing.")
+        case .unsureOfEncoding:
+            ("lock.doc", "This file opens read-only", "Lauda isn't sure of the text encoding. Duplicate the file to edit a copy.")
+        }
     }
 }
 

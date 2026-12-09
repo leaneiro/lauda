@@ -1,6 +1,17 @@
 import SwiftUI
 import WebKit
 
+/// The preview's web view, which takes no keyboard while its document is
+/// locked. A document that opens locked in a window of its own would
+/// otherwise have it: AppKit handed it to the first view that takes it, the
+/// editor taking none (measured with a file Lauda isn't sure of, which
+/// opens locked, ENCODING-01.3).
+final class PreviewPageView: WKWebView {
+    var takesKeyboard = true
+
+    override var acceptsFirstResponder: Bool { takesKeyboard && super.acceptsFirstResponder }
+}
+
 /// Rendered-markdown preview: a WKWebView loaded once with a styled template,
 /// then updated in place via JS (no flicker, scroll preserved). Markdown is
 /// parsed off the main thread, one render at a time (renderNextIfIdle).
@@ -14,7 +25,8 @@ struct PreviewWebView: NSViewRepresentable {
     @Binding var scrollable: Bool
     let contentWidthRem: Double
     let actions: PreviewActions
-    /// False while the file is in the Trash: the page takes no pointer.
+    /// False while the document is locked (MarkdownDocument.Lock): the page
+    /// takes neither the pointer nor the keyboard.
     var isInteractive = true
 
     @AppStorage(AppSettings.previewFontName) private var fontName: String
@@ -34,7 +46,7 @@ struct PreviewWebView: NSViewRepresentable {
     /// than fits in it.
     static let messageNames = ["previewScrolled", "previewScrollable"]
 
-    func makeNSView(context: Context) -> WKWebView {
+    func makeNSView(context: Context) -> PreviewPageView {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
         let controller = configuration.userContentController
@@ -48,7 +60,7 @@ struct PreviewWebView: NSViewRepresentable {
             controller.add(context.coordinator, contentWorld: Self.contentWorld, name: name)
         }
 
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = PreviewPageView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.underPageBackgroundColor = .textBackgroundColor
         webView.allowsMagnification = true
@@ -61,8 +73,9 @@ struct PreviewWebView: NSViewRepresentable {
         return webView
     }
 
-    func updateNSView(_ webView: WKWebView, context: Context) {
+    func updateNSView(_ webView: PreviewPageView, context: Context) {
         let coordinator = context.coordinator
+        webView.takesKeyboard = isInteractive
         coordinator.parent = self
         actions.coordinator = coordinator
         coordinator.schemeHandler.baseDirectory = baseURL
@@ -74,7 +87,7 @@ struct PreviewWebView: NSViewRepresentable {
         coordinator.syncScroll(scrollSync)
     }
 
-    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
+    static func dismantleNSView(_ webView: PreviewPageView, coordinator: Coordinator) {
         for name in Self.messageNames {
             webView.configuration.userContentController.removeScriptMessageHandler(
                 forName: name, contentWorld: Self.contentWorld)

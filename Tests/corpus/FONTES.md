@@ -32,8 +32,10 @@ All under this repository's MIT license.
 | `empty.md` | no bytes at all |
 | `utf8-bom.md` | UTF-8 with a byte order mark before the first heading |
 | `utf16le-bom.md` | UTF-16 little endian with a byte order mark, as Windows editors save |
+| `utf-16be-bom.md` | UTF-16 big endian with a byte order mark. From the Electron edition's corpus (`test/corpus/encodings`), same author and license |
+| `utf-8-bad-byte.md` | UTF-8 accents around one byte UTF-8 never has (0xFF). From the Electron edition's corpus (`test/corpus/encodings`), same author and license |
 | `windows-1252.md` | Windows-1252 curly quotes, dashes, an ellipsis and the euro sign, bytes Latin-1 reads as control characters |
-| `latin1.md` | ISO-8859-1 accents, which the app reads when the file is not UTF-8 |
+| `latin1.md` | ISO-8859-1 accents, which the app reads as Windows-1252, read-only |
 | `crlf-windows.md` | Windows line endings through headings, lists and a code block |
 | `raw-html-blank-lines.md` | HTML blocks a blank line splits: a div, details, a comment, a table |
 | `cjk-emoji-combining.md` | Japanese, Chinese and Arabic, emoji sequences, and combining marks after `*`, `<` and `&` |

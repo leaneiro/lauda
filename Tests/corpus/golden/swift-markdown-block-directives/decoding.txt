@@ -1,3 +1,4 @@
+encoding: utf8
 bytes: 4456
 characters: 4399
 lines: 159
