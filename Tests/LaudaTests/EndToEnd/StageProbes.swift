@@ -2,9 +2,10 @@ import AppKit
 import Testing
 @testable import Lauda
 
-/// What the end-to-end tests ask the stage's window: the editor in front,
-/// the ones that take no text, who has the keyboard, and a key pressed as
-/// the keyboard sends it.
+/// What the end-to-end tests do with the stage: set it up around one open
+/// file and take it down, ask its window for the editor in front, the ones
+/// that take no text and who has the keyboard, press a key as the keyboard
+/// sends it, and duplicate a document as AppKit does.
 extension AuditStage {
     /// Runs `body` with a file of these bytes open in a stage of its own,
     /// in split view, and takes the stage down whatever happens in it: a

@@ -60,8 +60,9 @@ struct EncodingDocumentTests {
         #expect(!document.isDocumentEdited)
     }
 
-    /// Not the Rule's: the find bar would open under the notice, as it
-    /// would for a file in the Trash.
+    /// Not the Rule's, which keeps all but editing (ENCODING-01.7): a choice
+    /// that waits for a decision, made as in the Trash, where the find bar
+    /// would open under the notice.
     @Test("a file not read with certainty keeps Find out of reach, as a file in the Trash does") func findIsOutOfReach() throws {
         let document = try document(reading: try corpus("windows-1252.md"))
 
