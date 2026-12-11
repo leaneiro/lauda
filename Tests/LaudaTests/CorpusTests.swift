@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// The corpus (Tests/corpus): real Markdown under open licenses and the edge
 /// cases real files have, each read by everything that reads a document

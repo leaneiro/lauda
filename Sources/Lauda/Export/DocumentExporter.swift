@@ -1,6 +1,7 @@
 import AppKit
 import WebKit
 import UniformTypeIdentifiers
+import LaudaCore
 
 /// Exports the rendered document: standalone HTML (written directly) or a
 /// paginated PDF (offscreen WKWebView + print operation with save-to-file).
@@ -100,7 +101,7 @@ final class DocumentExporter: NSObject, WKNavigationDelegate {
     private func start(html: String, baseDirectory: URL?) {
         schemeHandler.baseDirectory = baseDirectory
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
 
         // Offscreen view sized roughly like an A4 page at 96dpi.
         let webView = WKWebView(

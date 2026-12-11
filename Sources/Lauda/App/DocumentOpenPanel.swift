@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// File > Open. App-modal on purpose: a panel that isn't modal slips behind
 /// the window at the first click and is then hard to find again.

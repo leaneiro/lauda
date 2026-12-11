@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Brings images into the document's folder so they can be referenced with
 /// relative markdown paths (which the preview and exports already resolve).

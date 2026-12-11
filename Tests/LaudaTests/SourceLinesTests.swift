@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Lauda
+@testable import LaudaCore
 
 struct SourceLinesTests {
     @Test(arguments: [("", 1), ("a", 1), ("a\nb", 2), ("a\nb\n", 3)])

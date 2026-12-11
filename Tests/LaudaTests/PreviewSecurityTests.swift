@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct PreviewSecurityTests {
     // MARK: - Links
@@ -71,7 +72,7 @@ struct PreviewSecurityTests {
 
     @Test func previewPageStillShowsImagesFromEverywhere() {
         let policy = PreviewTemplate.previewContentSecurityPolicy
-        #expect(policy.contains("img-src \(DocumentSchemeHandler.scheme): data: https: http:"), "\(policy)")
+        #expect(policy.contains("img-src \(PreviewTemplate.documentScheme): data: https: http:"), "\(policy)")
     }
 
     @Test func exportedDocumentBlocksScripts() {
@@ -86,7 +87,7 @@ struct PreviewSecurityTests {
 
     private func resolve(_ path: String, in folder: URL) -> URL? {
         DocumentSchemeHandler.resolveTarget(
-            for: URL(string: "\(DocumentSchemeHandler.scheme):///\(path)")!,
+            for: URL(string: "\(PreviewTemplate.documentScheme):///\(path)")!,
             baseDirectory: folder
         )
     }
