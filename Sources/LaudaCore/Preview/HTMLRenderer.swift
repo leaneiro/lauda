@@ -340,3 +340,11 @@ private extension Markdown.Table.Row {
         children.compactMap { $0 as? Markdown.Table.Cell }
     }
 }
+
+extension Document {
+    /// The document as its page reads it, without the front matter. The
+    /// outline parses through here too, so both read the same tree.
+    init(parsingWithoutFrontMatter markdown: String) {
+        self.init(parsing: FrontMatter.hidden(in: markdown))
+    }
+}

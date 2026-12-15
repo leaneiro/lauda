@@ -1,5 +1,4 @@
 import Foundation
-import Markdown
 
 /// YAML front matter: the metadata block between `---` lines that opens a
 /// file for Jekyll, Hugo or Pandoc. It is never part of the published page,
@@ -57,12 +56,5 @@ enum FrontMatter {
 
     private static func isSpaceOrTab(_ character: Character) -> Bool {
         character == " " || character == "\t"
-    }
-}
-
-extension Document {
-    /// The document as its page reads it, without the front matter.
-    init(parsingWithoutFrontMatter markdown: String) {
-        self.init(parsing: FrontMatter.hidden(in: markdown))
     }
 }
