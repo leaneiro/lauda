@@ -209,17 +209,28 @@ final class AuditStage {
     /// Off screen WebKit takes a page for hidden and soon stops drawing it.
     /// A tab that just opened has no page yet when it is shown: SwiftUI
     /// makes it at the next layout, so the pages are kept drawing only past
-    /// the wait for the layout. Before that, the page of a tab just opened
-    /// came out blank in some runs and written in others (screens 05 and
-    /// 18). Each page in view is then waited on until it has loaded and
-    /// drawn a frame.
+    /// the wait for the layout. Kept drawing before that wait, the page of
+    /// a tab just opened came out blank in some runs and written in others
+    /// (screens 05 and 18).
+    ///
+    /// The window then says its occlusion changed, since WebKit reads the
+    /// switch only when it next asks whether a page is in view. Measured
+    /// with the page of a tab that had just opened, in a window off screen
+    /// for 4 s: with the switch alone, none of three drew a frame in 3 s;
+    /// after the window's notice, all three did at once. The notice is
+    /// posted here, in the audit's own folder, because Scripts/ui-audit.sh
+    /// lays only that folder over the baseline's code.
+    ///
+    /// Each page in view is then waited on until it has loaded and drawn a
+    /// frame.
     private func waitForPagesToDraw(in window: NSWindow) async {
         for page in pages(in: window) {
             page.keepRunningOffscreen()
         }
+        NotificationCenter.default.post(name: NSWindow.didChangeOcclusionStateNotification, object: window)
         _ = await wait(upTo: 5) { !self.pages(in: window).contains(where: \.isLoading) }
         for page in pages(in: window) where !page.isHiddenOrHasHiddenAncestor {
-            if await !hasDrawnAFrame(page) {
+            if await !waitForAFrame(on: page) {
                 note("a preview never drew a frame")
             }
         }
@@ -228,10 +239,12 @@ final class AuditStage {
     /// The second of two animation frames runs only once the first update,
     /// which lays out and paints what the page holds, has been handed on.
     /// A page WebKit holds for hidden runs none.
-    private func hasDrawnAFrame(_ page: WKWebView) async -> Bool {
+    private func waitForAFrame(on page: WKWebView) async -> Bool {
         var drawn = false
         page.callAsyncJavaScript(Self.twoFrames, arguments: [:], in: nil, in: .defaultClient) { result in
-            drawn = (try? result.get()) as? Bool == true
+            if case .success = result {
+                drawn = true
+            }
         }
         return await wait(upTo: 5) { drawn }
     }
