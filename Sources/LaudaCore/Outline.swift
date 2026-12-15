@@ -13,7 +13,7 @@ public struct OutlineItem: Identifiable, Equatable, Sendable {
 public enum Outline {
     public static func items(in markdown: String) -> [OutlineItem] {
         var collector = HeadingCollector()
-        collector.visit(Document(parsing: markdown))
+        collector.visit(Document(parsingWithoutFrontMatter: markdown))
         return collector.items
     }
 
