@@ -6,8 +6,7 @@ struct WindowExporter {
     /// Read when an export starts, so it gets the text as it is right then.
     let markdown: () -> String
     let fileURL: URL?
-    /// Read when an export starts too. The workspace fills it in when it
-    /// makes its window.
+    /// Read when an export starts too.
     let window: WindowReference
 
     /// The name the save panel suggests: the document's, or "Untitled".
