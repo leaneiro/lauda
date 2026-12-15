@@ -65,16 +65,18 @@ Building needs Xcode 26 or later, or the matching Command Line Tools: the
 toolbar's Liquid Glass comes from the macOS 26 SDK. The app itself still
 runs on macOS 14.
 Xcode's `xcstringstool` compiles the translations; without it the app
-still builds, in English only.
+still builds, in English only. `make core-ios` builds the text core for
+iOS and needs Xcode itself, for its iOS SDK.
 
 ## Building
 
 ```bash
-make app     # builds build/Lauda.app (universal)
-make run     # builds and opens the app
-make dev     # debug build (swift build)
-make dmg     # disk image for distribution
-make icon    # rebuilds the app icon from Resources/Icons
+make app       # builds build/Lauda.app (universal)
+make run       # builds and opens the app
+make dev       # debug build (swift build)
+make core-ios  # the text core (LaudaCore) built for iOS
+make dmg       # disk image for distribution
+make icon      # rebuilds the app icon from Resources/Icons
 make clean
 ```
 
@@ -88,17 +90,21 @@ hoc. You can also open the folder in Xcode and run the `Lauda` target.
 ## Project layout
 
 ```
-Sources/Lauda/
+Sources/Lauda/               # the Mac app
   App/                       # app entry, menus, menu-to-window bridges
   Workspace/                 # the one window: its tabs and each document's panes
-  Window/                    # document view: split view, toolbar, find bar
+  Window/                    # document view: split view, toolbar, outline, find bar
   Document/                  # Markdown document, recent files, welcome guide
-  Editor/                    # NSTextView editor: highlighting, lists, formatting, find, images
-  Preview/                   # WKWebView, HTML renderer, preview.css and preview.js
-  Sync/                      # scroll position shared by the two panes
+  Editor/                    # NSTextView editor: highlighting colours, find, images
+  Preview/                   # WKWebView and the document's images
   Export/                    # HTML and PDF export
   Settings/                  # settings model and Settings window
+Sources/LaudaCore/           # the text core, a library shared with an iOS edition
+  Editor/                    # typing rules (lists, pairs, formatting), highlighting rules
+  Preview/                   # HTML renderer, preview.css and preview.js
+  Sync/                      # scroll position shared by the two panes
   Outline.swift              # document outline
+  TextEncoding.swift         # a file's bytes to text and back
 Resources/                   # string catalogs, welcome guides, icons
 Support/Info.plist           # document types and bundle metadata
 Scripts/                     # .app, DMG and icon builds
@@ -116,4 +122,4 @@ Lauda is released under the MIT License. See [LICENSE](LICENSE).
 
 The preview embeds a small subset of [Newsreader](https://github.com/productiontype/Newsreader),
 used for the app's name, under the SIL Open Font License 1.1
-(`Sources/Lauda/Preview/Newsreader-OFL.txt`).
+(`Sources/LaudaCore/Preview/Newsreader-OFL.txt`).

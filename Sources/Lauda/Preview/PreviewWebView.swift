@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import LaudaCore
 
 /// The preview's web view, which takes no keyboard while its document is
 /// locked. A document that opens locked in a window of its own would
@@ -48,7 +49,7 @@ struct PreviewWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> PreviewPageView {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
         let controller = configuration.userContentController
         controller.addUserScript(WKUserScript(
             source: PreviewTemplate.script,

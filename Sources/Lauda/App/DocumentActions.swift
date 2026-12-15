@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import LaudaCore
 
 /// Bridges menu commands and the find bar to a document's editor pane.
 final class EditorActions: EditorFinding {

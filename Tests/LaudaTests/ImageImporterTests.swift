@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// Main actor throughout: the paste and coordinator cases drive AppKit
 /// views. Each test gets its own folder and its own named pasteboard, so

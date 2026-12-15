@@ -1,7 +1,7 @@
 import Foundation
 
 /// Pure logic for continuing/indenting markdown lists while typing.
-enum ListContinuation {
+public enum ListContinuation {
     struct LineInfo {
         /// UTF-16 length of the full list prefix (indent + marker + spaces + task box).
         let prefixLength: Int
@@ -30,7 +30,7 @@ enum ListContinuation {
     }
 
     /// What Tab or Shift-Tab does on a list line.
-    enum IndentOutcome: Equatable {
+    public enum IndentOutcome: Equatable, Sendable {
         /// Not a list line: the key does whatever it does elsewhere.
         case notAList
         /// A list line already at the left edge: the key is spoken for, and
@@ -49,7 +49,7 @@ enum ListContinuation {
 
     /// What Return does on a list line: nothing, so the newline is inserted
     /// as usual, or the edit that ends or continues the list.
-    static func newlineEdit(in text: NSString, selection: NSRange) -> TextEdit? {
+    public static func newlineEdit(in text: NSString, selection: NSRange) -> TextEdit? {
         guard selection.length == 0 else { return nil }
         let (lineRange, lineText) = line(in: text, at: selection.location)
         switch newlineAction(forLine: lineText, caretOffset: selection.location - lineRange.location) {
@@ -73,7 +73,7 @@ enum ListContinuation {
     /// One step of indent added or taken off a list line, the step being the
     /// width of its own marker so nested items line up under it. Only from
     /// inside the prefix: further along the line, Tab is a tab.
-    static func indent(in text: NSString, selection: NSRange, outdent: Bool) -> IndentOutcome {
+    public static func indent(in text: NSString, selection: NSRange, outdent: Bool) -> IndentOutcome {
         let (lineRange, lineText) = line(in: text, at: selection.location)
         guard let info = lineInfo(forLine: lineText),
               selection.location - lineRange.location <= info.prefixLength
@@ -140,7 +140,7 @@ enum ListContinuation {
 }
 
 /// Notion-style typing substitutions (e.g. `->` becomes `→` as you type).
-enum TypingSubstitutions {
+public enum TypingSubstitutions {
     private static let pairs: [(prior: String, typed: String, result: String)] = [
         ("-", ">", "→"),
         ("<", "-", "←"),
@@ -148,7 +148,7 @@ enum TypingSubstitutions {
 
     /// If typing `replacement` into `affectedRange` completes a known pair,
     /// returns the wider range to replace and the substituted string.
-    static func substitution(
+    public static func substitution(
         in text: NSString,
         affectedRange: NSRange,
         replacement: String

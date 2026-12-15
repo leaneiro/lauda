@@ -95,8 +95,9 @@ System Settings → General → Language & Region → Applications.
 Lauda is a plain SwiftPM package, with no Xcode project. `make run`
 builds and opens the app, `swift test` runs the unit tests, and
 `Scripts/lint.sh` runs the linters. For every pull request, CI builds the
-package, runs the tests, lints and assembles the universal app bundle on
-Apple silicon, then builds and tests again on an Intel Mac. Tests run in
+package and the text core for iOS (`make core-ios`), runs the tests, lints
+and assembles the universal app bundle on Apple silicon, then builds and
+tests again on an Intel Mac. Tests run in
 parallel, so when the Intel job crashes, the last test its log lists is
 not necessarily the one that crashed: look for a suite that started and
 never finished, and see `Tests/LaudaTests/TestMachine.swift` for what
@@ -115,48 +116,56 @@ for example `fix(preview): …` or `feat(editor): …`.
 
 ### Architecture
 
-The app is one executable target, `Lauda`, in `Sources/Lauda`, tested by
-`Tests/LaudaTests`. Its folders follow the parts of the window.
+The package has two targets, both tested by `Tests/LaudaTests`.
+`LaudaCore`, in `Sources/LaudaCore`, is the text core: a library, built
+for macOS and iOS, that turns text into text, HTML or numbers, so an iOS
+edition can share it. `Lauda`, in `Sources/Lauda`, is the Mac app, an
+executable that imports the core. The core is public only where the app
+uses it, and tests reach the rest with `@testable import LaudaCore`. In
+both, the folders follow the parts of the window.
 
 #### Where things live
+
+The Mac app, `Sources/Lauda`:
 
 | Folder | What goes in | What stays out |
 |---|---|---|
 | `App/` | the app's start (`LaudaApp`, `AppDelegate`), the menus and the commands they call, the Open panel | what one document does with its file |
 | `Document/` | `MarkdownDocument`: reading, saving, locking its text while the file is in the Trash or in an encoding Lauda isn't sure of, and following its file when it moves, is renamed or goes to the Trash. What is remembered between launches (`OpenSession`, `RecentDocuments`, `Bookmarks`) and the welcome guide | views |
 | `Workspace/` | the one window and its tabs: `Workspace`, each document's panes (`DocumentStack`), the tab strip | what is drawn around the panes |
-| `Window/` | the views around the panes: toolbar, find bar, status bar, divider, the notice over a locked document | the panes themselves |
-| `Editor/` | the editor (`MarkdownTextView`, an `NSTextView` on TextKit 1), its highlighting, the typing rules (pairs, lists, inline formatting) and images dropped or pasted | anything of the preview |
-| `Preview/` | the renderer (`HTMLRenderer`, `CodeHighlighter`, `RawHTML`), the page (`PreviewTemplate`, `preview.css`, `preview.js`) and the `WKWebView` that shows it and serves the document's images | anything of the editor |
-| `Sync/` | the source line arithmetic both panes scroll by | views |
+| `Window/` | the views around the panes: toolbar and the outline's popover, find bar, status bar, divider, the notice over a locked document | the panes themselves |
+| `Editor/` | the editor (`MarkdownTextView`, an `NSTextView` on TextKit 1), the colours and fonts of its highlighting (`MarkdownHighlighter`) and images dropped or pasted | anything of the preview, and rules that need no AppKit, which are the core's |
+| `Preview/` | the `WKWebView` that shows the page (`PreviewWebView`) and serves the document's images (`DocumentSchemeHandler`) | the renderer and the page, which are the core's |
 | `Export/` | HTML and PDF export, rendered and styled as the preview is, with the save panel as a sheet on the window | a renderer of its own |
 | `Settings/` | every stored setting (`AppSettings`) and the Settings window | state that is not a setting |
-| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy`, `TextEncoding` (a file's bytes to text and back) | views, except the outline's popover for now |
+
+The text core, `Sources/LaudaCore`:
+
+| Folder | What goes in | What stays out |
+|---|---|---|
+| `Editor/` | the typing rules (`AutoPairing`, `InlineFormatting`, `ListContinuation`) and where the highlighting's marks are (`MarkdownSyntax`) | how a mark looks, which is each app's |
+| `Preview/` | the renderer (`HTMLRenderer`, `CodeHighlighter`, `RawHTML`) and the page (`PreviewTemplate`, `preview.css`, `preview.js`, the wordmark font), with `PreviewResources` to read those files | the view that shows the page |
+| `Sync/` | the source line arithmetic both panes scroll by | views |
+| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy`, `TextEncoding` (a file's bytes to text and back) | views |
 
 #### Boundaries
 
-Each one is a rule in `.swiftlint.yml`:
+Each one is a rule in `.swiftlint.yml`, and the first is also the
+compiler's:
 
-- **The text core imports no UI framework.** `Sync/`, the files at the
-  top of `Sources/Lauda`, the renderer in `Preview/` (`HTMLRenderer`,
-  `CodeHighlighter`, `RawHTML`, `PreviewTemplate`, `PreviewResources`)
-  and the typing rules in `Editor/` (`AutoPairing`, `InlineFormatting`,
-  `ListContinuation`) import Foundation, `os` and swift-markdown only,
-  never AppKit, SwiftUI, UIKit or WebKit. They turn text into text, HTML
-  or numbers, and they are what an iOS edition would share. The rule sees
-  imports, not the types a file uses from the rest of the module, and
-  three ties to the Mac app are left: `Outline.swift` also holds the
-  outline's popover (the rule's one exception), `InlineFormatting` asks
-  `EditorTextView.isLikelyURL`, and `PreviewTemplate` reads
-  `DocumentSchemeHandler.scheme` for its content policy. All three go
-  when the core becomes a library target of its own, with the preview's
-  resources, where the compiler checks this boundary instead.
+- **The text core imports no UI framework.** `LaudaCore` imports
+  Foundation, `os` and swift-markdown only, never AppKit, SwiftUI, UIKit
+  or WebKit. The compiler holds most of this: the core can't see the Mac
+  app's types, and `make core-ios`, which CI runs, fails on whatever
+  exists only on the Mac, like AppKit. SwiftUI and WebKit exist on iOS
+  too, so the rule stays for them.
 - **WebKit stays in `Preview/` and `Export/`.** The rest of the app
   reaches the preview through `PreviewWebView` and the actions it hands
   out.
 - **Only the renderer and the outline parse Markdown** (`import Markdown`
-  in `HTMLRenderer` and `Outline`), so the preview, the outline and scroll
-  sync count lines on the same tree. The editor highlights with its own
+  in `HTMLRenderer` and `Outline`, and the Mac app doesn't depend on
+  swift-markdown at all), so the preview, the outline and scroll sync
+  count lines on the same tree. The editor highlights with its own
   regular expressions while typing.
 - **The app's script runs in its own content world** (see Preview
   security): no `evaluateJavaScript`, never the `.page` world.
@@ -380,9 +389,9 @@ fences included. Don't remove that line.
 ### Preview files
 
 The preview's stylesheet and script are plain files:
-`Sources/Lauda/Preview/preview.css` and `preview.js`. `PreviewTemplate`
-loads them, `Scripts/build-app.sh` copies them into the app, and tests read
-them from the package's resource bundle.
+`Sources/LaudaCore/Preview/preview.css` and `preview.js`. `PreviewTemplate`
+loads them, `Scripts/build-app.sh` copies them into the app's
+`Contents/Resources`, and tests read them from LaudaCore's resource bundle.
 
 `LaudaWordmark.woff`, next to them, is Newsreader SemiBold at the 72 pt
 optical size, the typeface of the icon's L, cut down to the letters of

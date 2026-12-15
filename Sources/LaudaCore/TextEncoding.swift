@@ -5,7 +5,7 @@ import Foundation
 /// ENCODING-01.1 and ENCODING-01.2). Lauda never writes over a file it
 /// didn't read with certainty: whatever else a file is, its text is only
 /// shown, as best it can be read (ENCODING-01.3).
-enum TextEncoding: CaseIterable, Sendable {
+public enum TextEncoding: CaseIterable, Sendable {
     /// Also an empty file's, and a new document's.
     case utf8
     case utf8WithByteOrderMark
@@ -25,7 +25,7 @@ enum TextEncoding: CaseIterable, Sendable {
     }
 
     /// `text` as a file in this encoding holds it.
-    func encode(_ text: String) -> Data {
+    public func encode(_ text: String) -> Data {
         var data = Data(byteOrderMark)
         switch self {
         case .utf8, .utf8WithByteOrderMark:
@@ -48,7 +48,7 @@ enum TextEncoding: CaseIterable, Sendable {
     /// where the bytes break it (ENCODING-01.9); as Windows-1252 when it has
     /// zero bytes and no mark, or no character in it is UTF-8
     /// (ENCODING-01.8); in UTF-8 otherwise, U+FFFD and all.
-    static func decode(_ data: Data) -> DecodedText {
+    public static func decode(_ data: Data) -> DecodedText {
         let bytes = [UInt8](data)
         // UTF-32's little endian mark starts with UTF-16's, so it is
         // looked for first.
@@ -139,12 +139,12 @@ enum TextEncoding: CaseIterable, Sendable {
 }
 
 /// A file's text, and how it goes back to the file.
-struct DecodedText: Equatable, Sendable {
-    let text: String
+public struct DecodedText: Equatable, Sendable {
+    public let text: String
     /// The encoding the file was read in with certainty, which the text is
     /// written back in. Nil when Lauda isn't sure of it: the file is never
     /// written over (ENCODING-01.3).
-    let encoding: TextEncoding?
+    public let encoding: TextEncoding?
 
     /// A text Lauda isn't sure of. A zero byte is no text, and shows as
     /// U+FFFD, as the preview shows it anyway (CommonMark replaces it). A

@@ -1,13 +1,13 @@
 import WebKit
 import UniformTypeIdentifiers
+import LaudaCore
 
 /// Serves relative image references (e.g. `![](./figura.png)`) to the preview
 /// from the document's folder, via a custom scheme. Scoped on purpose: only
 /// image files, only inside the document's directory — page JS gets no general
 /// file-system access (a malicious .md must not be able to read local files).
 final class DocumentSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "lauda-doc"
-    static let baseURL = URL(string: "\(scheme):///")!
+    static let baseURL = URL(string: "\(PreviewTemplate.documentScheme):///")!
 
     /// The open document's folder; updated when the file is (re)saved elsewhere.
     var baseDirectory: URL?

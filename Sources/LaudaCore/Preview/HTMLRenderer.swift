@@ -5,14 +5,14 @@ import Markdown
 /// A document rendered for the preview: its HTML, the source line each
 /// anchor element came from (in the order the preview walks them) and how
 /// many lines the document has, which is what the two panes align by.
-struct RenderedContent {
-    let html: String
-    let anchorLines: [Int]
-    let lineCount: Int
+public struct RenderedContent: Sendable {
+    public let html: String
+    public let anchorLines: [Int]
+    public let lineCount: Int
 }
 
-struct HTMLRenderer: MarkupVisitor {
-    typealias Result = String
+public struct HTMLRenderer: MarkupVisitor {
+    public typealias Result = String
 
     /// CommonMark behavior: a single Enter inside a paragraph folds into a
     /// space. Off by default, where every Enter is a visible line break.
@@ -33,7 +33,7 @@ struct HTMLRenderer: MarkupVisitor {
     /// rendered height of each line depends on how its text wraps at the
     /// current width — so a document made of a few huge blocks (a list of
     /// hundreds of items) drifted the more the window narrowed.
-    static func renderWithLines(
+    public static func renderWithLines(
         _ markdown: String,
         strictLineBreaks: Bool = false
     ) -> RenderedContent {
@@ -89,7 +89,7 @@ struct HTMLRenderer: MarkupVisitor {
     /// `break-inside: avoid` on the wrapper then pushes the heading to the
     /// next page instead of leaving it orphaned at the bottom (WebKit's print
     /// engine ignores `break-after: avoid`, so this is the reliable route).
-    static func renderForPrint(_ markdown: String, strictLineBreaks: Bool = false) -> String {
+    public static func renderForPrint(_ markdown: String, strictLineBreaks: Bool = false) -> String {
         let document = Document(parsing: markdown)
         var renderer = HTMLRenderer(strictLineBreaks: strictLineBreaks)
         let children = Array(document.children)
@@ -147,7 +147,7 @@ struct HTMLRenderer: MarkupVisitor {
 
     // MARK: - Visitor
 
-    mutating func defaultVisit(_ markup: Markup) -> String {
+    public mutating func defaultVisit(_ markup: Markup) -> String {
         childrenHTML(of: markup)
     }
 
@@ -155,35 +155,35 @@ struct HTMLRenderer: MarkupVisitor {
         markup.children.map { visit($0) }.joined()
     }
 
-    mutating func visitDocument(_ document: Document) -> String {
+    public mutating func visitDocument(_ document: Document) -> String {
         childrenHTML(of: document)
     }
 
-    mutating func visitHeading(_ heading: Heading) -> String {
+    public mutating func visitHeading(_ heading: Heading) -> String {
         "<h\(heading.level)>\(childrenHTML(of: heading))</h\(heading.level)>\n"
     }
 
-    mutating func visitParagraph(_ paragraph: Paragraph) -> String {
+    public mutating func visitParagraph(_ paragraph: Paragraph) -> String {
         "<p>\(childrenHTML(of: paragraph))</p>\n"
     }
 
-    mutating func visitText(_ text: Markdown.Text) -> String {
+    public mutating func visitText(_ text: Markdown.Text) -> String {
         Self.escape(text.string)
     }
 
-    mutating func visitEmphasis(_ emphasis: Emphasis) -> String {
+    public mutating func visitEmphasis(_ emphasis: Emphasis) -> String {
         "<em>\(childrenHTML(of: emphasis))</em>"
     }
 
-    mutating func visitStrong(_ strong: Strong) -> String {
+    public mutating func visitStrong(_ strong: Strong) -> String {
         "<strong>\(childrenHTML(of: strong))</strong>"
     }
 
-    mutating func visitStrikethrough(_ strikethrough: Strikethrough) -> String {
+    public mutating func visitStrikethrough(_ strikethrough: Strikethrough) -> String {
         "<del>\(childrenHTML(of: strikethrough))</del>"
     }
 
-    mutating func visitInlineCode(_ inlineCode: InlineCode) -> String {
+    public mutating func visitInlineCode(_ inlineCode: InlineCode) -> String {
         "<code>\(Self.escape(inlineCode.code))</code>"
     }
 
@@ -197,7 +197,7 @@ struct HTMLRenderer: MarkupVisitor {
         return codeBlock.code.hasSuffix("\n") ? lines - 1 : lines
     }
 
-    mutating func visitCodeBlock(_ codeBlock: CodeBlock) -> String {
+    public mutating func visitCodeBlock(_ codeBlock: CodeBlock) -> String {
         let keepClass = Self.lineCount(of: codeBlock) <= Self.compactCodeBlockLineLimit
             ? " class=\"keep\"" : ""
         let languageClass = codeBlock.language.map { " class=\"language-\(Self.escape($0))\"" } ?? ""
@@ -206,7 +206,7 @@ struct HTMLRenderer: MarkupVisitor {
         return "<pre\(keepClass)><code\(languageClass)>\(body)</code></pre>\n"
     }
 
-    mutating func visitLink(_ link: Markdown.Link) -> String {
+    public mutating func visitLink(_ link: Markdown.Link) -> String {
         let content = childrenHTML(of: link)
         guard let destination = link.destination, Self.isAllowedLinkDestination(destination) else {
             return content
@@ -228,23 +228,23 @@ struct HTMLRenderer: MarkupVisitor {
         return ExternalLinks.allowedSchemes.contains(String(String.UnicodeScalarView(scheme)).lowercased())
     }
 
-    mutating func visitImage(_ image: Markdown.Image) -> String {
+    public mutating func visitImage(_ image: Markdown.Image) -> String {
         let source = Self.escape(image.source ?? "")
         let alt = Self.escape(image.plainText)
         let title = image.title.map { " title=\"\(Self.escape($0))\"" } ?? ""
         return "<img src=\"\(source)\" alt=\"\(alt)\"\(title)>"
     }
 
-    mutating func visitUnorderedList(_ unorderedList: UnorderedList) -> String {
+    public mutating func visitUnorderedList(_ unorderedList: UnorderedList) -> String {
         "<ul>\n\(childrenHTML(of: unorderedList))</ul>\n"
     }
 
-    mutating func visitOrderedList(_ orderedList: OrderedList) -> String {
+    public mutating func visitOrderedList(_ orderedList: OrderedList) -> String {
         let start = orderedList.startIndex > 1 ? " start=\"\(orderedList.startIndex)\"" : ""
         return "<ol\(start)>\n\(childrenHTML(of: orderedList))</ol>\n"
     }
 
-    mutating func visitListItem(_ listItem: ListItem) -> String {
+    public mutating func visitListItem(_ listItem: ListItem) -> String {
         var prefix = ""
         var cssClass = ""
         if let checkbox = listItem.checkbox {
@@ -269,15 +269,15 @@ struct HTMLRenderer: MarkupVisitor {
         return "<li\(cssClass)>\(prefix)\(inner)</li>\n"
     }
 
-    mutating func visitBlockQuote(_ blockQuote: BlockQuote) -> String {
+    public mutating func visitBlockQuote(_ blockQuote: BlockQuote) -> String {
         "<blockquote>\n\(childrenHTML(of: blockQuote))</blockquote>\n"
     }
 
-    mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) -> String {
+    public mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) -> String {
         "<hr>\n"
     }
 
-    mutating func visitTable(_ table: Markdown.Table) -> String {
+    public mutating func visitTable(_ table: Markdown.Table) -> String {
         let alignments = table.columnAlignments
         func style(for column: Int) -> String {
             guard column < alignments.count, let alignment = alignments[column] else { return "" }
@@ -306,19 +306,19 @@ struct HTMLRenderer: MarkupVisitor {
 
     /// By default every Enter is a visible line break (GitHub-comment /
     /// Obsidian style); strict mode keeps CommonMark's fold-into-a-space.
-    mutating func visitSoftBreak(_ softBreak: SoftBreak) -> String {
+    public mutating func visitSoftBreak(_ softBreak: SoftBreak) -> String {
         strictLineBreaks ? "\n" : "<br>\n"
     }
 
-    mutating func visitLineBreak(_ lineBreak: LineBreak) -> String {
+    public mutating func visitLineBreak(_ lineBreak: LineBreak) -> String {
         "<br>\n"
     }
 
-    mutating func visitHTMLBlock(_ html: HTMLBlock) -> String {
+    public mutating func visitHTMLBlock(_ html: HTMLBlock) -> String {
         html.rawHTML
     }
 
-    mutating func visitInlineHTML(_ inlineHTML: InlineHTML) -> String {
+    public mutating func visitInlineHTML(_ inlineHTML: InlineHTML) -> String {
         inlineHTML.rawHTML
     }
 }

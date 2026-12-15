@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Keeps the editor pane in step with the scroll position it shares with the
 /// preview: publishes where the user scrolls, follows the preview, and

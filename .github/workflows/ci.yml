@@ -31,6 +31,10 @@ jobs:
       - name: Build
         run: swift build
 
+      # The text core is shared with an iOS edition: it has to build there.
+      - name: Build LaudaCore for iOS
+        run: make core-ios
+
       - name: Test
         run: swift test
 

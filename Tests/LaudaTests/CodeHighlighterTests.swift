@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Lauda
+@testable import LaudaCore
 
 struct CodeHighlighterTests {
     @Test func highlightsSwiftKeywordsStringsCommentsAndNumbers() throws {

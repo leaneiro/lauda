@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Maps source lines to the editor's layout and back: where a line sits,
 /// which line is at a scroll offset, and where to scroll to follow the

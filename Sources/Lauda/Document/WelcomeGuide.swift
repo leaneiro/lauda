@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import LaudaCore
 
 /// The bundled, localized welcome document
 /// (`Resources/Welcome/<language>.lproj/Welcome.md`). It opens as an untitled

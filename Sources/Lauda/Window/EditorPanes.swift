@@ -1,4 +1,5 @@
 import SwiftUI
+import LaudaCore
 
 /// The editor and the preview side by side, with the draggable divider: the
 /// part of the window that shows one document's markdown. Every open
