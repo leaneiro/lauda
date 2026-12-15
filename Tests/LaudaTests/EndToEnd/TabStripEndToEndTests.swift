@@ -82,6 +82,28 @@ struct TabStripEndToEndTests {
             strip.map { Self.frame(of: $0) }.map { NSPoint(x: $0.midX, y: $0.midY) }
         }
 
+        /// How far each tab the window draws is from the strip's model, in
+        /// points: its width from the least width, and its leading edge from
+        /// where the strip's scroll puts it. Each tab carries a view of its
+        /// own for the wheel's click (MiddleClickView), as wide as the tab and
+        /// where the tab is.
+        var drawnTabsOff: [(width: CGFloat, place: CGFloat)] {
+            guard let strip else { return [] }
+            let model = workspace.tabStrip
+            return Self.views(under: strip, as: MiddleClickView.self)
+                .map { $0.convert($0.bounds, to: strip) }
+                .sorted { $0.minX < $1.minX }
+                .enumerated()
+                .map { index, frame in
+                    (abs(frame.width - TabStripScroll.minTabWidth),
+                     abs(frame.minX - (model.span(ofTab: index).lowerBound - model.offset)))
+                }
+        }
+
+        static func isWithinAPoint(_ off: (width: CGFloat, place: CGFloat)) -> Bool {
+            off.width < 1 && off.place < 1
+        }
+
         func closeAllBut(_ count: Int) async -> Bool {
             for document in tabs.dropFirst(count) {
                 document.close()
@@ -118,25 +140,27 @@ struct TabStripEndToEndTests {
         }
     }
 
-    /// What the window draws agrees with the strip's model. Each tab carries
-    /// a view of its own for the wheel's click (MiddleClickView), as wide as
-    /// the tab and where the tab is.
+    /// What the window draws agrees with the strip's model, once it has
+    /// caught up with it. The model changes at once, and SwiftUI carries the
+    /// tabs' views there a frame at a time, as the strip slides to the tab
+    /// and the tabs come in (scaled from 0.94). On a busy machine, 600 ms
+    /// after the change every tab was still drawn at 0.94 of its width and
+    /// more than a thousand points from its place, so the test waits for
+    /// the views to arrive rather than for a set time.
     @Test("TABS-01.1 every tab in the window keeps the least width and stands where the strip's scroll puts it")
     func everyTabStandsWhereTheScrollPutsIt() async throws {
         try await Scene.run { scene in
             scene.workspace.select(scene.tabs[9])
-            try await Task.sleep(for: .milliseconds(600))
-            let strip = try #require(scene.strip)
-            let model = scene.workspace.tabStrip
-            let frames = Scene.views(under: strip, as: MiddleClickView.self)
-                .map { $0.convert($0.bounds, to: strip) }
-                .sorted { $0.minX < $1.minX }
+            _ = await scene.stage.wait {
+                scene.drawnTabsOff.count == 20 && scene.drawnTabsOff.allSatisfy(Scene.isWithinAPoint)
+            }
+            let drawn = scene.drawnTabsOff
 
-            #expect(model.offset > 0)
-            #expect(frames.count == 20)
-            for (index, frame) in frames.enumerated() {
-                #expect(abs(frame.width - TabStripScroll.minTabWidth) < 1)
-                #expect(abs(frame.minX - (model.span(ofTab: index).lowerBound - model.offset)) < 1)
+            #expect(scene.workspace.tabStrip.offset > 0)
+            #expect(drawn.count == 20)
+            for off in drawn {
+                #expect(off.width < 1)
+                #expect(off.place < 1)
             }
         }
     }
