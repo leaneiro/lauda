@@ -1,0 +1,230 @@
+<h1>FAQ (Frequently Asked Questions)</h1>
+<ul>
+<li>Table of Contents<br>
+{:toc}</li>
+</ul>
+<h2>Is there a glossary of terms around?</h2>
+<p>The Formula Cookbook has a list of <a href="Formula-Cookbook.md#homebrew-terminology">Homebrew terminology</a>.</p>
+<h2>How do I update my local packages?</h2>
+<p>First update all package definitions (formulae) and Homebrew itself:</p>
+<pre class="keep"><code class="language-sh">brew update
+</code></pre>
+<p>You can now list which of your installed packages (kegs) are outdated with:</p>
+<pre class="keep"><code class="language-sh">brew outdated
+</code></pre>
+<p>Upgrade everything with:</p>
+<pre class="keep"><code class="language-sh">brew upgrade
+</code></pre>
+<p>Or upgrade a specific formula with:</p>
+<pre class="keep"><code class="language-sh">brew upgrade &lt;formula&gt;
+</code></pre>
+<h2>How do I stop certain formulae from being updated?</h2>
+<p>To stop something from being updated/upgraded:</p>
+<pre class="keep"><code class="language-sh">brew pin &lt;formula_or_cask&gt;
+</code></pre>
+<p>If you also do not want Homebrew to automatically learn about newer versions until you choose to, disable auto-updating entirely:</p>
+<pre class="keep"><code class="language-sh"><span class="hl-kw">export</span> HOMEBREW_NO_AUTO_UPDATE=<span class="hl-num">1</span>
+</code></pre>
+<p>For the tradeoffs and alternatives, see <a href="Versions.md#locking-installed-formulae-at-specific-versions">Locking installed formulae at specific versions</a>.</p>
+<p>To allow that package to update again:</p>
+<pre class="keep"><code class="language-sh">brew unpin &lt;formula_or_cask&gt;
+</code></pre>
+<p>Note that pinned, outdated formulae that another formula depends on need to be upgraded when required, as we do not allow formulae to be built against outdated versions. If this is not desired, see <a href="Versions.md#locking-installed-formulae-at-specific-versions">Locking installed formulae at specific versions</a> instead.</p>
+<p>Pinned casks are skipped by <code>brew upgrade</code>, but an app’s own updater may still update it outside Homebrew.</p>
+<h2>How do I uninstall Homebrew?</h2>
+<p>To uninstall Homebrew, run the <a href="https://github.com/homebrew/install#uninstall-homebrew">uninstall script from the Homebrew/install repository</a>.</p>
+<h2>How do I keep old versions of a formula when upgrading?</h2>
+<p>Homebrew automatically uninstalls old versions of each formula that is upgraded with <code>brew upgrade</code>, and periodically performs additional cleanup every 30 days.</p>
+<p>To <strong>disable</strong> automatic <code>brew cleanup</code>:</p>
+<pre class="keep"><code class="language-sh"><span class="hl-kw">export</span> HOMEBREW_NO_INSTALL_CLEANUP=<span class="hl-num">1</span>
+</code></pre>
+<p>To disable automatic <code>brew cleanup</code> only for formulae <code>foo</code> and <code>bar</code>:</p>
+<pre class="keep"><code class="language-sh"><span class="hl-kw">export</span> HOMEBREW_NO_CLEANUP_FORMULAE=foo,bar
+</code></pre>
+<p>When automatic <code>brew cleanup</code> is disabled, if you uninstall a formula, it will only remove the latest version you have installed. It will not remove all versions of the formula that you may have installed in the past. Homebrew will continue to attempt to install the newest version it knows about when you run <code>brew upgrade</code>. This can be surprising.</p>
+<p>In this case, to remove a formula entirely, you may run <code>brew uninstall --force &lt;formula&gt;</code>. Be careful as this is a destructive operation.</p>
+<h2>Why does <code>brew upgrade &lt;formula&gt;</code> or <code>brew install &lt;formula&gt;</code> also upgrade a bunch of other stuff?</h2>
+<p>Homebrew doesn’t support arbitrary mixing and matching of formula versions, so everything a formula depends on, and everything that depends on it in turn, needs to be upgraded to the latest version as that’s the only combination of formulae we test. As a consequence any given <code>upgrade</code> or <code>install</code> command can upgrade many other (seemingly unrelated) formulae, especially if something important like <code>python</code> or <code>openssl</code> also needed an upgrade.</p>
+<h2>Where does stuff get downloaded?</h2>
+<pre class="keep"><code class="language-sh">brew --cache
+</code></pre>
+<p>Which is usually: <code>~/Library/Caches/Homebrew</code></p>
+<p>Set <code>HOMEBREW_CACHE</code> to use another location, including an external drive.<br>
+On macOS, archives on a different volume from <code>HOMEBREW_TEMP</code> are temporarily copied there before sandboxed extraction, so workers do not need the terminal’s privacy permissions to read the cache.<br>
+Keep <code>HOMEBREW_TEMP</code> in a location accessible without those permissions, with enough free space for the archive copy and extracted files.</p>
+<h2>How do I authenticate private Git source downloads?</h2>
+<p>Prefer HTTPS source URLs and the <code>gh</code> credential helper for GitHub.<br>
+<a href="https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git">GitHub recommends <code>gh</code> for HTTPS authentication</a>.<br>
+For sandboxed HTTPS downloads from <code>github.com</code> using the <code>gh</code> helper, Homebrew retrieves your GitHub CLI token before starting Git.<br>
+It passes the token as <code>GH_TOKEN</code> only to top-level clones, fetches and remote branch discovery in Homebrew’s built-in Git download strategies.<br>
+Clone and fetch operations disable submodule recursion, even when Git configuration enables it.<br>
+Submodule updates, checkouts and resets do not receive the token.<br>
+Private submodules and partial clones that need to fetch missing objects during checkout therefore still require a credential helper that works inside the sandbox.<br>
+The retrieved token is not added to Homebrew’s environment or exposed through environment variables during formula evaluation, local Git inspections, builds or tests.<br>
+The download sandbox still blocks direct Keychain access.</p>
+<p>Token handoff requires <code>gh</code> on your original <code>PATH</code> and a helper configured for the download URL, which may be a wrapper that invokes <code>gh</code>.<br>
+Homebrew uses its existing GitHub CLI token lookup outside the sandbox; configured helpers run inside it.<br>
+To override the selected token for the same operations, set <code>HOMEBREW_GITHUB_API_TOKEN</code> explicitly:</p>
+<pre class="keep"><code class="language-sh">HOMEBREW_GITHUB_API_TOKEN=<span class="hl-str">&quot;$HOMEBREW_MY_TOKEN&quot;</span> brew fetch user/tap/formula
+</code></pre>
+<p>Restrict the token to the required repositories: download subprocesses receive it, but local Git inspections, builds and tests do not.<br>
+An explicitly supplied <code>HOMEBREW_GITHUB_API_TOKEN</code> remains readable during formula evaluation for compatibility with existing formulae; automatic retrieval does not set it.<br>
+Automatic retrieval is not used for custom download strategies or other hosts.</p>
+<p>Homebrew also supports SSH through an agent. Before downloading, check that the required key is listed, or load it:</p>
+<pre class="keep"><code class="language-sh">ssh-add -l
+ssh-add ~/.ssh/id_ed25519 <span class="hl-com"># If the required key is missing.</span>
+</code></pre>
+<p>The following do not work for sandboxed Git downloads:</p>
+<ul>
+<li>Configuration includes, credential helpers or supporting files in sandbox-restricted locations: run <code>brew doctor</code> to identify errors loading configuration and any matching restricted paths.<br>
+Move required files to accessible locations and update the configuration; Homebrew does not grant extra access to configured paths.</li>
+<li>Helpers that read the macOS login keychain directly: the sandbox blocks keychain access to protect unrelated credentials.<br>
+The built-in <code>gh</code> token handoff described above avoids giving the helper Keychain access inside the sandbox.</li>
+<li>Bare <code>GH_TOKEN</code> or arbitrary token variables: Homebrew filters the environment to limit credential exposure; select the token through <code>HOMEBREW_GITHUB_API_TOKEN</code> instead.</li>
+<li>Interactive password or key-passphrase prompts: Homebrew disables them to prevent unattended downloads from hanging.</li>
+</ul>
+<p>The Git check only reads configuration, with a ten-second timeout plus process cleanup time.<br>
+It reports unsuccessful queries and sandbox setup failures.<br>
+It does not run credential helpers or make remote requests.<br>
+The check is skipped inside another sandbox and runs outside repositories.<br>
+It cannot verify authentication, credential helpers, repository-dependent includes or files Git does not read during the check.</p>
+<h2>Why does a private <code>brew tap</code> work when <code>brew install</code> cannot authenticate?</h2>
+<p><code>brew tap</code> and <code>brew update</code> manage tap repositories outside the package download sandbox.<br>
+They can use your existing Git credential helpers, including helpers that read the macOS Keychain.<br>
+The source download restrictions do not require you to supply a separate token for tapping or updating private taps.</p>
+<p><code>brew install</code> and <code>brew fetch</code> download sources selected by formulae, which may include other repositories and submodules.<br>
+These Git downloads run in the package download sandbox, even when the source repository is also the tap repository.<br>
+Homebrew’s sandbox cannot restrict Keychain access to a single credential, so it blocks access to protect unrelated credentials.<br>
+Use the <a href="#how-do-i-authenticate-private-git-source-downloads">token handoff or SSH agent described above</a> for private source downloads.<br>
+<code>brew trust</code> authorises loading package definitions; it does not remove their sandbox restrictions.</p>
+<h2>My macOS <code>.app</code>s don’t find Homebrew utilities</h2>
+<p>GUI apps on macOS don’t have Homebrew’s prefix in their <code>PATH</code> by default. You can fix this by running <code>sudo launchctl config user path &quot;$(brew --prefix)/bin:${PATH}&quot;</code> and then rebooting, as documented in <code>man launchctl</code>. Note that this sets the <code>launchctl</code> <code>PATH</code> for <em>all users</em>.</p>
+<h2>Why does Homebrew update more frequently after I run a developer command?</h2>
+<p>Running a developer command (e.g. <code>brew edit</code>, <code>brew create</code>) enables Homebrew’s developer mode. This means:</p>
+<ul>
+<li>Homebrew may auto-run <code>brew update</code> before some commands every hour instead of every 24 hours.</li>
+<li>Updates track the latest commit on <code>main</code> instead of the latest stable tag.</li>
+</ul>
+<p>To switch back to the default behaviour, run <code>brew developer off</code>. If you only want to switch back to stable tags, set <code>HOMEBREW_UPDATE_TO_TAG=1</code> in your shell environment. To control auto-update frequency, use <code>HOMEBREW_AUTO_UPDATE_SECS</code>; to disable auto-updates entirely, set <code>HOMEBREW_NO_AUTO_UPDATE=1</code>.</p>
+<h2>How do I contribute to Homebrew?</h2>
+<p>Read our <a href="https://github.com/Homebrew/brew/blob/HEAD/CONTRIBUTING.md#contributing-to-homebrew">contribution guidelines</a>.</p>
+<h2>Why do you compile everything?</h2>
+<p>Homebrew provides pre-built binary packages for many formulae. These are referred to as <a href="Bottles.md">bottles</a> and are available at <a href="https://github.com/Homebrew/homebrew-core/packages">https://github.com/Homebrew/homebrew-core/packages</a>.</p>
+<p>If available, bottled binaries will be used by default except under the following conditions:</p>
+<ul>
+<li>The <code>--build-from-source</code> option is invoked.</li>
+<li>No bottle is available for the machine’s currently running OS version. (Bottles for macOS are generated only for supported macOS versions.)</li>
+<li>The bottle cannot be relocated to Homebrew’s prefix or Cellar.</li>
+<li>Formula options were passed to the install command. For example, <code>brew install &lt;formula&gt;</code> will try to find a bottled binary, but <code>brew install --with-foo &lt;formula&gt;</code> will trigger a source build.</li>
+</ul>
+<p>We aim to bottle everything.</p>
+<h2>Why should I install Homebrew in the default location?</h2>
+<p>Homebrew’s default prefix supports its pre-built binary packages (known as <a href="Bottles.md">bottles</a>) and is used by the installer:</p>
+<ul>
+<li><code>/opt/homebrew</code> for macOS on Apple Silicon,</li>
+<li><code>/usr/local</code> for macOS on Intel (legacy, <a href="Support-Tiers.md#tier-3">Tier 3 support</a>), and</li>
+<li><code>/home/linuxbrew/.linuxbrew</code> for Linux.</li>
+</ul>
+<p>Compatible <a href="Support-Tiers.md#custom-prefixes">custom prefixes</a> can also use bottles.</p>
+<h2>Why is the default installation prefix <code>/opt/homebrew</code> on Apple Silicon?</h2>
+<p>The prefix <code>/opt/homebrew</code> was chosen to allow installations in <code>/opt/homebrew</code> for Apple Silicon and <code>/usr/local</code> for Rosetta 2 to coexist and use bottles.</p>
+<h2>Why is the default installation prefix <code>/home/linuxbrew/.linuxbrew</code> on Linux?</h2>
+<p>The prefix <code>/home/linuxbrew/.linuxbrew</code> was chosen to avoid writing to system-owned directories after installation while still allowing most precompiled binaries (bottles) to be used.<br>
+Homebrew is designed for one owning account, which can be a <a href="Installation.md#running-as-the-homebrew-owner">dedicated account</a>.<br>
+See <a href="Support-Tiers.md#unsupported">Support Tiers</a> for unsupported multi-user environments.</p>
+<h2>Why does Homebrew say sudo is bad?</h2>
+<p>Homebrew runs formula builds and installations as the owning account because upstream build scripts should not have unrestricted system access.<br>
+Some casks and system services need elevated privileges; see <a href="Installation.md#running-without-sudo">running without sudo</a>.</p>
+<p>Running any <code>brew</code> command with <code>sudo</code> trusts the Homebrew prefix owner and anyone else who can modify Homebrew’s code to run arbitrary code as root.<br>
+They can change <code>bin/brew</code> or the code it loads before a later invocation with <code>sudo</code>, including before command-specific checks or switching users.<br>
+This trust also applies to commands that only display information or subsequently run as another account.<br>
+For example, if the owner adds <code>rm -rf /path/to/data</code> to <code>bin/brew</code>, the next <code>sudo brew ...</code> will run that deletion as root.<br>
+Changing ownership of selected service paths does not remove this trust in accounts that can still modify Homebrew itself.<br>
+Prefer <code>brew services</code> without <code>sudo</code> when a service does not need root privileges.</p>
+<h2>What are the default ownership and permissions used by Homebrew?</h2>
+<p>The macOS installer uses the selected account and the <code>admin</code> group for administrators, or the account’s primary group otherwise.<br>
+Casks use the managing account’s effective group when it is not an administrator or sudo is disabled.</p>
+<p>Ownership on Linux, all subdirectories and files default to the current user and the user group that executed the installation.</p>
+<p>Installed executable files commonly use <code>0755 (u=rwx,g=rx,o=rx)</code>, allowing other accounts to read and execute them.<br>
+The installers also make some managed directories group-writable for administrators and custom primary groups.<br>
+For non-admin macOS accounts whose primary group is <code>staff</code>, the installers remove group and other write permissions from the prefix and cache, and Homebrew restricts its umask while preserving stricter settings.<br>
+Check directory permissions, group membership and access control lists when provisioning a dedicated owner.</p>
+<p>When a Homebrew-installed binary is executed, it runs with the privileges of the user who launched it.</p>
+<p>Use a <a href="Installation.md#running-as-the-homebrew-owner">single owning account</a> to manage the installation.</p>
+<h2>Why isn’t a particular command documented?</h2>
+<p>If it’s not in <a href="Manpage.md"><code>man brew</code></a>, it’s probably an <a href="External-Commands.md">external command</a> with documentation available using <code>--help</code>.</p>
+<h2>Why haven’t you merged my pull request?</h2>
+<p>If all maintainer feedback has been addressed and all tests are passing, bump it with a “bump” comment. Sometimes we miss requests and there are plenty of them. In the meantime, rebase your pull request so that it can be more easily merged.</p>
+<h2>Can I edit formulae myself?</h2>
+<p>Yes! It’s easy! If <code>brew tap</code> doesn’t show <code>homebrew/core</code>, set yourself up to edit a local copy:</p>
+<ol>
+<li>Set <code>HOMEBREW_NO_INSTALL_FROM_API=1</code> in your shell environment,</li>
+<li>Run <code>brew tap --force homebrew/core</code> and wait for the clone to complete, then</li>
+<li>Run <code>brew edit &lt;formula&gt;</code> to open the formula in <code>EDITOR</code>.</li>
+</ol>
+<p>You don’t have to submit modifications back to <code>homebrew/core</code>, just edit the formula to what you personally need and <code>brew install &lt;formula&gt;</code>. As a bonus, <code>brew update</code> will merge your changes with upstream so you can still keep the formula up-to-date <strong>with</strong> your personal modifications!</p>
+<p>Note that if you are editing a core formula or cask you must set <code>HOMEBREW_NO_INSTALL_FROM_API=1</code> before using <code>brew install</code> or <code>brew update</code> otherwise they will ignore your local changes and default to the API.</p>
+<p>To undo all changes you have made to any of Homebrew’s repositories, run <code>brew update-reset</code>. It will revert to the upstream state on all Homebrew’s repositories.</p>
+<h2>Can I make new formulae?</h2>
+<p>Yes! It’s easy! If you already have a local copy of <code>homebrew/core</code> (see above), just use the <a href="Manpage.md#create-options-url"><code>brew create</code> command</a>. Homebrew will then open the formula in <code>EDITOR</code> so you can edit it, but it probably already installs; try it: <code>brew install &lt;formula&gt;</code>. If you encounter any issues, run the command with the <code>--debug</code> switch like so: <code>brew install --debug &lt;formula&gt;</code>, which drops you into a debugging shell.</p>
+<p>If you want your new formula to be part of <code>homebrew/core</code> or want to learn more about writing formulae, then please read the <a href="Formula-Cookbook.md">Formula Cookbook</a>.</p>
+<h2>How do I get a formula from someone else’s pull request?</h2>
+<p>Ensure you have a <a href="#can-i-edit-formulae-myself">local copy of <code>homebrew/core</code></a>, then:</p>
+<pre class="keep"><code class="language-sh">brew update
+brew install gh
+cd <span class="hl-str">&quot;$(brew --repository homebrew/core)&quot;</span>
+gh pr checkout pull_request_number
+</code></pre>
+<h2>Why was a formula deleted or disabled?</h2>
+<p>Use <code>brew log &lt;formula&gt;</code> to find out! Likely because it had <a href="Acceptable-Formulae.md">unresolved issues</a> and/or <a href="https://formulae.brew.sh/analytics/">our analytics</a> indicated it was not widely used.</p>
+<p>For disabled and deprecated formulae, running <code>brew info &lt;formula&gt;</code> will also provide an explanation.</p>
+<h2>Why was a cask disabled or removed after a macOS security check?</h2>
+<p>Official macOS casks must pass Homebrew’s Gatekeeper checks without requiring users to bypass them.<br>
+A failure is not a malware verdict, but the cask may be deprecated, disabled and eventually removed until upstream provides artefacts that pass.<br>
+The <a href="Homebrew-Security-and-Supply-Chain.md#casks-have-a-different-trust-model">Cask security model</a> explains why this policy differs from formulae and what signing, notarisation and Gatekeeper add.</p>
+<h2>Homebrew is a poor name, it’s too generic; why was it chosen?</h2>
+<p>Homebrew’s creator @mxcl wasn’t too concerned with the beer theme and didn’t consider that the project may actually prove popular. By the time Max realised that it was popular, it was too late. However, today, the first Google hit for “homebrew” is not beer related 😉</p>
+<h2>What does “keg-only” mean?</h2>
+<p>It means the formula is installed only into the Cellar and is not linked into the default prefix. This means most tools will not find it. You can see why a formula was installed as keg-only, and instructions for including it in your <code>PATH</code>, by running <code>brew info &lt;formula&gt;</code>.</p>
+<p>You can <a href="How-to-Build-Software-Outside-Homebrew-with-Homebrew-keg-only-Dependencies.md">modify a tool’s build configuration</a> to find keg-only dependencies. Or, you can link in the formula if you need to with <code>brew link &lt;formula&gt;</code>, though this can cause unexpected behaviour if you are shadowing macOS software.</p>
+<h2>How can I specify different configure arguments for a formula?</h2>
+<p><code>brew edit &lt;formula&gt;</code> and edit the formula directly. Currently there is no other way to do this.</p>
+<p><a data-proofer-ignore name="why-arent-some-apps-included-during-brew-upgrade"></a></p>
+<h2>How does <code>brew upgrade</code> handle apps that update themselves?</h2>
+<p>Many apps can update themselves without Homebrew:</p>
+<div class="raw"><img src="assets/img/docs/sparkle-test-app-software-update.png" width="600" alt="Sparkle update window">
+</div>
+<p>An app’s own updater can make Homebrew’s installation record older than the app that is actually installed.<br>
+Blindly replacing the app based on that record could downgrade it.</p>
+<p>Casks for self-updating apps declare <code>auto_updates true</code>.<br>
+For a versioned cask that installs a single readable app bundle, Homebrew compares the bundle’s version metadata with the cask’s current version.<br>
+The default <code>brew upgrade</code> includes the cask when the installed app appears older and skips reinstalling it when the installed app appears to be the same version or newer.<br>
+For an eligible, unpinned cask, Homebrew refreshes the Caskroom version, installed caskfile and receipt when the bundle version exactly matches the newer cask version and both caskfiles specify the same installation artifacts.<br>
+This lets <code>brew uninstall</code> and <code>brew uninstall --zap</code> use the current cask’s removal instructions. If the installation artifacts have changed, use <code>brew reinstall --cask &lt;cask&gt;</code> to apply them.</p>
+<p>This comparison is not available for every artifact or versioning scheme.<br>
+When Homebrew cannot make a reliable comparison, it normally skips the self-updating cask instead of guessing.<br>
+To persistently opt out of automatic upgrades for all <code>auto_updates true</code> casks, add <code>export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1</code> to your shell configuration.<br>
+This does not affect upgrades requested with <code>--greedy</code> or <code>--greedy-auto-updates</code>.</p>
+<p>Casks that use <a href="Cask-Cookbook.md#special-value-latest"><code>version :latest</code></a> have no version number to compare and are excluded from an ordinary <code>brew upgrade</code>.<br>
+When such a cask is named explicitly or included with <code>--greedy-latest</code>, Homebrew downloads the current artifact and, when possible, compares its SHA-256 checksum with the checksum recorded during installation.<br>
+It skips reinstalling the cask when the artifact has not changed.</p>
+<p>Naming a cask explicitly, using <code>--greedy-auto-updates</code> or using the broader <code>--greedy</code> option can include casks that the default checks skip.<br>
+For versioned self-updating casks, these options use the bundle version when the cask installs a single app and the recorded cask version when it installs multiple apps.<br>
+Set <code>HOMEBREW_UPGRADE_GREEDY=1</code> to apply <code>--greedy</code> persistently to all cask upgrades, or list selected casks in the space-separated <code>HOMEBREW_UPGRADE_GREEDY_CASKS</code> variable.<br>
+Refer to the <code>upgrade</code> section of the <a href="Manpage.md"><code>brew</code> manual page</a> for the full option details.</p>
+<h2>Why don’t you rewrite Homebrew in Rust to make it faster?</h2>
+<p><a href="https://github.com/Homebrew/brew-rs/blob/main/README.md">We tried</a>.<br>
+We built <code>brew-rs</code>, a Rust frontend, and benchmarked it against Ruby with zero delegation back to Ruby and cold-cache I/O included.<br>
+Rust did win some narrow operations: it was faster at fetching batches of bottles, especially with a warm archive cache.<br>
+But fetching is not where users spend their time.</p>
+<p>For <code>brew install</code>, the operation people actually care about, Ruby was faster on representative comparisons.<br>
+A real install does far more than fetch a file: it resolves metadata, pours bottles, links files, writes tabs, runs postinstall and preserves Homebrew’s existing semantics.<br>
+The Rust frontend only looked faster when it skipped that work or delegated it back to Ruby, and delegating defeats the point.</p>
+<p>So a rewrite would mean reimplementing the Cellar layout, tabs, links, caveats, postinstall, cask behaviour, source fallback and tap logic in another language for little or no gain on the path that matters.<br>
+The performance work that does help is happening in Ruby: starting useful network and disk I/O sooner, using API-backed bottle metadata earlier and trimming overhead in simple bottle fetch paths without duplicating install semantics in a second frontend.</p>
+<h2>Why do my cask apps lose their Dock position / Launchpad position / permission settings when I run <code>brew upgrade</code>?</h2>
+<p>Homebrew has two possible strategies to update cask apps: uninstalling the old version and reinstalling the new one, or replacing the contents of the app with the new contents. With the uninstall/reinstall strategy, <a href="https://github.com/Homebrew/brew/pull/15138">macOS thinks the app is being deleted without any intent to reinstall it</a>, and so it removes some internal metadata for the old app, including where it appears in the Dock and Launchpad and which permissions it’s been granted. The content replacement strategy works around this by treating the upgrade as an in-place upgrade. However, starting in macOS Ventura, these in-place upgrades are only allowed when the updater application (in this case, the terminal running Homebrew) has <a href="https://github.com/Homebrew/brew/pull/15483">certain permissions granted</a>. Either the “App Management” or “Full Disk Access” permission will suffice.</p>
+<p>Homebrew defaults to in-place upgrades when it has the necessary permissions.<br>
+Otherwise, it uses the uninstall/reinstall strategy for apps you own.<br>
+If another user owns the app (for example, an updater ran as <code>root</code>), Homebrew checks for App Management access before uninstalling anything.<br>
+If prompted, grant your terminal access in System Settings → Privacy &amp; Security → App Management and retry the upgrade.</p>
