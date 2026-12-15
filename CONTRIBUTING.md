@@ -323,7 +323,7 @@ code:
   turns that off, but WebKit reads the switch only when the page joins a
   window or the window's occlusion changes. For a page already in a
   window, post the window's `NSWindow.didChangeOcclusionStateNotification`
-  after it, as `AuditStage` does. The page of a tab that just opened is
+  after calling it, as `AuditStage` does. The page of a tab that just opened is
   made at the next layout, not when the tab is added: keep it drawing
   after that.
 - The SwiftUI hosting view is flipped: y grows downward from its top
