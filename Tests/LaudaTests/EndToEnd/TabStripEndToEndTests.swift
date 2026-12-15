@@ -82,13 +82,12 @@ struct TabStripEndToEndTests {
             strip.map { Self.frame(of: $0) }.map { NSPoint(x: $0.midX, y: $0.midY) }
         }
 
-        /// How far each tab the window draws is from the strip's model, in
-        /// points: its width from the least width, and its leading edge from
-        /// where the strip's scroll puts it. Each tab carries a view of its
-        /// own for the wheel's click (MiddleClickView), as wide as the tab and
-        /// where the tab is.
-        var drawnTabsOff: [(width: CGFloat, place: CGFloat)] {
-            guard let strip else { return [] }
+        /// How far each tab the window draws in `strip` is from the strip's
+        /// model, in points: its width from the least width, and its leading
+        /// edge from where the strip's scroll puts it. Each tab carries a view
+        /// of its own for the wheel's click (MiddleClickView), as wide as the
+        /// tab and where the tab is.
+        func drawnTabsOff(in strip: NSView) -> [(widthOff: CGFloat, placeOff: CGFloat)] {
             let model = workspace.tabStrip
             return Self.views(under: strip, as: MiddleClickView.self)
                 .map { $0.convert($0.bounds, to: strip) }
@@ -98,10 +97,6 @@ struct TabStripEndToEndTests {
                     (abs(frame.width - TabStripScroll.minTabWidth),
                      abs(frame.minX - (model.span(ofTab: index).lowerBound - model.offset)))
                 }
-        }
-
-        static func isWithinAPoint(_ off: (width: CGFloat, place: CGFloat)) -> Bool {
-            off.width < 1 && off.place < 1
         }
 
         func closeAllBut(_ count: Int) async -> Bool {
@@ -141,26 +136,28 @@ struct TabStripEndToEndTests {
     }
 
     /// What the window draws agrees with the strip's model, once it has
-    /// caught up with it. The model changes at once, and SwiftUI carries the
-    /// tabs' views there a frame at a time, as the strip slides to the tab
-    /// and the tabs come in (scaled from 0.94). On a busy machine, 600 ms
-    /// after the change every tab was still drawn at 0.94 of its width and
-    /// more than a thousand points from its place, so the test waits for
-    /// the views to arrive rather than for a set time.
+    /// caught up with it. The model changes at once, and the views hosted in
+    /// the strip follow on SwiftUI's next updates. On a busy machine, 600 ms
+    /// after the change no update had reached them yet: every tab was drawn
+    /// at exactly 0.94 of its width, the scale the tabs come in from, and
+    /// more than a thousand points from its place. So the test waits for the
+    /// views to arrive rather than for a set time.
     @Test("TABS-01.1 every tab in the window keeps the least width and stands where the strip's scroll puts it")
     func everyTabStandsWhereTheScrollPutsIt() async throws {
         try await Scene.run { scene in
             scene.workspace.select(scene.tabs[9])
+            let strip = try #require(scene.strip)
             _ = await scene.stage.wait {
-                scene.drawnTabsOff.count == 20 && scene.drawnTabsOff.allSatisfy(Scene.isWithinAPoint)
+                let drawn = scene.drawnTabsOff(in: strip)
+                return drawn.count == 20 && drawn.allSatisfy { $0.widthOff < 1 && $0.placeOff < 1 }
             }
-            let drawn = scene.drawnTabsOff
+            let drawn = scene.drawnTabsOff(in: strip)
 
             #expect(scene.workspace.tabStrip.offset > 0)
             #expect(drawn.count == 20)
-            for off in drawn {
-                #expect(off.width < 1)
-                #expect(off.place < 1)
+            for tab in drawn {
+                #expect(tab.widthOff < 1)
+                #expect(tab.placeOff < 1)
             }
         }
     }
