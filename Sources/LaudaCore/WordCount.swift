@@ -3,11 +3,12 @@ import Foundation
 /// Word count for the status bar and the reading time. Uses the system's word
 /// boundaries, so languages written without spaces between words (Japanese,
 /// Chinese) are counted by word too, and Markdown markers (#, -, **) don't
-/// count as words.
+/// count as words. Neither does the front matter, which is not on the page.
 public enum WordCount {
     public static func count(in text: String) -> Int {
+        let page = FrontMatter.hidden(in: text)
         var count = 0
-        text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in
+        page.enumerateSubstrings(in: page.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in
             count += 1
         }
         return count

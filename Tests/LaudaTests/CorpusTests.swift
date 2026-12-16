@@ -19,15 +19,11 @@ struct CorpusTests {
         try Corpus.expectGolden(for: reading)
     }
 
-    @Test(.disabled("Waiting for a decision: YAML front matter reads as a heading in the outline and the preview"))
-    func frontMatter() throws {
-        try Corpus.expectGoldens(of: "homebrew-faq.md", for: [.words, .outline, .html, .anchors])
-    }
-
     @Test(.disabled("A bug to fix first: the outline shows the backticks of inline code in a heading"))
     func outlineTitlesWithInlineCode() throws {
         try Corpus.expectGoldens(of: "headings-edge.md", for: [.outline])
         try Corpus.expectGoldens(of: "homebrew-manpage.md", for: [.outline])
+        try Corpus.expectGoldens(of: "homebrew-faq.md", for: [.outline])
     }
 
     @Test(.disabled("A bug to fix first: the editor closes a code fence with a shorter one or one of the other character"))
@@ -94,7 +90,7 @@ enum Corpus {
     /// Readings whose right output waits for a decision or a fix: each has
     /// a disabled test in CorpusTests that says which.
     private static let pending: [String: Set<Reader>] = [
-        "homebrew-faq.md": [.words, .outline, .html, .anchors],
+        "homebrew-faq.md": [.outline],
         "headings-edge.md": [.outline],
         "homebrew-manpage.md": [.outline],
         "unclosed-fence.md": [.highlighting],

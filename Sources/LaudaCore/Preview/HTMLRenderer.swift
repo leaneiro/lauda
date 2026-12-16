@@ -19,7 +19,7 @@ public struct HTMLRenderer: MarkupVisitor {
     var strictLineBreaks = false
 
     static func render(_ markdown: String, strictLineBreaks: Bool = false) -> String {
-        let document = Document(parsing: markdown)
+        let document = Document(parsingWithoutFrontMatter: markdown)
         var renderer = HTMLRenderer(strictLineBreaks: strictLineBreaks)
         return renderer.visit(document)
     }
@@ -37,7 +37,7 @@ public struct HTMLRenderer: MarkupVisitor {
         _ markdown: String,
         strictLineBreaks: Bool = false
     ) -> RenderedContent {
-        let document = Document(parsing: markdown)
+        let document = Document(parsingWithoutFrontMatter: markdown)
         var renderer = HTMLRenderer(strictLineBreaks: strictLineBreaks)
         let children = Array(document.children)
         let pieces = children.map { renderer.visit($0) }
@@ -90,7 +90,7 @@ public struct HTMLRenderer: MarkupVisitor {
     /// next page instead of leaving it orphaned at the bottom (WebKit's print
     /// engine ignores `break-after: avoid`, so this is the reliable route).
     public static func renderForPrint(_ markdown: String, strictLineBreaks: Bool = false) -> String {
-        let document = Document(parsing: markdown)
+        let document = Document(parsingWithoutFrontMatter: markdown)
         var renderer = HTMLRenderer(strictLineBreaks: strictLineBreaks)
         let children = Array(document.children)
         var html = ""
@@ -338,5 +338,13 @@ private extension Markdown.Table.Body {
 private extension Markdown.Table.Row {
     var cells: [Markdown.Table.Cell] {
         children.compactMap { $0 as? Markdown.Table.Cell }
+    }
+}
+
+extension Document {
+    /// The document as its page reads it, without the front matter. The
+    /// outline parses through here too, so both read the same tree.
+    init(parsingWithoutFrontMatter markdown: String) {
+        self.init(parsing: FrontMatter.hidden(in: markdown))
     }
 }
