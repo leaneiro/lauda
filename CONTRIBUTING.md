@@ -146,7 +146,7 @@ The text core, `Sources/LaudaCore`:
 | `Editor/` | the typing rules (`AutoPairing`, `InlineFormatting`, `ListContinuation`) and where the highlighting's marks are (`MarkdownSyntax`) | how a mark looks, which is each app's |
 | `Preview/` | the renderer (`HTMLRenderer`, `CodeHighlighter`, `RawHTML`) and the page (`PreviewTemplate`, `preview.css`, `preview.js`, the wordmark font), with `PreviewResources` to read those files | the view that shows the page |
 | `Sync/` | the source line arithmetic both panes scroll by | views |
-| top level | what several folders use: `Log`, `WordCount`, `Outline`, `ContentPolicy`, `TextEncoding` (a file's bytes to text and back), `FrontMatter` (the YAML block a file opens with, left off the page) | views |
+| top level | what several folders use: `Log`, `WordCount` and `WordCountModel` (the counts kept current while typing), `Outline`, `ContentPolicy`, `TextEncoding` (a file's bytes to text and back), `FrontMatter` (the YAML block a file opens with, left off the page) | views |
 
 #### Boundaries
 
@@ -154,7 +154,7 @@ Each one is a rule in `.swiftlint.yml`, and the first is also the
 compiler's:
 
 - **The text core imports no UI framework.** `LaudaCore` imports
-  Foundation, `os` and swift-markdown only, never AppKit, SwiftUI, UIKit
+  Foundation, `os`, Observation and swift-markdown only, never AppKit, SwiftUI, UIKit
   or WebKit. The compiler holds most of this: the core can't see the Mac
   app's types, and `make core-ios`, which CI runs, fails on whatever
   exists only on the Mac, like AppKit. SwiftUI and WebKit exist on iOS
