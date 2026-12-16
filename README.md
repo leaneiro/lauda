@@ -68,7 +68,7 @@ Xcode's `xcstringstool` compiles the translations; without it the app
 still builds, in English only. `make core-ios` builds the text core for
 iOS and needs Xcode itself, for its iOS SDK.
 
-The iPhone and iPad app runs on iOS 17 or later. Its Xcode project is
+The iPhone and iPad app runs on iOS 26 or later. Its Xcode project is
 written from `iOS/project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (`brew install xcodegen`).
 
