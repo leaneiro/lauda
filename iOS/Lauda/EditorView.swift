@@ -20,7 +20,9 @@ struct EditorView: UIViewRepresentable {
         // TextKit 1, as on the Mac (CONTRIBUTING.md, "The editor uses TextKit 1 on purpose").
         let textView = UITextView(usingTextLayoutManager: false)
         textView.delegate = context.coordinator
-        textView.backgroundColor = .systemBackground
+        // The page's background, so switching to the preview keeps it, as
+        // the Mac's two panes share one.
+        textView.backgroundColor = PreviewView.pageBackground
         textView.alwaysBounceVertical = true
         textView.keyboardDismissMode = .interactive
         textView.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 32, right: 12)

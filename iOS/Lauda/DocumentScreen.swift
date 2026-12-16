@@ -43,9 +43,9 @@ struct DocumentScreen: View {
         GeometryReader { proxy in
             panes(width: proxy.size.width)
         }
-        // While the keyboard goes down, the panes grow after it: what shows
-        // under them meanwhile is the colour of the pane on screen.
-        .background(mode == .preview ? Color(PreviewView.pageBackground) : Color(uiColor: .systemBackground))
+        // The editor and the page share one background, as on the Mac, also
+        // under the panes while they grow after the keyboard goes down.
+        .background(Color(PreviewView.pageBackground))
         .safeAreaInset(edge: .top, spacing: 0) {
             if !file.canWrite { LockBanner() }
         }
@@ -93,8 +93,13 @@ struct DocumentScreen: View {
                 .opacity(mode == .editor ? 0 : 1)
                 .allowsHitTesting(mode != .editor)
                 .accessibilityHidden(mode == .editor)
+            // A Divider in a ZStack lies flat: the line between the panes
+            // is drawn standing.
             if mode == .split {
-                Divider().offset(x: half)
+                Rectangle()
+                    .fill(Color(uiColor: .separator))
+                    .frame(width: 1)
+                    .offset(x: half)
             }
         }
     }

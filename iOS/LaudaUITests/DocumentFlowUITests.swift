@@ -37,11 +37,13 @@ final class DocumentFlowUITests: XCTestCase {
         XCTAssertTrue(outline.exists, "the new document opens")
 
         // The view mode is remembered between launches: start in the editor.
-        let toPreview = app.buttons["Preview Only"]
-        for _ in 0..<3 where !toPreview.waitForExistence(timeout: 2) {
-            app.buttons["Editor Only"].tap()
+        // On a phone "Editor Only" is the button back from the preview, on an
+        // iPad a segment of the picker.
+        let toEditor = app.buttons["Editor Only"]
+        for _ in 0..<3 where toEditor.exists && !toEditor.isSelected {
+            toEditor.tap()
+            _ = app.buttons["Preview Only"].waitForExistence(timeout: 2)
         }
-        XCTAssertTrue(toPreview.exists, "the editor shows")
         let editor = app.textViews.firstMatch
         XCTAssertTrue(editor.waitForExistence(timeout: 10))
         editor.tap()
@@ -50,6 +52,14 @@ final class DocumentFlowUITests: XCTestCase {
         // Return after "the first item" continued the list (ListContinuation).
         XCTAssertTrue((editor.value as? String ?? "").contains("- the second"))
         keep(app, "\(appearance)-1-editor")
+
+        // Where both panes fit (an iPad), the Mac's split.
+        let split = app.buttons["Editor and Preview"]
+        if split.exists {
+            split.tap()
+            XCTAssertTrue(app.webViews.staticTexts["Field notes"].waitForExistence(timeout: 10))
+            keep(app, "\(appearance)-1b-split")
+        }
 
         app.buttons["Preview Only"].tap()
         let heading = app.webViews.staticTexts["Field notes"]
