@@ -21,9 +21,9 @@ final class DocumentFlowUITests: XCTestCase {
     }
 
     /// On a phone that unfolds, the open screen has room for both panes, so
-    /// the three modes show. The picker keeps its own width there instead of
-    /// stretching across the toolbar.
-    func testModePickerStaysCompactUnfolded() throws {
+    /// the three modes show. The picker keeps its own width there, in the
+    /// middle of the top bar, apart from the Outline button.
+    func testModePickerSitsCompactInTheMiddleUnfolded() throws {
         guard let hinge = XCUIDevice.shared.hinge else {
             throw XCTSkip("only a phone that unfolds has the open screen")
         }
@@ -34,7 +34,13 @@ final class DocumentFlowUITests: XCTestCase {
         let picker = app.segmentedControls.firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "the open screen shows the three modes")
         keep(app, "unfolded-picker")
+        let bar = app.navigationBars.firstMatch.frame
+        let outline = app.buttons["Outline"].frame
         XCTAssertLessThan(picker.frame.width, 200, "the picker keeps its own width")
+        // Turned one way, the status bar becomes a rail at the side and the
+        // middle of the room left moves a little off the screen's middle.
+        XCTAssertEqual(picker.frame.midX, bar.midX, accuracy: 40, "the picker sits in the middle of the bar")
+        XCTAssertGreaterThan(outline.minX - picker.frame.maxX, 100, "the Outline button stands apart")
     }
 
     private func walkThroughADocument(appearance: String) {

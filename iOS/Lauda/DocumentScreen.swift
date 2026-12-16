@@ -56,9 +56,15 @@ struct DocumentScreen: View {
             await counts.update(for: file.text)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            // Where there is room, the document's own controls sit in the
+            // middle of the bar, as the editor style places them. The
+            // segmented picker draws its own capsule, so the bar's glass
+            // behind it would show as a second edge.
+            ToolbarItem(placement: hasRoomForTwo ? .secondaryAction : .topBarTrailing) {
                 modePicker
             }
+            .sharedBackgroundVisibility(hasRoomForTwo ? .hidden : .automatic)
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showsOutline = true
