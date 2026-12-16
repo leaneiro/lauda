@@ -43,9 +43,9 @@ struct DocumentScreen: View {
         GeometryReader { proxy in
             panes(width: proxy.size.width)
         }
-        // While the keyboard goes down, the panes grow after it: what shows
-        // under them meanwhile is the colour of the pane on screen.
-        .background(mode == .preview ? Color(PreviewView.pageBackground) : Color(uiColor: .systemBackground))
+        // The editor and the page share one background, as on the Mac, also
+        // under the panes while they grow after the keyboard goes down.
+        .background(Color(PreviewView.pageBackground))
         .safeAreaInset(edge: .top, spacing: 0) {
             if !file.canWrite { LockBanner() }
         }

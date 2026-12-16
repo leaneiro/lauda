@@ -30,7 +30,8 @@ struct PreviewView: UIViewRepresentable {
     """
 
     /// The page's background (`--bg` in preview.css), behind it as well, so
-    /// pulling past the top or the bottom shows the same colour.
+    /// pulling past the top or the bottom shows the same colour. The editor
+    /// takes it too.
     static let pageBackground = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0x1E / 255, green: 0x1E / 255, blue: 0x21 / 255, alpha: 1)
