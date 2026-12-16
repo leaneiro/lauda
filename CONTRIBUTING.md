@@ -318,6 +318,14 @@ code:
   observe. Test the function a command calls, and try the menu by hand.
 - `cacheDisplay` doesn't capture a WKWebView, which comes out blank.
   `UIAudit` captures the window as the window server composes it.
+- Off screen, WebKit takes a page for hidden and runs no animation frames
+  for it. `keepRunningOffscreen()` (`Tests/LaudaTests/OffscreenWebView.swift`)
+  turns that off, but WebKit reads the switch only when the page joins a
+  window or the window's occlusion changes. For a page already in a
+  window, post the window's `NSWindow.didChangeOcclusionStateNotification`
+  after calling it, as `AuditStage` does. The page of a tab that just opened is
+  made at the next layout, not when the tab is added: keep it drawing
+  after that.
 - The SwiftUI hosting view is flipped: y grows downward from its top
   edge.
 - In zsh, `log` is a builtin. Read the app's log with
