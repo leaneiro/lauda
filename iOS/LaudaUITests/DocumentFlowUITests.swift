@@ -21,10 +21,11 @@ final class DocumentFlowUITests: XCTestCase {
     }
 
     /// On a phone that unfolds, the open screen has room for both panes, so
-    /// the three modes show. They keep their own width there, in the middle
-    /// of the top bar, apart from the Outline button, with the chosen one
-    /// marked.
-    func testModesSitCompactInTheMiddleUnfolded() throws {
+    /// the three modes show, compact and apart from the Outline button, with
+    /// the chosen one marked. The fold runs down the middle of the screen,
+    /// and the panes divide on it, under the middle line of the split icon,
+    /// even with the status bar as a rail at one side.
+    func testPanesAndModesMeetTheFoldUnfolded() throws {
         guard let hinge = XCUIDevice.shared.hinge else {
             throw XCTSkip("only a phone that unfolds has the open screen")
         }
@@ -38,13 +39,13 @@ final class DocumentFlowUITests: XCTestCase {
         XCTAssertTrue(split.isSelected, "the chosen mode is marked")
         keep(app, "unfolded-modes")
         let modes = app.buttons["Editor Only"].frame.union(app.buttons["Preview Only"].frame)
-        let bar = app.navigationBars.firstMatch.frame
         let outline = app.buttons["Outline"].frame
         XCTAssertLessThan(modes.width, 200, "the modes keep their own width")
-        // Turned one way, the status bar becomes a rail at the side and the
-        // middle of the room left moves a little off the screen's middle.
-        XCTAssertEqual(modes.midX, bar.midX, accuracy: 40, "the modes sit in the middle of the bar")
         XCTAssertGreaterThan(outline.minX - modes.maxX, 100, "the Outline button stands apart")
+
+        let fold = app.windows.firstMatch.frame.midX
+        XCTAssertEqual(split.frame.midX, fold, accuracy: 1, "the split icon's middle line meets the fold")
+        XCTAssertEqual(app.textViews.firstMatch.frame.maxX, fold, accuracy: 1, "the panes divide at the fold")
     }
 
     private func walkThroughADocument(appearance: String) {
