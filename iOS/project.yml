@@ -7,7 +7,7 @@ name: LaudaPhone
 options:
   bundleIdPrefix: com.carneirolabs
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"
   createIntermediateGroups: true
 
 packages:
