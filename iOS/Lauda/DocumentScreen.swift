@@ -26,6 +26,7 @@ struct DocumentScreen: View {
     @State private var showsOutline = false
     @State private var jump: OutlineJump?
     @State private var counts = WordCountModel()
+    @State private var modesShiftToFold: CGFloat = 0
 
     private var hasRoomForTwo: Bool { sizeClass == .regular }
 
@@ -41,7 +42,7 @@ struct DocumentScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            panes(width: proxy.size.width)
+            panes(width: proxy.size.width, foldX: proxy.verticalFoldX)
         }
         // The editor and the page share one background, as on the Mac, also
         // under the panes while they grow after the keyboard goes down.
@@ -57,10 +58,12 @@ struct DocumentScreen: View {
         }
         .toolbar {
             // Where there is room, the document's own controls sit in the
-            // middle of the bar, as the editor style places them.
+            // middle of the bar, as the editor style places them, in a glass
+            // of their own that can move to the fold.
             ToolbarItem(placement: hasRoomForTwo ? .secondaryAction : .topBarTrailing) {
                 modePicker
             }
+            .sharedBackgroundVisibility(hasRoomForTwo ? .hidden : .automatic)
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -81,18 +84,21 @@ struct DocumentScreen: View {
 
     /// Both panes always exist and only move or hide, so switching keeps the
     /// editor's undo and scrolling and the preview's page.
-    private func panes(width: CGFloat) -> some View {
-        let half = (width / 2).rounded()
+    /// On an unfolded iPhone Duo the panes divide on the fold, also when the
+    /// status bar takes a rail at one side and the middle of the room left
+    /// is off it.
+    private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
+        let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
             EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump)
-                .frame(width: mode == .split ? half : width)
+                .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
             PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump)
                 .background(Color(PreviewView.pageBackground))
-                .frame(width: mode == .split ? width - half : width)
-                .offset(x: mode == .split ? half : 0)
+                .frame(width: mode == .split ? width - dividerX : width)
+                .offset(x: mode == .split ? dividerX : 0)
                 .opacity(mode == .editor ? 0 : 1)
                 .allowsHitTesting(mode != .editor)
                 .accessibilityHidden(mode == .editor)
@@ -102,7 +108,7 @@ struct DocumentScreen: View {
                 Rectangle()
                     .fill(Color(uiColor: .separator))
                     .frame(width: 1)
-                    .offset(x: half)
+                    .offset(x: dividerX)
             }
         }
     }
@@ -117,6 +123,19 @@ struct DocumentScreen: View {
                 modeButton(.editor, "Editor Only", systemImage: "doc.plaintext")
                 modeButton(.split, "Editor and Preview", systemImage: "rectangle.split.2x1")
                 modeButton(.preview, "Preview Only", systemImage: "doc.richtext")
+            }
+            .padding(4)
+            .glassEffect(.regular, in: .capsule)
+            // The bar keeps the modes centered in its room, so room added
+            // on one side moves them by half of it, and the split icon's
+            // middle line meets the fold. Measured with that room, the
+            // distance stays the same as it grows.
+            .padding(.leading, max(0, 2 * modesShiftToFold))
+            .padding(.trailing, max(0, -2 * modesShiftToFold))
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.verticalFoldX.map { $0 - proxy.size.width / 2 } ?? 0
+            } action: { shift in
+                modesShiftToFold = shift
             }
         } else if mode == .preview {
             Button {
@@ -229,5 +248,18 @@ private struct OutlineSheet: View {
                 .listStyle(.plain)
             }
         }
+    }
+}
+
+private extension GeometryProxy {
+    /// Where the screen folds top to bottom, in this view's points, as on an
+    /// iPhone Duo open like a book. Lying flat, the system still reports the
+    /// fold but calls it inactive, so inactive regions count too.
+    var verticalFoldX: CGFloat? {
+        guard #available(iOS 27.1, *) else { return nil }
+        guard let fold = reservedRegions(kind: .division, options: .includeInactive)
+            .first(where: { $0.frame.height > $0.frame.width }) else { return nil }
+        let margins = fold.margins
+        return fold.frame.minX + margins.leading + (fold.frame.width - margins.leading - margins.trailing) / 2
     }
 }
