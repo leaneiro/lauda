@@ -68,3 +68,18 @@ jobs:
 
       - name: Test
         run: swift test
+
+  # The iPhone and iPad app (iOS/), built for the simulator without signing.
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26.*.app | grep -vi -e beta -e release_candidate | sort -V | tail -1)"
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Build the iPhone app
+        run: make ios

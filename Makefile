@@ -1,4 +1,4 @@
-.PHONY: app run dev core-ios icon dmg clean ui-audit
+.PHONY: app run dev core-ios ios-project ios icon dmg clean ui-audit
 
 dmg:
 	Scripts/make-dmg.sh
@@ -18,6 +18,14 @@ dev:
 # it, or a type of the Mac app, fails here.
 core-ios:
 	swift build --target LaudaCore --triple arm64-apple-ios --sdk "$$(xcrun --sdk iphoneos --show-sdk-path)" --scratch-path .build/ios
+
+# The iPhone and iPad app (iOS/). XcodeGen writes the Xcode project from
+# iOS/project.yml; open iOS/LaudaPhone.xcodeproj to run it on a phone.
+ios-project:
+	cd iOS && xcodegen generate
+
+ios: ios-project
+	xcodebuild -project iOS/LaudaPhone.xcodeproj -scheme LaudaPhone -destination 'generic/platform=iOS Simulator' -derivedDataPath iOS/build/DerivedData CODE_SIGNING_ALLOWED=NO build
 
 icon:
 	Scripts/make-icon.sh

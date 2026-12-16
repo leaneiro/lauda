@@ -8,7 +8,7 @@ set -u
 cd "$(dirname "$0")/.."
 
 ignored='Indentation|AddLines|LineLength|TrailingComma|DoNotUseSemicolons'
-found=$(swift format lint --recursive Sources Tests 2>&1 \
+found=$(swift format lint --recursive Sources Tests iOS/Lauda iOS/LaudaTests iOS/LaudaUITests 2>&1 \
     | grep 'warning: \[' \
     | grep -vE "\[($ignored)\]")
 

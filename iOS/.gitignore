@@ -1,0 +1,5 @@
+# XcodeGen makes the project from project.yml (make ios-project).
+*.xcodeproj/
+build/
+# Written by XcodeGen from project.yml too.
+Lauda/Info.plist

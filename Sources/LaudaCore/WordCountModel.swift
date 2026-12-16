@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import LaudaCore
 
 /// Keeps a document's counts current. Counting walks the whole text, which
 /// is slow for long Japanese or Chinese documents, and characters are
@@ -10,18 +9,18 @@ import LaudaCore
 /// are never shown.
 @MainActor
 @Observable
-final class WordCountModel {
+public final class WordCountModel {
     /// Words in the document; nil until the first count finishes.
-    private(set) var wordCount: Int?
+    public private(set) var wordCount: Int?
     /// Characters in the document, as the reader sees them (one per grapheme
     /// cluster, so an emoji or an accented letter counts once).
-    private(set) var characterCount: Int?
+    public private(set) var characterCount: Int?
 
     private let pause: Duration
     private let sleep: @Sendable (Duration) async -> Void
     private let count: @Sendable (String) -> Int
 
-    init(
+    public init(
         pause: Duration = .milliseconds(300),
         sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) },
         count: @escaping @Sendable (String) -> Int = { WordCount.count(in: $0) }
@@ -33,7 +32,7 @@ final class WordCountModel {
 
     /// Counts `text`. Call it from `.task(id: text)`, so SwiftUI cancels the
     /// previous call as soon as the text changes again.
-    func update(for text: String) async {
+    public func update(for text: String) async {
         if wordCount != nil {
             await sleep(pause)
             if Task.isCancelled { return }

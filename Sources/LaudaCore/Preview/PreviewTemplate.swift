@@ -54,12 +54,15 @@ public enum PreviewTemplate {
         "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 
     /// Page for the live preview. It carries no script of its own: `script`
-    /// is injected into `PreviewWebView.contentWorld`.
+    /// is injected into `PreviewWebView.contentWorld`. The viewport line is
+    /// for the iPhone, whose WebKit otherwise lays the page out 980 px wide
+    /// and shrinks it; the Mac's WebKit ignores it.
     public static let html = """
     <!DOCTYPE html>
     <html lang="\(PreviewTemplate.languageTag)">
     <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="\(previewContentSecurityPolicy)">
     <style>
     \(styles)
