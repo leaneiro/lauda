@@ -21,9 +21,10 @@ final class DocumentFlowUITests: XCTestCase {
     }
 
     /// On a phone that unfolds, the open screen has room for both panes, so
-    /// the three modes show. The picker keeps its own width there, in the
-    /// middle of the top bar, apart from the Outline button.
-    func testModePickerSitsCompactInTheMiddleUnfolded() throws {
+    /// the three modes show. They keep their own width there, in the middle
+    /// of the top bar, apart from the Outline button, with the chosen one
+    /// marked.
+    func testModesSitCompactInTheMiddleUnfolded() throws {
         guard let hinge = XCUIDevice.shared.hinge else {
             throw XCTSkip("only a phone that unfolds has the open screen")
         }
@@ -31,16 +32,19 @@ final class DocumentFlowUITests: XCTestCase {
         addTeardownBlock { hinge.angle = 0 }
         let app = openNewDocument()
 
-        let picker = app.segmentedControls.firstMatch
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "the open screen shows the three modes")
-        keep(app, "unfolded-picker")
+        let split = app.buttons["Editor and Preview"]
+        XCTAssertTrue(split.waitForExistence(timeout: 5), "the open screen shows the three modes")
+        split.tap()
+        XCTAssertTrue(split.isSelected, "the chosen mode is marked")
+        keep(app, "unfolded-modes")
+        let modes = app.buttons["Editor Only"].frame.union(app.buttons["Preview Only"].frame)
         let bar = app.navigationBars.firstMatch.frame
         let outline = app.buttons["Outline"].frame
-        XCTAssertLessThan(picker.frame.width, 200, "the picker keeps its own width")
+        XCTAssertLessThan(modes.width, 200, "the modes keep their own width")
         // Turned one way, the status bar becomes a rail at the side and the
         // middle of the room left moves a little off the screen's middle.
-        XCTAssertEqual(picker.frame.midX, bar.midX, accuracy: 40, "the picker sits in the middle of the bar")
-        XCTAssertGreaterThan(outline.minX - picker.frame.maxX, 100, "the Outline button stands apart")
+        XCTAssertEqual(modes.midX, bar.midX, accuracy: 40, "the modes sit in the middle of the bar")
+        XCTAssertGreaterThan(outline.minX - modes.maxX, 100, "the Outline button stands apart")
     }
 
     private func walkThroughADocument(appearance: String) {
