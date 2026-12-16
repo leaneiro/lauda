@@ -57,13 +57,10 @@ struct DocumentScreen: View {
         }
         .toolbar {
             // Where there is room, the document's own controls sit in the
-            // middle of the bar, as the editor style places them. The
-            // segmented picker draws its own capsule, so the bar's glass
-            // behind it would show as a second edge.
+            // middle of the bar, as the editor style places them.
             ToolbarItem(placement: hasRoomForTwo ? .secondaryAction : .topBarTrailing) {
                 modePicker
             }
-            .sharedBackgroundVisibility(hasRoomForTwo ? .hidden : .automatic)
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -110,21 +107,17 @@ struct DocumentScreen: View {
         }
     }
 
-    /// Three modes where both panes fit, as the Mac's toolbar has them. On a
-    /// narrow screen there are two, so one button goes to the other, and
-    /// shows where it goes.
+    /// Three modes where both panes fit, as the Mac's toolbar has them: in
+    /// the bar's glass, as tall as its other buttons, the chosen one on a
+    /// pill. On a narrow screen there are two, so one button goes to the
+    /// other, and shows where it goes.
     @ViewBuilder private var modePicker: some View {
         if hasRoomForTwo {
-            Picker("View", selection: Binding(get: { mode }, set: { chosenMode = $0 })) {
-                Label("Editor Only", systemImage: "doc.plaintext").tag(ViewMode.editor)
-                Label("Editor and Preview", systemImage: "rectangle.split.2x1").tag(ViewMode.split)
-                Label("Preview Only", systemImage: "doc.richtext").tag(ViewMode.preview)
+            HStack(spacing: 4) {
+                modeButton(.editor, "Editor Only", systemImage: "doc.plaintext")
+                modeButton(.split, "Editor and Preview", systemImage: "rectangle.split.2x1")
+                modeButton(.preview, "Preview Only", systemImage: "doc.richtext")
             }
-            .pickerStyle(.segmented)
-            .labelStyle(.iconOnly)
-            // A segmented picker in a toolbar takes all the room it is
-            // given, which on an unfolded iPhone Duo is most of the top bar.
-            .fixedSize()
         } else if mode == .preview {
             Button {
                 chosenMode = .editor
@@ -138,6 +131,25 @@ struct DocumentScreen: View {
                 Label("Preview Only", systemImage: "doc.richtext")
             }
         }
+    }
+
+    private func modeButton(_ target: ViewMode, _ title: LocalizedStringKey, systemImage: String) -> some View {
+        Button {
+            chosenMode = target
+        } label: {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.iconOnly)
+                .font(.system(size: 19))
+                .frame(width: 52, height: 36)
+                .background {
+                    if mode == target {
+                        Capsule().fill(Color(uiColor: .tertiarySystemFill))
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(mode == target ? .isSelected : [])
     }
 }
 
