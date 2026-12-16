@@ -116,6 +116,9 @@ struct DocumentScreen: View {
             }
             .pickerStyle(.segmented)
             .labelStyle(.iconOnly)
+            // A segmented picker in a toolbar takes all the room it is
+            // given, which on an unfolded iPhone Duo is most of the top bar.
+            .fixedSize()
         } else if mode == .preview {
             Button {
                 chosenMode = .editor
