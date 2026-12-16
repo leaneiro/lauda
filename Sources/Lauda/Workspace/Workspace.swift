@@ -30,8 +30,6 @@ final class Workspace: NSObject, DocumentHost {
         didSet { defaults[AppSettings.splitFraction] = splitFraction }
     }
 
-    /// The window, for sheets such as the export panel.
-    @ObservationIgnored let windowReference = WindowReference()
     @ObservationIgnored private var windowController: NSWindowController?
     /// Off while the app quits: documents closing then are not the reader
     /// closing tabs, and the next launch should bring them back.
@@ -263,7 +261,6 @@ final class Workspace: NSObject, DocumentHost {
             }
         } else {
             windowController = nil
-            windowReference.window = nil
         }
         tabsChangedInWindow()
     }
@@ -328,7 +325,6 @@ final class Workspace: NSObject, DocumentHost {
         // The session brings the tabs back (see OpenSession); the system's
         // window restoration has nothing of ours to restore.
         window.isRestorable = false
-        windowReference.window = window
         let controller = NSWindowController(window: window)
         windowController = controller
         return controller

@@ -75,7 +75,7 @@ struct ExportCommands: Commands {
         return WindowExporter(
             markdown: { document.text },
             fileURL: document.fileURL,
-            window: workspace.windowReference
+            window: workspace.window
         ).actions
     }
 
