@@ -4,7 +4,7 @@ import Testing
 
 struct WindowExporterTests {
     private func exporter(for fileURL: URL?) -> WindowExporter {
-        WindowExporter(markdown: { "# Notes" }, fileURL: fileURL, window: WindowReference())
+        WindowExporter(markdown: { "# Notes" }, fileURL: fileURL, window: nil)
     }
 
     @Test func theSuggestedNameIsTheDocumentsWithoutItsExtension() {

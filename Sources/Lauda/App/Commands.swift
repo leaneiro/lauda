@@ -70,12 +70,15 @@ struct TabCommands: Commands {
 struct ExportCommands: Commands {
     private var workspace: Workspace { .shared }
 
+    /// Made anew each time a button below is chosen, never kept: the menu is
+    /// built before the window exists, and an exporter made then would hold
+    /// no window and put the save panel up on its own, not as a sheet.
     private var export: ExportActions? {
         guard let document = workspace.selected else { return nil }
         return WindowExporter(
             markdown: { document.text },
             fileURL: document.fileURL,
-            window: workspace.windowReference
+            window: workspace.window
         ).actions
     }
 
