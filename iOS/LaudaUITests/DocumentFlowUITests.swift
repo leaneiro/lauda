@@ -20,21 +20,25 @@ final class DocumentFlowUITests: XCTestCase {
         walkThroughADocument(appearance: "dark")
     }
 
-    private func walkThroughADocument(appearance: String) {
-        let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-
-        // A tap while the browser is still settling can go nowhere: tap again
-        // until the new document opens.
-        let create = app.buttons["Create Document"]
-        XCTAssertTrue(create.waitForExistence(timeout: 15), "the document browser shows its create button")
-        let outline = app.buttons["Outline"]
-        for _ in 0..<3 where !outline.exists {
-            create.tap()
-            _ = outline.waitForExistence(timeout: 5)
+    /// On a phone that unfolds, the open screen has room for both panes, so
+    /// the three modes show. The picker keeps its own width there instead of
+    /// stretching across the toolbar.
+    func testModePickerStaysCompactUnfolded() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only a phone that unfolds has the open screen")
         }
-        XCTAssertTrue(outline.exists, "the new document opens")
+        hinge.angle = 180
+        addTeardownBlock { hinge.angle = 0 }
+        let app = openNewDocument()
+
+        let picker = app.segmentedControls.firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "the open screen shows the three modes")
+        keep(app, "unfolded-picker")
+        XCTAssertLessThan(picker.frame.width, 200, "the picker keeps its own width")
+    }
+
+    private func walkThroughADocument(appearance: String) {
+        let app = openNewDocument()
 
         // The view mode is remembered between launches: start in the editor.
         // On a phone "Editor Only" is the button back from the preview, on an
@@ -74,6 +78,24 @@ final class DocumentFlowUITests: XCTestCase {
         section.tap()
         XCTAssertTrue(app.webViews.staticTexts["A second section"].waitForExistence(timeout: 5))
         keep(app, "\(appearance)-4-jumped")
+    }
+
+    private func openNewDocument() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        // A tap while the browser is still settling can go nowhere: tap again
+        // until the new document opens.
+        let create = app.buttons["Create Document"]
+        XCTAssertTrue(create.waitForExistence(timeout: 15), "the document browser shows its create button")
+        let outline = app.buttons["Outline"]
+        for _ in 0..<3 where !outline.exists {
+            create.tap()
+            _ = outline.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(outline.exists, "the new document opens")
+        return app
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {
