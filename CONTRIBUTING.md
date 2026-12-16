@@ -97,7 +97,7 @@ builds and opens the app, `swift test` runs the unit tests, and
 `Scripts/lint.sh` runs the linters. For every pull request, CI builds the
 package and the text core for iOS (`make core-ios`), runs the tests, lints
 and assembles the universal app bundle on Apple silicon, then builds and
-tests again on an Intel Mac. Tests run in
+tests again on an Intel Mac, and builds the iPhone app (`make ios`). Tests run in
 parallel, so when the Intel job crashes, the last test its log lists is
 not necessarily the one that crashed: look for a suite that started and
 never finished, and see `Tests/LaudaTests/TestMachine.swift` for what
@@ -123,6 +123,18 @@ edition can share it. `Lauda`, in `Sources/Lauda`, is the Mac app, an
 executable that imports the core. The core is public only where the app
 uses it, and tests reach the rest with `@testable import LaudaCore`. In
 both, the folders follow the parts of the window.
+
+The iPhone and iPad app, in `iOS/`, is an Xcode project that
+[XcodeGen](https://github.com/yonaskolb/XcodeGen) writes from
+`iOS/project.yml` (`make ios-project`). It is not committed. The app links
+`LaudaCore` from the package one folder up, so the page, the outline, the
+counts and the typing rules are the Mac's. What it adds is the iPhone's
+views: the document from the Files app (`MarkdownFile`), the editor on a
+`UITextView` (TextKit 1, as on the Mac) with its own colours and fonts, and
+the preview on a `WKWebView` that loads the core's page. Its tests are in
+`iOS/LaudaTests` (unit) and `iOS/LaudaUITests` (the app driven on a
+simulator, with a screenshot of each step), and run with `xcodebuild test`
+on any iPhone simulator.
 
 #### Where things live
 

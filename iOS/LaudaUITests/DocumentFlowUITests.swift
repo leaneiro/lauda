@@ -1,0 +1,75 @@
+import XCTest
+
+/// Writes a new document from the Files browser, reads it in the preview and
+/// jumps through the outline, keeping a picture of each step in the results,
+/// in light and in dark.
+final class DocumentFlowUITests: XCTestCase {
+    private let text = "# Field notes\n\nA short document with **bold** text.\n\n- the first item\nthe second\n\n## A second section\n\nThe end."
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    func testWriteReadAndJumpInLight() {
+        XCUIDevice.shared.appearance = .light
+        walkThroughADocument(appearance: "light")
+    }
+
+    func testWriteReadAndJumpInDark() {
+        XCUIDevice.shared.appearance = .dark
+        walkThroughADocument(appearance: "dark")
+    }
+
+    private func walkThroughADocument(appearance: String) {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        // A tap while the browser is still settling can go nowhere: tap again
+        // until the new document opens.
+        let create = app.buttons["Create Document"]
+        XCTAssertTrue(create.waitForExistence(timeout: 15), "the document browser shows its create button")
+        let outline = app.buttons["Outline"]
+        for _ in 0..<3 where !outline.exists {
+            create.tap()
+            _ = outline.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(outline.exists, "the new document opens")
+
+        // The view mode is remembered between launches: start in the editor.
+        let toPreview = app.buttons["Preview Only"]
+        for _ in 0..<3 where !toPreview.waitForExistence(timeout: 2) {
+            app.buttons["Editor Only"].tap()
+        }
+        XCTAssertTrue(toPreview.exists, "the editor shows")
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the editor takes the keyboard")
+        editor.typeText(text)
+        // Return after "the first item" continued the list (ListContinuation).
+        XCTAssertTrue((editor.value as? String ?? "").contains("- the second"))
+        keep(app, "\(appearance)-1-editor")
+
+        app.buttons["Preview Only"].tap()
+        let heading = app.webViews.staticTexts["Field notes"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 10), "the preview shows the heading")
+        XCTAssertTrue(app.staticTexts["18 words"].waitForExistence(timeout: 5))
+        keep(app, "\(appearance)-2-preview")
+
+        app.buttons["Outline"].tap()
+        let section = app.buttons["A second section"]
+        XCTAssertTrue(section.waitForExistence(timeout: 5))
+        keep(app, "\(appearance)-3-outline")
+        section.tap()
+        XCTAssertTrue(app.webViews.staticTexts["A second section"].waitForExistence(timeout: 5))
+        keep(app, "\(appearance)-4-jumped")
+    }
+
+    private func keep(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
