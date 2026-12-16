@@ -93,8 +93,13 @@ struct DocumentScreen: View {
                 .opacity(mode == .editor ? 0 : 1)
                 .allowsHitTesting(mode != .editor)
                 .accessibilityHidden(mode == .editor)
+            // A Divider in a ZStack lies flat: the line between the panes
+            // is drawn standing.
             if mode == .split {
-                Divider().offset(x: half)
+                Rectangle()
+                    .fill(Color(uiColor: .separator))
+                    .frame(width: 1)
+                    .offset(x: half)
             }
         }
     }
