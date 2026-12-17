@@ -404,7 +404,6 @@ struct DocumentHost: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 title
-                    .frame(maxWidth: titleRoom, alignment: .leading)
             }
             .sharedBackgroundVisibility(.hidden)
         }
@@ -433,12 +432,15 @@ struct DocumentHost: View {
     /// (IPHONE-02.7, IPHONE-07.1). With two panes the modes are 144 points
     /// wide in the middle, plus the room that takes them to the fold. With
     /// one pane they stand at the end, 96 points wide, with the Outline
-    /// button. The bar pads its items and wants a gap between the title and
-    /// the middle, about 40 points in all, measured on the unfolded Duo.
+    /// button. Measured on the Duo held upright: the title starts 90 points
+    /// from the edge, after the back button and the bar's own padding, and
+    /// the bar moves the modes unless 24 points stay free before them.
     private var titleRoom: CGFloat {
+        let titleStart: CGFloat = 90
+        let gap: CGFloat = 24
         let room = widthClass == .regular && heightClass == .regular
-            ? width / 2 - 72 - abs(foldShift) - (14 + 44 + 6) - 40
-            : width - (8 + 44 + 4) - (4 + 96 + 8 + 44 + 8) - 40
+            ? width / 2 - 72 - abs(foldShift) - titleStart - gap
+            : width - titleStart - (96 + 8 + 44 + 20) - gap
         return max(room, 60)
     }
 
@@ -451,6 +453,7 @@ struct DocumentHost: View {
                 .submitLabel(.done)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .frame(width: titleRoom)
                 .onSubmit(commitRename)
                 // The whole name selected once the field has the keyboard,
                 // so typing replaces it (IPHONE-07.2). Set before that, the
@@ -478,7 +481,10 @@ struct DocumentHost: View {
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(Palette.ink.color)
-                .frame(minHeight: 44)
+                // Capped here, inside the label: a width set on the menu
+                // from outside, the bar didn't keep, and a long name ran
+                // under the modes.
+                .frame(maxWidth: titleRoom, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .disabled(session?.state != .open)

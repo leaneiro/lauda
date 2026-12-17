@@ -189,6 +189,7 @@ final class DocumentFlowUITests: XCTestCase {
 
         let long = "a much longer name than the bar can hold"
         rename(app, to: long)
+        keep(app, "upright-longer-name")
         XCTAssertEqual(split.frame.midX, window.midX, accuracy: 1, "the modes stay in the middle with a longer name")
         // The title the reader sees starts at the left, after the back
         // button: the system's own title, out of sight, keeps its name too.
@@ -196,7 +197,6 @@ final class DocumentFlowUITests: XCTestCase {
             .first { $0.frame.minX < 120 }
         XCTAssertNotNil(title, "the name shows at the left")
         XCTAssertLessThan(title?.frame.maxX ?? .infinity, app.buttons["Editor Only"].frame.minX, "the name ends before the modes")
-        keep(app, "upright-longer-name")
     }
 
     /// Through the title's menu. The title is the only button that opens
