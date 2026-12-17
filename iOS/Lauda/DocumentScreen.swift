@@ -21,14 +21,19 @@ struct DocumentScreen: View {
     /// False when the system opens the file for reading only.
     let systemAllowsEditing: Bool
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.horizontalSizeClass) private var widthClass
     @AppStorage("viewMode") private var chosenMode = ViewMode.editor
     @State private var showsOutline = false
     @State private var jump: OutlineJump?
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
+    @State private var keyboardIsUp = false
 
-    private var hasRoomForTwo: Bool { sizeClass == .regular }
+    private var hasRoomForTwo: Bool { widthClass == .regular }
+
+    /// From the edge of the screen to the text, for the editor and for the
+    /// page and the counts below.
+    private var editorMargin: CGFloat { hasRoomForTwo ? 24 : 18 }
 
     /// The banner explains only Lauda's own lock, the encoding it isn't sure
     /// of. A file the system lends read-only is plainly not editable.
@@ -46,12 +51,22 @@ struct DocumentScreen: View {
         }
         // The editor and the page share one background, as on the Mac, also
         // under the panes while they grow after the keyboard goes down.
-        .background(Color(PreviewView.pageBackground))
+        .background(Palette.bg.color)
         .safeAreaInset(edge: .top, spacing: 0) {
-            if !file.canWrite { LockBanner() }
+            if !file.canWrite { LockBanner(margin: editorMargin) }
         }
+        // With one pane the keyboard needs the room, so the counts step
+        // aside while it is up.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            StatusLine(counts: counts)
+            if hasRoomForTwo || !keyboardIsUp {
+                StatusLine(counts: counts, margin: editorMargin)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsUp = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardIsUp = false
         }
         .task(id: file.text) {
             await counts.update(for: file.text)
@@ -90,13 +105,13 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
-            PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump)
-                .background(Color(PreviewView.pageBackground))
+            PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump, sideMargin: hasRoomForTwo ? 26 : 22)
+                .background(Palette.bg.color)
                 .frame(width: mode == .split ? width - dividerX : width)
                 .offset(x: mode == .split ? dividerX : 0)
                 .opacity(mode == .editor ? 0 : 1)
@@ -106,7 +121,7 @@ struct DocumentScreen: View {
             // is drawn standing.
             if mode == .split {
                 Rectangle()
-                    .fill(Color(uiColor: .separator))
+                    .fill(Palette.line.color)
                     .frame(width: 1)
                     .offset(x: dividerX)
             }
@@ -172,9 +187,11 @@ struct DocumentScreen: View {
     }
 }
 
-/// The document's counts, as the Mac's status bar shows them.
+/// The document's counts, as the Mac's status bar shows them, set
+/// straight on the page with no bar of its own.
 private struct StatusLine: View {
     let counts: WordCountModel
+    let margin: CGFloat
 
     var body: some View {
         HStack(spacing: 14) {
@@ -189,31 +206,34 @@ private struct StatusLine: View {
             }
             Spacer(minLength: 0)
         }
-        .font(.caption)
+        .font(.system(size: 12.5))
         .monospacedDigit()
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.muted.color)
         .lineLimit(1)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(.bar)
+        .padding(.horizontal, margin)
+        .frame(height: 34)
+        .background(Palette.bg.color)
     }
 }
 
 /// Why the text can't be changed: Lauda isn't sure how the file was
 /// encoded, so it never writes over it (ENCODING-01.3).
 private struct LockBanner: View {
+    let margin: CGFloat
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("This file opens read-only")
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink.color)
             Text("Lauda isn't sure of the text encoding. Duplicate the file to edit a copy.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.ink2.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, margin)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Palette.codeBlock.color)
     }
 }
 
