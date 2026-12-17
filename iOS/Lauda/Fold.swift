@@ -12,3 +12,16 @@ extension GeometryProxy {
         return fold.frame.minX + margins.leading + (fold.frame.width - margins.leading - margins.trailing) / 2
     }
 }
+
+extension GeometryProxy {
+    /// The band where an iPhone Duo bends, half folded and held upright like
+    /// a laptop: the standing half above it, the base below, in this view's
+    /// points. Only while it is bent: open flat, the fold is inactive and
+    /// the screen is one surface (IPHONE-09, LIBRARY-02.6).
+    var laptopFold: ClosedRange<CGFloat>? {
+        guard #available(iOS 27.1, *) else { return nil }
+        guard let fold = reservedRegions(kind: .division)
+            .first(where: { $0.frame.width > $0.frame.height }) else { return nil }
+        return fold.frame.minY...fold.frame.maxY
+    }
+}

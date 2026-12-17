@@ -100,23 +100,39 @@ struct LibraryScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: 0) {
-                list(width: proxy.size.width)
-                    .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
-                if hasRoomForTwo {
-                    Rectangle()
-                        .fill(Palette.line.color)
-                        .frame(width: 1)
-                        .ignoresSafeArea()
-                    if library.entries.isEmpty {
-                        BrandSide()
-                    } else {
-                        LibraryPreview(entry: selectedEntry, open: open)
+            if let fold = proxy.laptopFold {
+                // Reading on the standing half, touching on the base
+                // (LIBRARY-02.6).
+                VStack(spacing: 0) {
+                    readingSide(isLaptop: true)
+                        .frame(height: fold.lowerBound)
+                    Color.clear
+                        .frame(height: fold.upperBound - fold.lowerBound)
+                    list(width: proxy.size.width, inGrid: true)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    list(width: proxy.size.width, inGrid: false)
+                        .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
+                    if hasRoomForTwo {
+                        Rectangle()
+                            .fill(Palette.line.color)
+                            .frame(width: 1)
+                            .ignoresSafeArea()
+                        readingSide(isLaptop: false)
                     }
                 }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder private func readingSide(isLaptop: Bool) -> some View {
+        if library.entries.isEmpty {
+            BrandSide()
+        } else {
+            LibraryPreview(entry: selectedEntry, isLaptop: isLaptop, open: open)
+        }
     }
 
     /// Up to the fold on an unfolded iPhone Duo, half the screen elsewhere.
@@ -126,7 +142,7 @@ struct LibraryScreen: View {
         return fold
     }
 
-    private func list(width: CGFloat) -> some View {
+    private func list(width: CGFloat, inGrid: Bool) -> some View {
         let leading: CGFloat = hasRoomForTwo ? 22 : (width < 420 ? 12 : 14)
         let trailing: CGFloat = hasRoomForTwo ? 18 : leading
         return VStack(alignment: .leading, spacing: 12) {
@@ -138,7 +154,9 @@ struct LibraryScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 4) {
+                    // The laptop's base takes two columns, in the list's
+                    // order from left to right.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: inGrid ? 2 : 1), spacing: 4) {
                         ForEach(library.entries) { entry in
                             DocumentRow(
                                 entry: entry,
@@ -237,19 +255,24 @@ private struct DocumentRow: View {
 /// opens it (LIBRARY-03), and so does Edit. Share sends the file itself.
 private struct LibraryPreview: View {
     let entry: DocumentEntry?
+    /// On the laptop's standing half the actions sit at the top, side by
+    /// side. Beside the list they stand at the edge, one over the other.
+    let isLaptop: Bool
     let open: (URL) -> Void
     @State private var text = ""
 
     var body: some View {
-        ZStack(alignment: .trailing) {
+        ZStack(alignment: isLaptop ? .topTrailing : .trailing) {
             Palette.bg.color.ignoresSafeArea()
             if let entry {
-                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: 26) {
+                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26) {
                     open(entry.url)
                 }
-                .padding(.trailing, 52)
+                .padding(.trailing, isLaptop ? 0 : 52)
+                .padding(.top, isLaptop ? 44 : 0)
                 actions(for: entry)
                     .padding(.trailing, 14)
+                    .padding(.top, isLaptop ? 8 : 0)
             }
         }
         // Read again whenever the list did: the name, the date or the size
@@ -264,7 +287,8 @@ private struct LibraryPreview: View {
     }
 
     private func actions(for entry: DocumentEntry) -> some View {
-        VStack(spacing: 4) {
+        let layout = isLaptop ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
+        return layout {
             Button {
                 open(entry.url)
             } label: {
