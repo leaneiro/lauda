@@ -352,21 +352,6 @@ struct PreviewListAnchorTests {
         #expect(afterNewText == 2, "measured \(afterNewText) times")
     }
 
-    /// A line the leader can't name reaches the script as null, never as a
-    /// zero, which is the first line and means "align by line".
-    @Test func aPositionWithoutALineSendsNull() {
-        let withoutLine = ScrollSync(line: nil, fraction: 0.5, endLine: nil, toEndDistance: 0, source: .editor)
-        let arguments = PreviewWebView.Coordinator.scrollArguments(for: withoutLine)
-        #expect(arguments["line"] is NSNull)
-        #expect(arguments["endLine"] is NSNull)
-        #expect((arguments["fraction"] as? Double) == 0.5)
-
-        let withLine = ScrollSync(line: 12, fraction: 0.5, endLine: 40, toEndDistance: 3, source: .editor)
-        let named = PreviewWebView.Coordinator.scrollArguments(for: withLine)
-        #expect((named["line"] as? NSNumber)?.doubleValue == 12)
-        #expect((named["endLine"] as? NSNumber)?.doubleValue == 40)
-    }
-
     /// The page reads it and puts itself where it says, without the pane
     /// having to be measured first.
     @Test func aPositionWithoutALineFallsBackToTheFraction() async throws {

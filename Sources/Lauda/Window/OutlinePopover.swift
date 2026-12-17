@@ -10,12 +10,7 @@ struct OutlineJump: Equatable {
     let caretLine: Int?
 
     init(to item: OutlineItem, in text: String, mode: ViewMode) {
-        let lineCount = max(SourceLines.count(in: text), 1)
-        scrollSync = ScrollSync(
-            line: Double(item.line),
-            fraction: CGFloat(item.line) / CGFloat(lineCount),
-            source: .navigation
-        )
+        scrollSync = .navigation(toLine: item.line, lineCount: SourceLines.count(in: text))
         caretLine = mode == .previewOnly ? nil : item.line
     }
 }
