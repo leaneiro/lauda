@@ -6,9 +6,15 @@ import LaudaCore
 /// list of documents instead of the system's document browser (IPHONE-01.1).
 /// A file opened from outside goes straight to the editor and stays out of
 /// the list (IPHONE-01.5).
+/// A file open in the editor, and whether New Document just made it.
+struct DocumentRoute: Hashable {
+    let url: URL
+    var isNew = false
+}
+
 struct LibraryRoot: View {
     @State private var library = Library()
-    @State private var path: [URL] = []
+    @State private var path: [DocumentRoute] = []
     /// The selected document's path. It outlives the editor and the
     /// folding, so going back or opening the phone finds it again
     /// (LIBRARY-05).
@@ -23,26 +29,28 @@ struct LibraryRoot: View {
                 library: library,
                 selection: $selection,
                 topRow: $topRow,
-                open: open,
+                open: { open($0) },
                 create: create,
                 browse: { isBrowsing = true }
             )
-            .navigationDestination(for: URL.self) { url in
+            // Whether the file is new rides along in the path: kept apart, it
+            // reached the editor a moment late.
+            .navigationDestination(for: DocumentRoute.self) { route in
                 // A file of its own each: the duplicate takes the original's
                 // place in the path, and must not inherit its session.
-                DocumentHost(url: url, library: library, replace: replaceOpenDocument) { final in
-                    documentClosed(opened: url, endedAt: final)
+                DocumentHost(url: route.url, isNew: route.isNew, library: library, replace: replaceOpenDocument) { final in
+                    documentClosed(opened: route.url, endedAt: final)
                 }
-                .id(url)
+                .id(route)
             }
         }
         .fileImporter(isPresented: $isBrowsing, allowedContentTypes: MarkdownFile.readableContentTypes) { result in
             if case .success(let url) = result {
-                path.append(url)
+                path.append(DocumentRoute(url: url))
             }
         }
         .onOpenURL { url in
-            path = [url]
+            path = [DocumentRoute(url: url)]
         }
         // Files the Files app put in the folder meanwhile.
         .onChange(of: scenePhase, initial: true) {
@@ -51,16 +59,16 @@ struct LibraryRoot: View {
     }
 
     /// A document of the list, which becomes the selected one.
-    private func open(_ url: URL) {
+    private func open(_ url: URL, isNew: Bool = false) {
         selection = url.path
-        path.append(url)
+        path.append(DocumentRoute(url: url, isNew: isNew))
     }
 
     /// A duplicate opens in the original's place, selected (IPHONE-07.4).
     private func replaceOpenDocument(with url: URL) {
         selection = url.path
         if !path.isEmpty {
-            path[path.count - 1] = url
+            path[path.count - 1] = DocumentRoute(url: url)
         }
     }
 
@@ -75,7 +83,7 @@ struct LibraryRoot: View {
 
     private func create() {
         guard let url = try? library.createDocument() else { return }
-        open(url)
+        open(url, isNew: true)
     }
 }
 
@@ -103,19 +111,39 @@ struct LibraryScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: 0) {
-                list(width: proxy.size.width)
-                    .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
-                if hasRoomForTwo {
-                    Rectangle()
-                        .fill(Palette.line.color)
-                        .frame(width: 1)
-                        .ignoresSafeArea()
-                    LibraryPreview(entry: selectedEntry, open: open)
+            if let fold = proxy.laptopFold {
+                // Reading on the standing half, touching on the base
+                // (LIBRARY-02.6).
+                VStack(spacing: 0) {
+                    readingSide(isLaptop: true)
+                        .frame(height: fold.lowerBound)
+                    Color.clear
+                        .frame(height: fold.upperBound - fold.lowerBound)
+                    list(width: proxy.size.width, inGrid: true)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    list(width: proxy.size.width, inGrid: false)
+                        .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
+                    if hasRoomForTwo {
+                        Rectangle()
+                            .fill(Palette.line.color)
+                            .frame(width: 1)
+                            .ignoresSafeArea()
+                        readingSide(isLaptop: false)
+                    }
                 }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder private func readingSide(isLaptop: Bool) -> some View {
+        if library.entries.isEmpty {
+            BrandSide()
+        } else {
+            LibraryPreview(entry: selectedEntry, isLaptop: isLaptop, open: open)
+        }
     }
 
     /// Up to the fold on an unfolded iPhone Duo, half the screen elsewhere.
@@ -125,7 +153,7 @@ struct LibraryScreen: View {
         return fold
     }
 
-    private func list(width: CGFloat) -> some View {
+    private func list(width: CGFloat, inGrid: Bool) -> some View {
         let leading: CGFloat = hasRoomForTwo ? 22 : (width < 420 ? 12 : 14)
         let trailing: CGFloat = hasRoomForTwo ? 18 : leading
         return VStack(alignment: .leading, spacing: 12) {
@@ -133,11 +161,13 @@ struct LibraryScreen: View {
                 .padding(.leading, leading + 14)
                 .padding(.trailing, trailing)
             if library.entries.isEmpty {
-                EmptyLibrary(create: create, browse: browse)
+                EmptyLibrary(showsDropCap: !hasRoomForTwo, create: create, browse: browse)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 4) {
+                    // The laptop's base takes two columns, in the list's
+                    // order from left to right.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: inGrid ? 2 : 1), spacing: 4) {
                         ForEach(library.entries) { entry in
                             DocumentRow(
                                 entry: entry,
@@ -236,19 +266,24 @@ private struct DocumentRow: View {
 /// opens it (LIBRARY-03), and so does Edit. Share sends the file itself.
 private struct LibraryPreview: View {
     let entry: DocumentEntry?
+    /// On the laptop's standing half the actions sit at the top, side by
+    /// side. Beside the list they stand at the edge, one over the other.
+    let isLaptop: Bool
     let open: (URL) -> Void
     @State private var text = ""
 
     var body: some View {
-        ZStack(alignment: .trailing) {
+        ZStack(alignment: isLaptop ? .topTrailing : .trailing) {
             Palette.bg.color.ignoresSafeArea()
             if let entry {
-                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: 26) {
+                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26) {
                     open(entry.url)
                 }
-                .padding(.trailing, 52)
+                .padding(.trailing, isLaptop ? 0 : 52)
+                .padding(.top, isLaptop ? 44 : 0)
                 actions(for: entry)
                     .padding(.trailing, 14)
+                    .padding(.top, isLaptop ? 8 : 0)
             }
         }
         // Read again whenever the list did: the name, the date or the size
@@ -263,7 +298,8 @@ private struct LibraryPreview: View {
     }
 
     private func actions(for entry: DocumentEntry) -> some View {
-        VStack(spacing: 4) {
+        let layout = isLaptop ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
+        return layout {
             Button {
                 open(entry.url)
             } label: {
@@ -290,13 +326,20 @@ private struct LibraryPreview: View {
     }
 }
 
-/// No document in the folder yet: what to do next (LIBRARY-06.1).
+/// No document in the folder yet: what to do next (LIBRARY-06.1). With one
+/// pane the drop cap comes along at half its size, and no slogan, since
+/// there is no left and right (LIBRARY-06.3).
 private struct EmptyLibrary: View {
+    let showsDropCap: Bool
     let create: () -> Void
     let browse: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
+            if showsDropCap {
+                DropCap(scale: 0.5)
+                    .padding(.bottom, 22)
+            }
             Text("No documents yet")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Palette.ink.color)
@@ -327,6 +370,24 @@ private struct EmptyLibrary: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
+    }
+}
+
+/// Where the preview goes while there is no document: the drop cap and the
+/// slogan (LIBRARY-06.2).
+private struct BrandSide: View {
+    var body: some View {
+        ZStack {
+            Palette.bg.color.ignoresSafeArea()
+            VStack(spacing: 26) {
+                DropCap()
+                Text("Write on the left. Read on the right.")
+                    .font(.custom(DropCap.fontName, size: 21))
+                    .foregroundStyle(Palette.ink2.color)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+        }
     }
 }
 
@@ -363,6 +424,7 @@ struct GlassCircleButton: View {
 /// name and opens the document's menu (IPHONE-07).
 struct DocumentHost: View {
     let url: URL
+    let isNew: Bool
     let library: Library
     /// Opens another file in this one's place: its duplicate.
     let replace: (URL) -> Void
@@ -384,7 +446,7 @@ struct DocumentHost: View {
     var body: some View {
         Group {
             if let session, session.state == .open {
-                DocumentScreen(file: Bindable(session).file, systemAllowsEditing: true)
+                DocumentScreen(file: Bindable(session).file, saveStatus: session.saveStatus, systemAllowsEditing: true)
             } else if session?.state == .failed {
                 ContentUnavailableView("Lauda couldn't open this file", systemImage: "exclamationmark.triangle")
             } else {
@@ -415,7 +477,7 @@ struct DocumentHost: View {
         }
         .task {
             guard session == nil else { return }
-            let opened = DocumentSession(url: url)
+            let opened = DocumentSession(url: url, isNew: isNew)
             session = opened
             await opened.open()
         }

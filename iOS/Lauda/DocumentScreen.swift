@@ -18,6 +18,8 @@ struct OutlineJump: Equatable {
 
 struct DocumentScreen: View {
     @Binding var file: MarkdownFile
+    /// Shown at the right of the counts (IPHONE-06.3).
+    var saveStatus: SaveStatus = .saved(date: nil)
     /// False when the system opens the file for reading only.
     let systemAllowsEditing: Bool
 
@@ -30,6 +32,9 @@ struct DocumentScreen: View {
     @State private var modesShiftToFold: CGFloat = 0
     @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
     @State private var keyboardIsUp = false
+    @State private var keys = EditorKeys()
+    /// Half folded and held upright, like a laptop (IPHONE-09).
+    @State private var isLaptop = false
 
     /// Two panes need room both ways, as the design handoff decides it: a
     /// large iPhone turned sideways is wide but short, and keeps one.
@@ -51,8 +56,20 @@ struct DocumentScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            panes(width: proxy.size.width, foldX: proxy.verticalFoldX)
+            if let fold = proxy.laptopFold {
+                laptop(width: proxy.size.width, fold: fold)
+            } else {
+                panes(width: proxy.size.width, foldX: proxy.verticalFoldX)
+            }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.laptopFold != nil
+        } action: { bent in
+            isLaptop = bent
+        }
+        // On the laptop the keyboard comes up on the base, under the keys,
+        // and the writing above the fold stays where it is.
+        .ignoresSafeArea(isLaptop ? .keyboard : [], edges: .bottom)
         // The editor and the page share one background, as on the Mac, also
         // under the panes while they grow after the keyboard goes down.
         .background(Palette.bg.color)
@@ -62,8 +79,8 @@ struct DocumentScreen: View {
         // With one pane the keyboard needs the room, so the counts step
         // aside while it is up.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasRoomForTwo || !keyboardIsUp {
-                StatusLine(counts: counts, margin: editorMargin)
+            if !isLaptop && (hasRoomForTwo || !keyboardIsUp) {
+                StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
             }
         }
         // The keyboard is in the screen's safe area, measured outside the
@@ -113,7 +130,7 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop || keyboardIsUp, suggestsWords: !isLaptop)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
@@ -133,6 +150,29 @@ struct DocumentScreen: View {
                     .frame(width: 1)
                     .offset(x: dividerX)
             }
+        }
+    }
+
+    /// The laptop: the bar, the panes and the counts on the standing half,
+    /// and the keys on the base just below the fold (IPHONE-09.1).
+    private func laptop(width: CGFloat, fold: ClosedRange<CGFloat>) -> some View {
+        VStack(spacing: 0) {
+            // Pinned to the left: the panes lay themselves out from there,
+            // and a stack would center them.
+            panes(width: width, foldX: nil)
+                .frame(width: width, height: max(fold.lowerBound - 34, 0), alignment: .topLeading)
+                .clipped()
+            StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
+            Color.clear
+                .frame(height: fold.upperBound - fold.lowerBound)
+            // The screen's keyboard takes nearly all of the base on the
+            // iPhone Duo's simulator (about 445 points, where the handoff
+            // assumed 346): while it is up, the keys ride on it as the row
+            // over the keyboard, and the deck comes back when it goes down.
+            if !keyboardIsUp {
+                KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
+            }
+            Spacer(minLength: 0)
         }
     }
 
@@ -200,6 +240,7 @@ struct DocumentScreen: View {
 /// straight on the page with no bar of its own.
 private struct StatusLine: View {
     let counts: WordCountModel
+    let saveStatus: SaveStatus
     let margin: CGFloat
 
     var body: some View {
@@ -214,6 +255,7 @@ private struct StatusLine: View {
                 Text(reading)
             }
             Spacer(minLength: 0)
+            Text(saveStatus.label)
         }
         .font(.system(size: 12.5))
         .monospacedDigit()

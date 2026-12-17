@@ -14,9 +14,19 @@ extension GeometryProxy {
 }
 
 extension GeometryProxy {
+    /// The band where an iPhone Duo bends, half folded and held upright like
+    /// a laptop: the standing half above it, the base below, in this view's
+    /// points. Only while it is bent: open flat, the fold is inactive and
+    /// the screen is one surface (IPHONE-09, LIBRARY-02.6).
+    var laptopFold: ClosedRange<CGFloat>? {
+        guard #available(iOS 27.1, *) else { return nil }
+        guard let fold = reservedRegions(kind: .division)
+            .first(where: { $0.frame.width > $0.frame.height }) else { return nil }
+        return fold.frame.minY...fold.frame.maxY
+    }
+
     /// How far the vertical fold is from the middle of this view, or 0
-    /// without one. Measured on the content, the bar's own layout never
-    /// feeds back into it.
+    /// without one.
     var foldShift: CGFloat {
         verticalFoldX.map { $0 - size.width / 2 } ?? 0
     }
