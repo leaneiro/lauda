@@ -111,7 +111,7 @@ private struct ScrollLinkButton: View {
         Button {
             linked.toggle()
         } label: {
-            ChainIcon(linked: linked)
+            ChainIcon(linked: linked, ink: ToolbarIcon.ink, change: ToolbarIcon.stateChange)
                 .frame(width: Self.side, height: Self.side)
                 .contentShape(Circle())
         }
