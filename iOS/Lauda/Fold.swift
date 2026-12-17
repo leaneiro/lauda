@@ -19,8 +19,21 @@ extension GeometryProxy {
     /// points. Only while it is bent: open flat, the fold is inactive and
     /// the screen is one surface (IPHONE-09, LIBRARY-02.6).
     var laptopFold: ClosedRange<CGFloat>? {
+        foldAcross(includingInactive: false)
+    }
+
+    /// The band where an iPhone Duo folds across the screen, held upright:
+    /// half folded like a laptop, or open flat, where the system calls the
+    /// fold inactive. The list of documents stands below it either way
+    /// (LIBRARY-02.6), while the editor keeps the laptop's layout to the
+    /// bent phone (IPHONE-09).
+    var foldAcross: ClosedRange<CGFloat>? {
+        foldAcross(includingInactive: true)
+    }
+
+    private func foldAcross(includingInactive: Bool) -> ClosedRange<CGFloat>? {
         guard #available(iOS 27.1, *) else { return nil }
-        guard let fold = reservedRegions(kind: .division)
+        guard let fold = reservedRegions(kind: .division, options: includingInactive ? .includeInactive : [])
             .first(where: { $0.frame.width > $0.frame.height }) else { return nil }
         return fold.frame.minY...fold.frame.maxY
     }
