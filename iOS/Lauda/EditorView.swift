@@ -17,6 +17,9 @@ struct EditorView: UIViewRepresentable {
     /// them (IPHONE-08, IPHONE-09).
     let keys: EditorKeys
     let showsKeyRow: Bool
+    /// Off on the laptop's base, where the keyboard's row of suggestions
+    /// would take room the keys need.
+    let suggestsWords: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -45,6 +48,7 @@ struct EditorView: UIViewRepresentable {
         coordinator.keys = keys
         keys.textView = textView
         textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
+        textView.autocorrectionType = suggestsWords ? .default : .no
         coordinator.highlighter.baseFont = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .monospacedSystemFont(ofSize: 15, weight: .regular))
         coordinator.show(text)
@@ -55,8 +59,10 @@ struct EditorView: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.text = $text
         textView.isEditable = canWrite
-        if showsKeyRow != (textView.inputAccessoryView != nil) {
+        let suggestions: UITextAutocorrectionType = suggestsWords ? .default : .no
+        if showsKeyRow != (textView.inputAccessoryView != nil) || textView.autocorrectionType != suggestions {
             textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
+            textView.autocorrectionType = suggestions
             textView.reloadInputViews()
         }
         if textView.textContainerInset != Self.insets(sideMargin) {

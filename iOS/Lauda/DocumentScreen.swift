@@ -130,7 +130,7 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop || keyboardIsUp, suggestsWords: !isLaptop)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
@@ -157,13 +157,21 @@ struct DocumentScreen: View {
     /// and the keys on the base just below the fold (IPHONE-09.1).
     private func laptop(width: CGFloat, fold: ClosedRange<CGFloat>) -> some View {
         VStack(spacing: 0) {
+            // Pinned to the left: the panes lay themselves out from there,
+            // and a stack would center them.
             panes(width: width, foldX: nil)
-                .frame(height: max(fold.lowerBound - 34, 0))
+                .frame(width: width, height: max(fold.lowerBound - 34, 0), alignment: .topLeading)
                 .clipped()
             StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
             Color.clear
                 .frame(height: fold.upperBound - fold.lowerBound)
-            KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
+            // The screen's keyboard takes nearly all of the base on the
+            // iPhone Duo's simulator (about 445 points, where the handoff
+            // assumed 346): while it is up, the keys ride on it as the row
+            // over the keyboard, and the deck comes back when it goes down.
+            if !keyboardIsUp {
+                KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
+            }
             Spacer(minLength: 0)
         }
     }

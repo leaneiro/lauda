@@ -41,7 +41,9 @@ struct KeyDeck: View {
                 }
             }
         }
-        .padding(.vertical, 12)
+        // 8 points above and below, not the handoff's 12: on the base, the
+        // keys and the screen's keyboard need all of its height.
+        .padding(.vertical, 8)
         .padding(.horizontal, 14)
     }
 
