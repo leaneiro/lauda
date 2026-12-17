@@ -261,6 +261,37 @@ final class DocumentFlowUITests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 45), "the document saves on its own and says when")
     }
 
+    /// Closed, and open lying flat, the clock stands in a rail at the right.
+    /// The header keeps to the line the system's own bars take there, the
+    /// one through the camera, and the preview's actions stand in the rail,
+    /// under the clock, from where they still open the document.
+    func testTheHeaderAndTheActionsKeepToTheStatusRail() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only an iPhone Duo has the rail")
+        }
+        hinge.angle = 0
+        addTeardownBlock { hinge.angle = 0 }
+        let app = openNewDocument()
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("# Rail\n\nKept clear of the rail.")
+        goBack(app)
+        let header = app.staticTexts["Documents"]
+        XCTAssertEqual(header.frame.midY, 48, accuracy: 1.5, "closed, the header is on the camera's line")
+
+        hinge.angle = .pi
+        let edit = app.buttons["Edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        sleep(2)
+        XCTAssertEqual(header.frame.midY, 48, accuracy: 1.5, "open flat, the header keeps the same line")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(screen.width, screen.height, "open flat")
+        XCTAssertEqual(screen.maxX - edit.frame.midX, 48, accuracy: 1.5, "Edit stands in the rail, under the clock")
+        keep(app, "status-rail")
+        edit.tap()
+        XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 10), "Edit opens the document from the rail")
+        goBack(app)
+    }
+
     /// Through the title's menu. The title is the only button that opens
     /// it: other tests leave "Untitled" documents behind, so the new one's
     /// number varies.
