@@ -43,6 +43,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         UISupportsDocumentBrowser: true
         UILaunchScreen: {}
+        UIAppFonts: [Newsreader16pt-Medium.ttf]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
         UISupportedInterfaceOrientations:

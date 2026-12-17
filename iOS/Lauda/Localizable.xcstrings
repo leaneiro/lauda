@@ -1105,6 +1105,47 @@
         }
       }
     },
+    "Write on the left. Read on the right.": {
+      "comment": "The slogan under the drop cap, beside the empty list of documents, where two panes show.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Links schreiben. Rechts lesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escribe a la izquierda. Lee a la derecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Écrivez à gauche. Lisez à droite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "左で書いて、右で読む。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escreva à esquerda. Leia à direita."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "左边写，右边读。"
+          }
+        }
+      }
+    },
     "less than 1 min read": {
       "localizations": {
         "de": {

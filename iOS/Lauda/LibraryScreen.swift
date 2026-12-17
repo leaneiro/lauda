@@ -108,7 +108,11 @@ struct LibraryScreen: View {
                         .fill(Palette.line.color)
                         .frame(width: 1)
                         .ignoresSafeArea()
-                    LibraryPreview(entry: selectedEntry, open: open)
+                    if library.entries.isEmpty {
+                        BrandSide()
+                    } else {
+                        LibraryPreview(entry: selectedEntry, open: open)
+                    }
                 }
             }
         }
@@ -130,7 +134,7 @@ struct LibraryScreen: View {
                 .padding(.leading, leading + 14)
                 .padding(.trailing, trailing)
             if library.entries.isEmpty {
-                EmptyLibrary(create: create, browse: browse)
+                EmptyLibrary(showsDropCap: !hasRoomForTwo, create: create, browse: browse)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -287,13 +291,20 @@ private struct LibraryPreview: View {
     }
 }
 
-/// No document in the folder yet: what to do next (LIBRARY-06.1).
+/// No document in the folder yet: what to do next (LIBRARY-06.1). With one
+/// pane the drop cap comes along at half its size, and no slogan, since
+/// there is no left and right (LIBRARY-06.3).
 private struct EmptyLibrary: View {
+    let showsDropCap: Bool
     let create: () -> Void
     let browse: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
+            if showsDropCap {
+                DropCap(scale: 0.5)
+                    .padding(.bottom, 22)
+            }
             Text("No documents yet")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Palette.ink.color)
@@ -324,6 +335,24 @@ private struct EmptyLibrary: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
+    }
+}
+
+/// Where the preview goes while there is no document: the drop cap and the
+/// slogan (LIBRARY-06.2).
+private struct BrandSide: View {
+    var body: some View {
+        ZStack {
+            Palette.bg.color.ignoresSafeArea()
+            VStack(spacing: 26) {
+                DropCap()
+                Text("Write on the left. Read on the right.")
+                    .font(.custom(DropCap.fontName, size: 21))
+                    .foregroundStyle(Palette.ink2.color)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+        }
     }
 }
 
