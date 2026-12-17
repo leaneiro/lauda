@@ -10,7 +10,7 @@ import LaudaCore
 /// reflows, on a real text view in TextKit 1, 320 by 480 points.
 @MainActor
 struct EditorScrollingTests {
-    private final class Editor {
+    @MainActor private final class Editor {
         let link: ScrollLink
         let coordinator = EditorView.Coordinator(text: .constant(""))
         let textView = EditorTextView(usingTextLayoutManager: false)
