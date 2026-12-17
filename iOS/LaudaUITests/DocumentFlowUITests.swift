@@ -174,12 +174,7 @@ final class DocumentFlowUITests: XCTestCase {
         }
         let app = openNewDocument()
         rename(app, to: "gfm-tables-tasks")
-        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
-            XCUIDevice.shared.orientation = orientation
-            sleep(2)
-            let frame = app.windows.firstMatch.frame
-            if frame.height > frame.width { break }
-        }
+        holdUpright(app)
         let window = app.windows.firstMatch.frame
         XCTAssertGreaterThan(window.height, window.width, "held upright")
         let split = app.buttons["Editor and Preview"]
@@ -233,12 +228,7 @@ final class DocumentFlowUITests: XCTestCase {
             hinge.angle = 0
             XCUIDevice.shared.orientation = .portrait
         }
-        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
-            XCUIDevice.shared.orientation = orientation
-            sleep(2)
-            let frame = app.windows.firstMatch.frame
-            if frame.height > frame.width { break }
-        }
+        holdUpright(app)
         let tasks = app.buttons["Tasks"]
         XCTAssertTrue(tasks.waitForExistence(timeout: 5), "the deck shows on the base")
         XCTAssertGreaterThan(tasks.frame.minY, app.windows.firstMatch.frame.midY, "below the fold")
@@ -262,12 +252,7 @@ final class DocumentFlowUITests: XCTestCase {
             hinge.angle = 0
             XCUIDevice.shared.orientation = .portrait
         }
-        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
-            XCUIDevice.shared.orientation = orientation
-            sleep(2)
-            let frame = app.windows.firstMatch.frame
-            if frame.height > frame.width { break }
-        }
+        holdUpright(app)
         let editor = app.textViews.firstMatch
         editor.tap()
         editor.typeText("short")
@@ -335,6 +320,42 @@ final class DocumentFlowUITests: XCTestCase {
         goBack(app)
     }
 
+    /// LIBRARY-02.6: held upright, with the fold across the screen, the
+    /// preview stands above the fold and the list below it, in two columns,
+    /// half folded as a laptop and open flat alike.
+    func testTheListGoesUnderThePreviewWhenTheFoldRunsAcross() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only a phone that folds has its fold across")
+        }
+        hinge.angle = 0
+        addTeardownBlock {
+            hinge.angle = 0
+            XCUIDevice.shared.orientation = .portrait
+        }
+        let app = openNewDocument()
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("# Across\n\nAbove the list.")
+        goBack(app)
+        for (angle, posture) in [(CGFloat.pi, "open-flat"), (CGFloat.pi / 2, "laptop")] {
+            hinge.angle = angle
+            holdUpright(app)
+            let screen = app.windows.firstMatch.frame
+            XCTAssertGreaterThan(screen.height, screen.width, "\(posture): held upright")
+            let edit = app.buttons["Edit"]
+            XCTAssertTrue(edit.waitForExistence(timeout: 10), "\(posture): the preview shows")
+            sleep(1)
+            let preview = app.webViews.firstMatch.frame
+            let header = app.staticTexts["Documents"].frame
+            XCTAssertLessThanOrEqual(preview.maxY, screen.midY, "\(posture): the preview is above the fold")
+            XCTAssertLessThan(edit.frame.maxY, screen.midY, "\(posture): Edit is beside the preview")
+            XCTAssertGreaterThan(header.minY, screen.midY, "\(posture): the list is below the fold")
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Above the list.")).firstMatch
+            XCTAssertTrue(row.exists)
+            XCTAssertLessThan(row.frame.width, screen.width / 2, "\(posture): the list has two columns")
+            keep(app, "list-under-preview-\(posture)")
+        }
+    }
+
     /// Through the title's menu. The title is the only button that opens
     /// it: other tests leave "Untitled" documents behind, so the new one's
     /// number varies.
@@ -359,6 +380,17 @@ final class DocumentFlowUITests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 10), "the new document opens")
         return app
+    }
+
+    /// Turned until the window is taller than wide, as a laptop is held, or
+    /// a Duo open flat with its fold across.
+    private func holdUpright(_ app: XCUIApplication) {
+        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(2)
+            let frame = app.windows.firstMatch.frame
+            if frame.height > frame.width { break }
+        }
     }
 
     /// The system's back button, in the bar or, on a folded Duo, in the

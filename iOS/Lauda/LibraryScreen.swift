@@ -111,11 +111,12 @@ struct LibraryScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            if let fold = proxy.laptopFold {
-                // Reading on the standing half, touching on the base
-                // (LIBRARY-02.6).
+            if let fold = proxy.foldAcross {
+                // Reading on the standing half, touching on the base, and
+                // the same open flat and held upright, where side by side
+                // each column would be too narrow (LIBRARY-02.6).
                 VStack(spacing: 0) {
-                    readingSide(isLaptop: true, besideRail: false)
+                    readingSide(aboveList: true, besideRail: proxy.hasStatusRail)
                         .frame(height: fold.lowerBound)
                     Color.clear
                         .frame(height: fold.upperBound - fold.lowerBound)
@@ -130,7 +131,7 @@ struct LibraryScreen: View {
                             .fill(Palette.line.color)
                             .frame(width: 1)
                             .ignoresSafeArea()
-                        readingSide(isLaptop: false, besideRail: proxy.hasStatusRail)
+                        readingSide(aboveList: false, besideRail: proxy.hasStatusRail)
                     }
                 }
             }
@@ -138,11 +139,11 @@ struct LibraryScreen: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    @ViewBuilder private func readingSide(isLaptop: Bool, besideRail: Bool) -> some View {
+    @ViewBuilder private func readingSide(aboveList: Bool, besideRail: Bool) -> some View {
         if library.entries.isEmpty {
             BrandSide()
         } else {
-            LibraryPreview(entry: selectedEntry, isLaptop: isLaptop, actionsInRail: besideRail, open: open)
+            LibraryPreview(entry: selectedEntry, isAboveList: aboveList, actionsInRail: besideRail, open: open)
         }
     }
 
@@ -272,29 +273,39 @@ private struct DocumentRow: View {
 /// opens it (LIBRARY-03), and so does Edit. Share sends the file itself.
 private struct LibraryPreview: View {
     let entry: DocumentEntry?
-    /// On the laptop's standing half the actions sit at the top, side by
-    /// side. Beside the list they stand at the edge, one over the other.
-    let isLaptop: Bool
+    /// Above the list the page takes the screen's width, with wider margins.
+    /// Beside it, it is a column.
+    let isAboveList: Bool
     /// Where the status bar has a rail at the side, the actions stand in it,
-    /// the preview takes the whole width up to it, and its first heading
-    /// keeps to the header's line.
+    /// one over the other, the preview takes the whole width up to it, and
+    /// its first heading keeps to the header's line.
     let actionsInRail: Bool
     let open: (URL) -> Void
     @State private var text = ""
 
+    /// On the laptop's standing half, with the clock in the bar above, the
+    /// actions sit at the top, side by side. Elsewhere they stand at the
+    /// edge, one over the other.
+    private var actionsOnTop: Bool { isAboveList && !actionsInRail }
+
+    private var previewTopPadding: CGFloat {
+        if actionsInRail { return LibraryScreen.railBarLine - Self.firstHeadingMiddle }
+        return isAboveList ? 44 : 0
+    }
+
     var body: some View {
-        ZStack(alignment: isLaptop ? .topTrailing : .trailing) {
+        ZStack(alignment: actionsOnTop ? .topTrailing : .trailing) {
             Palette.bg.color.ignoresSafeArea()
             if let entry {
-                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26, folder: entry.url.deletingLastPathComponent()) {
+                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isAboveList ? 44 : 26, folder: entry.url.deletingLastPathComponent()) {
                     open(entry.url)
                 }
-                .padding(.trailing, isLaptop || actionsInRail ? 0 : 52)
-                .padding(.top, isLaptop ? 44 : (actionsInRail ? LibraryScreen.railBarLine - Self.firstHeadingMiddle : 0))
+                .padding(.trailing, isAboveList || actionsInRail ? 0 : 52)
+                .padding(.top, previewTopPadding)
                 actions(for: entry)
                     .padding(.trailing, actionsInRail ? Self.railItemsCenter - Self.actionsWidth / 2 : 14)
-                    .padding(.top, isLaptop ? 8 : 0)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isLaptop ? .topTrailing : .trailing)
+                    .padding(.top, actionsOnTop ? 8 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: actionsOnTop ? .topTrailing : .trailing)
                     .ignoresSafeArea(.container, edges: actionsInRail ? .trailing : [])
             }
         }
@@ -321,7 +332,7 @@ private struct LibraryPreview: View {
     private static let actionsWidth = GlassCircleButton.diameter + 2 * actionsPadding
 
     private func actions(for entry: DocumentEntry) -> some View {
-        let layout = isLaptop ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
+        let layout = actionsOnTop ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
         return layout {
             Button {
                 open(entry.url)
