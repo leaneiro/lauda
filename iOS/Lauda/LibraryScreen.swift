@@ -1,0 +1,372 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import LaudaCore
+
+/// The app's first screen and where the editor goes back to: Lauda's own
+/// list of documents instead of the system's document browser (IPHONE-01.1).
+/// A file opened from outside goes straight to the editor and stays out of
+/// the list (IPHONE-01.5).
+struct LibraryRoot: View {
+    @State private var library = Library()
+    @State private var path: [URL] = []
+    /// The selected document's path. It outlives the editor and the
+    /// folding, so going back or opening the phone finds it again
+    /// (LIBRARY-05).
+    @State private var selection: String?
+    @State private var topRow: String?
+    @State private var isBrowsing = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            LibraryScreen(
+                library: library,
+                selection: $selection,
+                topRow: $topRow,
+                open: open,
+                create: create,
+                browse: { isBrowsing = true }
+            )
+            .navigationDestination(for: URL.self) { url in
+                DocumentHost(url: url) { library.reload() }
+            }
+        }
+        .fileImporter(isPresented: $isBrowsing, allowedContentTypes: MarkdownFile.readableContentTypes) { result in
+            if case .success(let url) = result {
+                path.append(url)
+            }
+        }
+        .onOpenURL { url in
+            path = [url]
+        }
+        // Files the Files app put in the folder meanwhile.
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { library.reload() }
+        }
+    }
+
+    /// A document of the list, which becomes the selected one.
+    private func open(_ url: URL) {
+        selection = url.path
+        path.append(url)
+    }
+
+    private func create() {
+        guard let url = try? library.createDocument() else { return }
+        open(url)
+    }
+}
+
+struct LibraryScreen: View {
+    let library: Library
+    @Binding var selection: String?
+    @Binding var topRow: String?
+    let open: (URL) -> Void
+    let create: () -> Void
+    let browse: () -> Void
+
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
+
+    /// The same rule as the editor's (IPHONE-02): room both ways.
+    private var hasRoomForTwo: Bool { widthClass == .regular && heightClass == .regular }
+
+    /// With two panes one document is always selected, the newest when the
+    /// reader picked none, so the preview is never blank (LIBRARY-02.3).
+    /// With one pane no row is marked, though the choice is kept.
+    private var selectedEntry: DocumentEntry? {
+        let picked = library.entries.first { $0.url.path == selection }
+        return hasRoomForTwo ? picked ?? library.entries.first : nil
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 0) {
+                list(width: proxy.size.width)
+                    .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
+                if hasRoomForTwo {
+                    Rectangle()
+                        .fill(Palette.line.color)
+                        .frame(width: 1)
+                        .ignoresSafeArea()
+                    LibraryPreview(entry: selectedEntry, open: open)
+                }
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Up to the fold on an unfolded iPhone Duo, half the screen elsewhere.
+    private func listWidth(_ proxy: GeometryProxy) -> CGFloat {
+        let half = (proxy.size.width / 2).rounded()
+        guard let fold = proxy.verticalFoldX, (0...proxy.size.width).contains(fold) else { return half }
+        return fold
+    }
+
+    private func list(width: CGFloat) -> some View {
+        let leading: CGFloat = hasRoomForTwo ? 22 : (width < 420 ? 12 : 14)
+        let trailing: CGFloat = hasRoomForTwo ? 18 : leading
+        return VStack(alignment: .leading, spacing: 12) {
+            header
+                .padding(.leading, leading + 14)
+                .padding(.trailing, trailing)
+            if library.entries.isEmpty {
+                EmptyLibrary(create: create, browse: browse)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 4) {
+                        ForEach(library.entries) { entry in
+                            DocumentRow(
+                                entry: entry,
+                                isSelected: entry.url == selectedEntry?.url,
+                                tap: { tap(entry) },
+                                open: { open(entry.url) }
+                            )
+                            .id(entry.url.path)
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.leading, leading)
+                    .padding(.trailing, trailing)
+                    .padding(.bottom, 24)
+                }
+                .scrollPosition(id: $topRow, anchor: .top)
+            }
+        }
+        .padding(.top, 8)
+        .background {
+            LinearGradient(colors: [Palette.paperTop.color, Palette.paperBottom.color], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            Text("Documents")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(Palette.ink.color)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            GlassCircleButton("Browse Files", systemImage: "folder", action: browse)
+            GlassCircleButton("New Document", systemImage: "plus", action: create)
+        }
+    }
+
+    /// One pane: the row opens. Two panes: the first tap selects and a
+    /// second one opens (LIBRARY-02.4, LIBRARY-03.2).
+    private func tap(_ entry: DocumentEntry) {
+        if hasRoomForTwo && entry.url != selectedEntry?.url {
+            selection = entry.url.path
+        } else {
+            open(entry.url)
+        }
+    }
+}
+
+/// A document's name, its first line of text and when it changed, with the
+/// selection's fill and its Open button where two panes show.
+private struct DocumentRow: View {
+    let entry: DocumentEntry
+    let isSelected: Bool
+    let tap: () -> Void
+    let open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: tap) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.name)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Palette.ink.color)
+                        .lineLimit(1)
+                    if !entry.excerpt.isEmpty {
+                        Text(entry.excerpt)
+                            .font(.system(size: 14))
+                            .foregroundStyle(Palette.ink2.color)
+                            .lineLimit(1)
+                    }
+                    Text(entry.details())
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Palette.ink2.color)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            if isSelected {
+                GlassCircleButton("Open", systemImage: "chevron.right", action: open)
+            }
+        }
+        .padding(.vertical, 11)
+        .padding(.horizontal, 14)
+        .background {
+            if isSelected {
+                RoundedRectangle(cornerRadius: 16).fill(Palette.selected.color)
+            }
+        }
+    }
+}
+
+/// The selected document, read only. A tap anywhere on it, a link too,
+/// opens it (LIBRARY-03), and so does Edit. Share sends the file itself.
+private struct LibraryPreview: View {
+    let entry: DocumentEntry?
+    let open: (URL) -> Void
+    @State private var text = ""
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            Palette.bg.color.ignoresSafeArea()
+            if let entry {
+                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: 26) {
+                    open(entry.url)
+                }
+                .padding(.trailing, 52)
+                actions(for: entry)
+                    .padding(.trailing, 14)
+            }
+        }
+        // Read again whenever the list did: the name, the date or the size
+        // of the selected document changed.
+        .task(id: entry) {
+            guard let entry, let data = try? Data(contentsOf: entry.url) else {
+                text = ""
+                return
+            }
+            text = TextEncoding.decode(data).text
+        }
+    }
+
+    private func actions(for entry: DocumentEntry) -> some View {
+        VStack(spacing: 4) {
+            Button {
+                open(entry.url)
+            } label: {
+                Label("Edit", systemImage: "pencil")
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 19))
+                    .foregroundStyle(Palette.ink.color)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            ShareLink(item: entry.url) {
+                Label("Share", systemImage: "square.and.arrow.up")
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 19))
+                    .foregroundStyle(Palette.ink.color)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(4)
+        .glassEffect(.regular, in: .capsule)
+    }
+}
+
+/// No document in the folder yet: what to do next (LIBRARY-06.1).
+private struct EmptyLibrary: View {
+    let create: () -> Void
+    let browse: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("No documents yet")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Palette.ink.color)
+            Text("Start a new one, or open a Markdown file you already have.")
+                .font(.system(size: 15))
+                .foregroundStyle(Palette.ink2.color)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 300)
+                .padding(.top, 6)
+            VStack(spacing: 10) {
+                wideButton("New Document", systemImage: "plus", action: create)
+                wideButton("Browse Files", systemImage: "folder", action: browse)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.top, 20)
+        }
+        .padding(.horizontal, 24)
+    }
+
+    /// Both as wide as the wider label, and never under 220 points.
+    private func wideButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.ink.color)
+                .frame(minWidth: 220, maxWidth: .infinity, minHeight: 44)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+    }
+}
+
+/// A round glass button with an icon, 44 points across, its name for
+/// VoiceOver only.
+struct GlassCircleButton: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    let action: () -> Void
+
+    init(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .labelStyle(.iconOnly)
+                .font(.system(size: 19))
+                .foregroundStyle(Palette.ink.color)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+    }
+}
+
+/// The editor for one file: it opens the file, shows it, and when the
+/// reader goes back, saves what changed and closes it before telling the
+/// list (LIBRARY-05.2).
+struct DocumentHost: View {
+    let url: URL
+    let closed: () -> Void
+    @State private var session: DocumentSession?
+
+    var body: some View {
+        Group {
+            if let session, session.state == .open {
+                DocumentScreen(file: Bindable(session).file, systemAllowsEditing: true)
+            } else if session?.state == .failed {
+                ContentUnavailableView("Lauda couldn't open this file", systemImage: "exclamationmark.triangle")
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(url.deletingPathExtension().lastPathComponent)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
+        .task {
+            guard session == nil else { return }
+            let opened = DocumentSession(url: url)
+            session = opened
+            await opened.open()
+        }
+        .onDisappear {
+            Task {
+                await session?.close()
+                closed()
+            }
+        }
+    }
+}

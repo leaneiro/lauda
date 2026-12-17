@@ -1,8 +1,8 @@
 import XCTest
 
-/// Writes a new document from the Files browser, reads it in the preview and
-/// jumps through the outline, keeping a picture of each step in the results,
-/// in light and in dark.
+/// Writes a new document from the list of documents, reads it in the
+/// preview and jumps through the outline, keeping a picture of each step in
+/// the results, in light and in dark.
 final class DocumentFlowUITests: XCTestCase {
     private let text = "# Field notes\n\nA short document with **bold** text.\n\n- the first item\nthe second\n\n## A second section\n\nThe end."
 
@@ -29,7 +29,7 @@ final class DocumentFlowUITests: XCTestCase {
         guard let hinge = XCUIDevice.shared.hinge else {
             throw XCTSkip("only a phone that unfolds has the open screen")
         }
-        hinge.angle = 180
+        hinge.angle = .pi
         addTeardownBlock { hinge.angle = 0 }
         let app = openNewDocument()
 
@@ -91,22 +91,73 @@ final class DocumentFlowUITests: XCTestCase {
         keep(app, "\(appearance)-4-jumped")
     }
 
+    /// LIBRARY-05.2: back from the editor, the list shows what was saved,
+    /// the new document on top with its first line of text.
+    func testTheListShowsWhatWasSaved() {
+        let app = openNewDocument()
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText("# Ideas\n\nA line written just now.")
+        goBack(app)
+
+        let excerpt = app.staticTexts["A line written just now."]
+        XCTAssertTrue(excerpt.waitForExistence(timeout: 10), "the list reloads after the document is saved")
+        keep(app, "list-after-saving")
+    }
+
+    /// LIBRARY-02.3, 02.4, 02.5 and 03.2 on an unfolded phone: the newest
+    /// document starts selected, a tap on another selects it, and a second
+    /// tap opens it. Back, it is still the selected one (LIBRARY-05.1).
+    func testTwoPanesSelectThenOpen() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only a phone that unfolds has two panes here")
+        }
+        hinge.angle = .pi
+        addTeardownBlock { hinge.angle = 0 }
+        let app = openNewDocument()
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("# First\n\nThe older one.")
+        goBack(app)
+        app.buttons["New Document"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 10))
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("# Second\n\nThe newer one.")
+        goBack(app)
+
+        // The row, by the first line of text in its label: the preview
+        // shows that line too, and other tests leave documents behind.
+        let older = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "The older one.")).firstMatch
+        XCTAssertTrue(older.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == 'Open'")).count, 1, "one row is selected, with its Open button")
+        older.tap()
+        XCTAssertFalse(app.buttons["Outline"].waitForExistence(timeout: 2), "a first tap only selects")
+        keep(app, "two-panes-selected")
+        older.tap()
+        XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 10), "a second tap opens the editor")
+        XCTAssertTrue((app.textViews.firstMatch.value as? String ?? "").contains("The older one."))
+        goBack(app)
+        XCTAssertTrue(older.waitForExistence(timeout: 10))
+        keep(app, "two-panes-back")
+    }
+
     private func openNewDocument() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
-        // A tap while the browser is still settling can go nowhere: tap again
-        // until the new document opens.
-        let create = app.buttons["Create Document"]
-        XCTAssertTrue(create.waitForExistence(timeout: 15), "the document browser shows its create button")
-        let outline = app.buttons["Outline"]
-        for _ in 0..<3 where !outline.exists {
-            create.tap()
-            _ = outline.waitForExistence(timeout: 5)
-        }
-        XCTAssertTrue(outline.exists, "the new document opens")
+        let create = app.buttons["New Document"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 15), "the list shows its New Document button")
+        create.tap()
+        XCTAssertTrue(app.buttons["Outline"].waitForExistence(timeout: 10), "the new document opens")
         return app
+    }
+
+    /// The system's back button, in the bar or, on a folded Duo, in the
+    /// rail at the side.
+    private func goBack(_ app: XCUIApplication) {
+        app.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Documents"].waitForExistence(timeout: 10), "back on the list")
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {
