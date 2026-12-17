@@ -5,6 +5,9 @@ import UIKit
 /// capsule of icon keys, 44 points each and 2 apart, with Hide keyboard at
 /// the far end. Task list joins in where the width takes nine keys.
 struct KeyRow: View {
+    /// The keys and the room above and under them.
+    static let height: CGFloat = 58
+
     let keys: EditorKeys
 
     private static let keyWidth: CGFloat = 44
@@ -51,14 +54,13 @@ struct KeyRow: View {
     }
 }
 
-/// Holds the key row as the text view's input accessory, 58 points tall:
-/// the keys and the room above and under them.
+/// Holds the key row as the text view's input accessory.
 final class KeyRowAccessory: UIView {
     private let host: UIHostingController<KeyRow>
 
     init(keys: EditorKeys) {
         host = UIHostingController(rootView: KeyRow(keys: keys))
-        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 58))
+        super.init(frame: CGRect(x: 0, y: 0, width: 0, height: KeyRow.height))
         autoresizingMask = .flexibleWidth
         host.view.backgroundColor = .clear
         host.view.translatesAutoresizingMaskIntoConstraints = false
@@ -75,6 +77,6 @@ final class KeyRowAccessory: UIView {
     required init?(coder: NSCoder) { fatalError("not in a storyboard") }
 
     override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: 58)
+        CGSize(width: UIView.noIntrinsicMetric, height: KeyRow.height)
     }
 }

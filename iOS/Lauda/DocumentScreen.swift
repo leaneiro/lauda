@@ -130,7 +130,7 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop || keyboardIsUp, suggestsWords: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, suggestsWords: !isLaptop)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
@@ -166,10 +166,17 @@ struct DocumentScreen: View {
             Color.clear
                 .frame(height: fold.upperBound - fold.lowerBound)
             // The screen's keyboard takes nearly all of the base on the
-            // iPhone Duo's simulator (about 445 points, where the handoff
-            // assumed 346): while it is up, the keys ride on it as the row
-            // over the keyboard, and the deck comes back when it goes down.
-            if !keyboardIsUp {
+            // iPhone Duo's simulator (about 400 points without suggestions,
+            // where the handoff assumed 346): while it is up, the row of
+            // keys stands on it, and the deck comes back when it goes down.
+            // The row is ours and not the keyboard's accessory, which the
+            // system lifts over the fold, onto the counts. The system also
+            // reports the keyboard from the fold down, whatever its height,
+            // so the row takes the room right under the fold.
+            if keyboardIsUp {
+                KeyRow(keys: keys)
+                    .frame(height: KeyRow.height)
+            } else {
                 KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
             }
             Spacer(minLength: 0)
