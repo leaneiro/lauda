@@ -149,7 +149,7 @@ final class DocumentFlowUITests: XCTestCase {
         let editor = app.textViews.firstMatch
         editor.tap()
         editor.typeText("# Notes\n\nKept in the copy.")
-        rename(app, from: "Untitled", to: "notes")
+        rename(app, to: "notes")
 
         app.buttons["notes"].firstMatch.tap()
         app.buttons["Duplicate"].tap()
@@ -173,7 +173,7 @@ final class DocumentFlowUITests: XCTestCase {
             XCUIDevice.shared.orientation = .portrait
         }
         let app = openNewDocument()
-        rename(app, from: "Untitled", to: "gfm-tables-tasks")
+        rename(app, to: "gfm-tables-tasks")
         for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
             XCUIDevice.shared.orientation = orientation
             sleep(2)
@@ -188,7 +188,7 @@ final class DocumentFlowUITests: XCTestCase {
         keep(app, "upright-gfm-tables-tasks")
 
         let long = "a much longer name than the bar can hold"
-        rename(app, from: "gfm-tables-tasks", to: long)
+        rename(app, to: long)
         XCTAssertEqual(split.frame.midX, window.midX, accuracy: 1, "the modes stay in the middle with a longer name")
         XCTAssertLessThan(app.buttons[long].frame.maxX, app.buttons["Editor Only"].frame.minX, "the name ends before the modes")
         keep(app, "upright-longer-name")
@@ -256,9 +256,12 @@ final class DocumentFlowUITests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 45), "the document saves on its own and says when")
     }
 
-    private func rename(_ app: XCUIApplication, from old: String, to new: String) {
-        let title = app.buttons[old].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 10), "the title shows \(old)")
+    /// Through the title's menu. The title is the only button that opens
+    /// it: other tests leave "Untitled" documents behind, so the new one's
+    /// number varies.
+    private func rename(_ app: XCUIApplication, to new: String) {
+        let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Untitled' OR label == 'gfm-tables-tasks'")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "the title shows the document's name")
         title.tap()
         app.buttons["Rename"].tap()
         let field = app.textFields.firstMatch
