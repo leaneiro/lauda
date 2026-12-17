@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import LaudaCore
 
 /// The preview's web view, which takes no keyboard while its document is
 /// locked. A document that opens locked in a window of its own would
@@ -48,7 +49,7 @@ struct PreviewWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> PreviewPageView {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
         let controller = configuration.userContentController
         controller.addUserScript(WKUserScript(
             source: PreviewTemplate.script,
@@ -313,24 +314,11 @@ struct PreviewWebView: NSViewRepresentable {
             applyScroll(lastScroll)
         }
 
-        /// The position as the script reads it. A line the leader can't name
-        /// is null there, not a zero: zero is the first line, and the script
-        /// tells the two apart to decide whether to align by line at all.
-        static func scrollArguments(for sync: ScrollSync) -> [String: Any] {
-            [
-                "line": sync.line.map(NSNumber.init(value:)) ?? NSNull(),
-                "endLine": sync.endLine.map(NSNumber.init(value:)) ?? NSNull(),
-                "fraction": Double(sync.fraction),
-                "toEndDistance": sync.toEndDistance,
-                "convergence": ScrollSync.endConvergence,
-            ]
-        }
-
         private func applyScroll(_ sync: ScrollSync) {
             guard let webView, isReady else { return }
             webView.callAsyncJavaScript(
                 "setScrollPosition(at)",
-                arguments: ["at": Self.scrollArguments(for: sync)],
+                arguments: ["at": sync.scriptArguments],
                 in: nil,
                 in: PreviewWebView.contentWorld
             ) { Self.logScriptFailure($0) }
@@ -349,16 +337,7 @@ struct PreviewWebView: NSViewRepresentable {
                 return
             }
             guard message.name == "previewScrolled",
-                  let values = message.body as? [String: Any],
-                  let fraction = (values["fraction"] as? NSNumber)?.doubleValue,
-                  let toEndDistance = (values["toEndDistance"] as? NSNumber)?.doubleValue else { return }
-            let sync = ScrollSync(
-                line: (values["line"] as? NSNumber)?.doubleValue,
-                fraction: CGFloat(min(max(fraction, 0), 1)),
-                endLine: (values["endLine"] as? NSNumber)?.doubleValue,
-                toEndDistance: max(toEndDistance, 0),
-                source: .preview
-            )
+                  let sync = ScrollSync(previewMessage: message.body) else { return }
             lastScroll = sync
             parent?.scrollSync = sync
         }

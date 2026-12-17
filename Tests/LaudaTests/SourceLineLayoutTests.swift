@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// The line ↔ position math behind scroll sync and outline navigation.
 @MainActor

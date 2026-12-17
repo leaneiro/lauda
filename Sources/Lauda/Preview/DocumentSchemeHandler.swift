@@ -1,32 +1,19 @@
 import WebKit
 import UniformTypeIdentifiers
+import LaudaCore
 
 /// Serves relative image references (e.g. `![](./figura.png)`) to the preview
 /// from the document's folder, via a custom scheme. Scoped on purpose: only
 /// image files, only inside the document's directory — page JS gets no general
 /// file-system access (a malicious .md must not be able to read local files).
 final class DocumentSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "lauda-doc"
-    static let baseURL = URL(string: "\(scheme):///")!
+    static let baseURL = URL(string: "\(PreviewTemplate.documentScheme):///")!
 
     /// The open document's folder; updated when the file is (re)saved elsewhere.
     var baseDirectory: URL?
 
     static func resolveTarget(for url: URL, baseDirectory: URL) -> URL? {
-        let relativePath = url.path.removingPercentEncoding ?? url.path
-        guard !relativePath.isEmpty else { return nil }
-
-        // Symlinks are resolved on both sides, so a link inside the folder
-        // can't serve a file from outside it.
-        let base = baseDirectory.canonical
-        let target = base.appendingPathComponent(relativePath).canonical
-        guard target.path == base.path || target.path.hasPrefix(base.path + "/") else {
-            return nil  // path traversal (e.g. ../../…) or a symlink pointing out
-        }
-        guard ImageFileTypes.isImage(target) else {
-            return nil
-        }
-        return target
+        DocumentImages.file(for: url, in: baseDirectory)
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {

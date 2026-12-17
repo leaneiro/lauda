@@ -1,4 +1,5 @@
 import SwiftUI
+import LaudaCore
 
 /// The strip under a document: word and character counts, reading time and
 /// whether the document is saved.

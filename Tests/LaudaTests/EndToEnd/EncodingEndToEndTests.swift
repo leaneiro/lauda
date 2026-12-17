@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// The encoding rule (features/F03, ENCODING-01) through the real window:
 /// the workspace with its panes, far off every screen, a file of the corpus

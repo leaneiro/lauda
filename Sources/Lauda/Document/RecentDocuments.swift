@@ -105,11 +105,6 @@ enum RecentDocuments {
         bumpRevision(defaults)
     }
 
-    static func contains(_ url: URL, defaults: UserDefaults = .standard) -> Bool {
-        let canonical = url.canonicalPath
-        return storedURLs(defaults: defaults).contains { $0.canonicalPath == canonical }
-    }
-
     /// Makes the system list mirror ours — oldest first, so the most recent
     /// ends on top. Our store is the single source of truth because AppKit
     /// re-adds documents on window close/quit even after "Clear Menu".

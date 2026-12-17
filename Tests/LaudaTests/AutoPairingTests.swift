@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// Text with the caret as ‸, or a selection between « and ».
 private func parse(_ marked: String) -> (text: String, selection: NSRange) {

@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// How the editor pane keeps its place when its text reflows, with the
 /// panes scrolling together or apart.

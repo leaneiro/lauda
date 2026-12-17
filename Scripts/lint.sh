@@ -8,7 +8,7 @@ set -u
 cd "$(dirname "$0")/.."
 
 ignored='Indentation|AddLines|LineLength|TrailingComma|DoNotUseSemicolons'
-found=$(swift format lint --recursive Sources Tests 2>&1 \
+found=$(swift format lint --recursive Sources Tests iOS/Lauda iOS/LaudaTests iOS/LaudaUITests 2>&1 \
     | grep 'warning: \[' \
     | grep -vE "\[($ignored)\]")
 
@@ -30,9 +30,9 @@ fi
 # biome.json. Skipped where there is no npx, so the script still runs on a
 # machine without Node.
 if command -v npx >/dev/null 2>&1; then
-    npx --yes @biomejs/biome@2 lint Sources/Lauda/Preview/preview.js || exit 1
+    npx --yes @biomejs/biome@2 lint Sources/LaudaCore/Preview/preview.js || exit 1
     echo "OK: biome"
 elif command -v node >/dev/null 2>&1; then
-    node --check Sources/Lauda/Preview/preview.js || exit 1
+    node --check Sources/LaudaCore/Preview/preview.js || exit 1
     echo "OK: preview.js parses"
 fi

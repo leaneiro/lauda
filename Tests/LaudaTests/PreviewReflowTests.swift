@@ -2,6 +2,7 @@ import AppKit
 import Testing
 import WebKit
 @testable import Lauda
+@testable import LaudaCore
 
 /// The real preview page (template, stylesheet and script in its content
 /// world), loaded in an offscreen web view the way the app loads it, with
@@ -15,7 +16,7 @@ private final class PreviewPage: NSObject, WKNavigationDelegate, WKScriptMessage
 
     init(width: CGFloat, height: CGFloat) {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: DocumentSchemeHandler.scheme)
+        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: PreviewTemplate.documentScheme)
         configuration.userContentController.addUserScript(WKUserScript(
             source: PreviewTemplate.script,
             injectionTime: .atDocumentEnd,
@@ -349,21 +350,6 @@ struct PreviewListAnchorTests {
         try await page.scroll(toLine: 10)
         let afterNewText = try await page.number("return window.__measures")
         #expect(afterNewText == 2, "measured \(afterNewText) times")
-    }
-
-    /// A line the leader can't name reaches the script as null, never as a
-    /// zero, which is the first line and means "align by line".
-    @Test func aPositionWithoutALineSendsNull() {
-        let withoutLine = ScrollSync(line: nil, fraction: 0.5, endLine: nil, toEndDistance: 0, source: .editor)
-        let arguments = PreviewWebView.Coordinator.scrollArguments(for: withoutLine)
-        #expect(arguments["line"] is NSNull)
-        #expect(arguments["endLine"] is NSNull)
-        #expect((arguments["fraction"] as? Double) == 0.5)
-
-        let withLine = ScrollSync(line: 12, fraction: 0.5, endLine: 40, toEndDistance: 3, source: .editor)
-        let named = PreviewWebView.Coordinator.scrollArguments(for: withLine)
-        #expect((named["line"] as? NSNumber)?.doubleValue == 12)
-        #expect((named["endLine"] as? NSNumber)?.doubleValue == 40)
     }
 
     /// The page reads it and puts itself where it says, without the pane

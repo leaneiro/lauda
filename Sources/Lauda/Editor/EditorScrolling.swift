@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Keeps the editor pane in step with the scroll position it shares with the
 /// preview: publishes where the user scrolls, follows the preview, and
@@ -112,10 +113,10 @@ final class EditorScrolling: NSObject {
         let maxOffset = documentView.frame.height - clipView.bounds.height
         let offset = clipView.bounds.origin.y
         let sync = ScrollSync(
+            offset: offset,
+            maxOffset: maxOffset,
             line: lines.line(atScrollOffset: offset),
-            fraction: maxOffset > 0 ? min(max(offset / maxOffset, 0), 1) : 0,
             endLine: lines.line(atScrollOffset: max(maxOffset, 0)),
-            toEndDistance: Double(max(maxOffset - offset, 0)),
             source: .editor
         )
         ownPosition = sync

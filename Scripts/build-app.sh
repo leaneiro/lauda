@@ -62,9 +62,9 @@ if [[ -d Resources/Welcome ]]; then
     cp -R Resources/Welcome/ "$APP_PATH/Contents/Resources/"
 fi
 
-# The preview's stylesheet and script (Sources/Lauda/Preview).
-cp Sources/Lauda/Preview/preview.css Sources/Lauda/Preview/preview.js \
-    Sources/Lauda/Preview/LaudaWordmark.woff Sources/Lauda/Preview/Newsreader-OFL.txt \
+# The preview's stylesheet and script (Sources/LaudaCore/Preview).
+cp Sources/LaudaCore/Preview/preview.css Sources/LaudaCore/Preview/preview.js \
+    Sources/LaudaCore/Preview/LaudaWordmark.woff Sources/LaudaCore/Preview/Newsreader-OFL.txt \
     "$APP_PATH/Contents/Resources/"
 
 codesign --force --sign - "$APP_PATH"

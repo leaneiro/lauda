@@ -173,10 +173,4 @@ final class EditorTextView: NSTextView {
         }
         super.paste(sender)
     }
-
-    static func isLikelyURL(_ string: String) -> Bool {
-        guard !string.isEmpty, !string.contains(where: { $0.isWhitespace }) else { return false }
-        guard let url = URL(string: string), let scheme = url.scheme?.lowercased() else { return false }
-        return ExternalLinks.allowedSchemes.contains(scheme) && (url.host != nil || scheme == "mailto")
-    }
 }

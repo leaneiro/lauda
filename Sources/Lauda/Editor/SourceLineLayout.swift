@@ -1,4 +1,5 @@
 import AppKit
+import LaudaCore
 
 /// Maps source lines to the editor's layout and back: where a line sits,
 /// which line is at a scroll offset, and where to scroll to follow the
@@ -73,27 +74,17 @@ final class SourceLineLayout {
         return inset + rect.minY + within * rect.height
     }
 
-    /// Where the editor should scroll to follow `sync`: the synced source
-    /// line (proportional when there's no line map). Over the leader's
-    /// last `ScrollSync.endConvergence` points, this pane also absorbs the
-    /// gap between where the leader's final line lands here and its own
-    /// end, so both panes reach the bottom together while staying
-    /// line-aligned everywhere before that.
+    /// Where the editor should scroll to follow `sync`
+    /// (`ScrollSync.followerOffset`).
     func targetOffset(for sync: ScrollSync) -> CGFloat? {
         guard let textView,
               let scrollView = textView.enclosingScrollView,
               let documentView = scrollView.documentView else { return nil }
-        let maxOffset = documentView.frame.height - scrollView.contentView.bounds.height
-        guard maxOffset > 0 else { return nil }
-        guard let lineTarget = sync.line.flatMap(scrollOffset(forLine:)) else {
-            return min(max(sync.fraction * maxOffset, 0), maxOffset)
-        }
-        var target = lineTarget
-        if let endTarget = sync.endLine.flatMap(scrollOffset(forLine:)) {
-            let gap = max(maxOffset - endTarget, 0)
-            let stretch = max(min(ScrollSync.endConvergence, Double(scrollView.contentView.bounds.height)), 1)
-            target += gap * CGFloat(max(0, 1 - sync.toEndDistance / stretch))
-        }
-        return min(max(target, 0), maxOffset)
+        let viewport = scrollView.contentView.bounds.height
+        return sync.followerOffset(
+            maxOffset: documentView.frame.height - viewport,
+            viewportHeight: viewport,
+            offsetForLine: scrollOffset(forLine:)
+        )
     }
 }

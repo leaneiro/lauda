@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 /// Stands in for the word count's pause, so a test decides when each wait ends.
 @MainActor

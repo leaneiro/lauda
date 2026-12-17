@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Lauda
+@testable import LaudaCore
 
 struct OutlineJumpTests {
     private let text = (0..<10).map { "line \($0)" }.joined(separator: "\n")

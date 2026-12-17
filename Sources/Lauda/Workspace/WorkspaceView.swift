@@ -1,4 +1,5 @@
 import SwiftUI
+import LaudaCore
 
 /// What the workspace window shows: the open documents' panes, the selected
 /// one's in front, and the toolbar.

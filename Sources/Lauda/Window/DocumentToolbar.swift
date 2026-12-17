@@ -1,4 +1,5 @@
 import SwiftUI
+import LaudaCore
 
 /// The window's toolbar: the view mode picker, in preview-only mode the text
 /// width button, and the outline, which is always the last one so it stays
