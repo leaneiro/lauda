@@ -297,7 +297,7 @@ private struct LibraryPreview: View {
         ZStack(alignment: actionsOnTop ? .topTrailing : .trailing) {
             Palette.bg.color.ignoresSafeArea()
             if let entry {
-                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isAboveList ? 44 : 26, folder: entry.url.deletingLastPathComponent()) {
+                PreviewView(markdown: text, isShown: true, sideMargin: isAboveList ? 44 : 26, folder: entry.url.deletingLastPathComponent()) {
                     open(entry.url)
                 }
                 .padding(.trailing, isAboveList || actionsInRail ? 0 : 52)

@@ -10,7 +10,9 @@ struct PreviewView: UIViewRepresentable {
     /// False while the editor takes the whole screen: the page waits, and
     /// renders the latest text when it shows again.
     let isShown: Bool
-    let jump: OutlineJump?
+    /// The scroll position shared with the editor; nil where the page is
+    /// shown alone, as in the list's preview.
+    var link: ScrollLink? = nil
     /// From the pane's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
     /// The document's folder, where its images are read from by their
@@ -24,8 +26,8 @@ struct PreviewView: UIViewRepresentable {
     /// Where the preview script runs, apart from the document's raw HTML,
     /// as on the Mac.
     static let contentWorld = WKContentWorld.world(name: "LaudaPreview")
-    /// What the page tells the Mac app. The iPhone has no scroll sync yet,
-    /// but the script posts them, so someone has to listen.
+    /// What the page tells the app: where it is, and whether it has more
+    /// than fits in it.
     static let messageNames = ["previewScrolled", "previewScrollable"]
 
     /// The page as the design handoff draws it on the phone, over the Mac's
@@ -103,6 +105,13 @@ struct PreviewView: UIViewRepresentable {
         webView.scrollView.backgroundColor = Palette.bg.uiColor
         webView.underPageBackgroundColor = Palette.bg.uiColor
         context.coordinator.webView = webView
+        context.coordinator.link = link
+        if let link {
+            // A page made again, as the fold makes it when the phone bends,
+            // starts where the panes were.
+            context.coordinator.follow(link.position)
+            link.movePreview = { [weak coordinator = context.coordinator] sync in coordinator?.follow(sync) }
+        }
         webView.loadHTMLString(PreviewTemplate.html, baseURL: URL(string: "\(PreviewTemplate.documentScheme):///"))
         return webView
     }
@@ -112,12 +121,9 @@ struct PreviewView: UIViewRepresentable {
         coordinator.onTap = onTap
         coordinator.images.folder = folder
         coordinator.setSideMargin(sideMargin)
+        coordinator.isShown = isShown
         guard isShown else { return }
         coordinator.setMarkdown(markdown)
-        if let jump, jump != coordinator.lastJump {
-            coordinator.lastJump = jump
-            coordinator.scroll(to: jump)
-        }
     }
 
     static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
@@ -129,6 +135,9 @@ struct PreviewView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
         var onTap: (() -> Void)?
+        weak var link: ScrollLink?
+        /// A hidden page never leads the editor.
+        var isShown = true
         let images = DocumentImageHandler()
 
         @objc func tapped() {
@@ -140,14 +149,15 @@ struct PreviewView: UIViewRepresentable {
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
             true
         }
-        var lastJump: OutlineJump?
 
         private var isReady = false
         private var lastMarkdown: String?
         private var isRendering = false
         private var needsRender = false
         private var pendingContent: RenderedContent?
-        private var pendingJump: OutlineJump?
+        /// Where the page goes: where the reader scrolled it, or the last
+        /// position it was given, kept across new content.
+        private var lastScroll = ScrollSync()
 
         func setMarkdown(_ markdown: String) {
             guard markdown != lastMarkdown else { return }
@@ -187,36 +197,28 @@ struct PreviewView: UIViewRepresentable {
                 in: PreviewView.contentWorld
             ) { [weak self] result in
                 Self.logScriptFailure(result)
-                if let jump = self?.pendingJump {
-                    self?.pendingJump = nil
-                    self?.scroll(to: jump)
-                }
+                // Edits move where each source line sits on the page: back
+                // to its line, as on the Mac.
+                if let self { self.applyScroll(self.lastScroll) }
                 completion()
             }
         }
 
-        /// Puts the heading's line at the top of the page, the way the Mac's
-        /// outline does.
-        func scroll(to jump: OutlineJump) {
-            guard let webView, isReady, pendingContent == nil else {
-                pendingJump = jump
-                return
-            }
-            let sync = ScrollSync(
-                line: Double(jump.line),
-                fraction: CGFloat(jump.line) / CGFloat(max(jump.lineCount, 1)),
-                source: .navigation
-            )
-            let at: [String: Any] = [
-                "line": sync.line.map(NSNumber.init(value:)) ?? NSNull(),
-                "endLine": NSNull(),
-                "fraction": Double(sync.fraction),
-                "toEndDistance": sync.toEndDistance,
-                "convergence": ScrollSync.endConvergence,
-            ]
-            webView.callAsyncJavaScript("setScrollPosition(at)", arguments: ["at": at], in: nil, in: PreviewView.contentWorld) {
-                Self.logScriptFailure($0)
-            }
+        /// Goes where the shared position says, or, before the page is up,
+        /// as soon as its text is in.
+        func follow(_ sync: ScrollSync) {
+            lastScroll = sync
+            applyScroll(sync)
+        }
+
+        private func applyScroll(_ sync: ScrollSync) {
+            guard let webView, isReady else { return }
+            webView.callAsyncJavaScript(
+                "setScrollPosition(at)",
+                arguments: ["at": sync.scriptArguments],
+                in: nil,
+                in: PreviewView.contentWorld
+            ) { Self.logScriptFailure($0) }
         }
 
         private static func logScriptFailure(_ result: Result<Any, Error>) {
@@ -225,7 +227,13 @@ struct PreviewView: UIViewRepresentable {
             }
         }
 
-        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {}
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "previewScrolled", let sync = ScrollSync(previewMessage: message.body) else { return }
+            lastScroll = sync
+            if isShown {
+                link?.publish(sync)
+            }
+        }
 
         private var sideMargin: CGFloat?
 

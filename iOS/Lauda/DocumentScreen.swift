@@ -8,14 +8,6 @@ enum ViewMode: String {
     case editor, split, preview
 }
 
-/// A pick in the outline. Each pick is new, so picking the same heading
-/// twice still jumps back to it.
-struct OutlineJump: Equatable {
-    let id = UUID()
-    let line: Int
-    let lineCount: Int
-}
-
 struct DocumentScreen: View {
     @Binding var file: MarkdownFile
     /// Where the file is, for the images it names by a relative path.
@@ -29,7 +21,7 @@ struct DocumentScreen: View {
     @Environment(\.verticalSizeClass) private var heightClass
     @AppStorage("viewMode") private var chosenMode = ViewMode.editor
     @State private var showsOutline = false
-    @State private var jump: OutlineJump?
+    @State private var scrollLink = ScrollLink()
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
     @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
@@ -98,6 +90,11 @@ struct DocumentScreen: View {
         .task(id: file.text) {
             await counts.update(for: file.text)
         }
+        // Side by side, the panes scroll together (IPHONE-10).
+        .onChange(of: mode == .split, initial: true) { _, sideBySide in
+            scrollLink.setOn(sideBySide)
+        }
+        .keepsTheBar(hasRoomForTwo)
         .toolbar {
             // Where there is room, the document's own controls sit in the
             // middle of the bar, as the editor style places them, in a glass
@@ -117,7 +114,7 @@ struct DocumentScreen: View {
         }
         .sheet(isPresented: $showsOutline) {
             OutlineSheet(items: Outline.items(in: file.text)) { item in
-                jump = OutlineJump(line: item.line, lineCount: SourceLines.count(in: file.text))
+                scrollLink.jump(.navigation(toLine: item.line, lineCount: SourceLines.count(in: file.text)))
                 showsOutline = false
             }
             .presentationDetents([.medium, .large])
@@ -132,12 +129,12 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, suggestsWords: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, suggestsWords: !isLaptop)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
-            PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder)
+            PreviewView(markdown: file.text, isShown: mode != .editor, link: scrollLink, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder)
                 .background(Palette.bg.color)
                 .frame(width: mode == .split ? width - dividerX : width)
                 .offset(x: mode == .split ? dividerX : 0)
@@ -242,6 +239,23 @@ struct DocumentScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(mode == target ? .isSelected : [])
+    }
+}
+
+private extension View {
+    /// Keeps the bar up where the screen has room for two panes, so the
+    /// modes stay in reach whatever the text's scroll (IPHONE-02.2). iOS 27
+    /// tucks the bar away as the text scrolls down and brings it back as it
+    /// scrolls up, moving the panes' top edge each time: side by side, every
+    /// scroll the follower made moved the panes, which the leader then took
+    /// for scrolling, and the two went on taking turns (measured on the
+    /// iPhone Duo's simulator).
+    @ViewBuilder func keepsTheBar(_ keeps: Bool) -> some View {
+        if #available(iOS 27.0, *) {
+            toolbarMinimizationBehavior(keeps ? .never : .automatic, for: .navigationBar)
+        } else {
+            self
+        }
     }
 }
 
