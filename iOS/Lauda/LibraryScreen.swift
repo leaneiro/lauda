@@ -115,22 +115,22 @@ struct LibraryScreen: View {
                 // Reading on the standing half, touching on the base
                 // (LIBRARY-02.6).
                 VStack(spacing: 0) {
-                    readingSide(isLaptop: true)
+                    readingSide(isLaptop: true, besideRail: false)
                         .frame(height: fold.lowerBound)
                     Color.clear
                         .frame(height: fold.upperBound - fold.lowerBound)
-                    list(width: proxy.size.width, inGrid: true)
+                    list(width: proxy.size.width, inGrid: true, belowRail: false)
                 }
             } else {
                 HStack(spacing: 0) {
-                    list(width: proxy.size.width, inGrid: false)
+                    list(width: proxy.size.width, inGrid: false, belowRail: proxy.hasStatusRail)
                         .frame(width: hasRoomForTwo ? listWidth(proxy) : proxy.size.width)
                     if hasRoomForTwo {
                         Rectangle()
                             .fill(Palette.line.color)
                             .frame(width: 1)
                             .ignoresSafeArea()
-                        readingSide(isLaptop: false)
+                        readingSide(isLaptop: false, besideRail: proxy.hasStatusRail)
                     }
                 }
             }
@@ -138,11 +138,11 @@ struct LibraryScreen: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    @ViewBuilder private func readingSide(isLaptop: Bool) -> some View {
+    @ViewBuilder private func readingSide(isLaptop: Bool, besideRail: Bool) -> some View {
         if library.entries.isEmpty {
             BrandSide()
         } else {
-            LibraryPreview(entry: selectedEntry, isLaptop: isLaptop, open: open)
+            LibraryPreview(entry: selectedEntry, isLaptop: isLaptop, actionsInRail: besideRail, open: open)
         }
     }
 
@@ -153,7 +153,13 @@ struct LibraryScreen: View {
         return fold
     }
 
-    private func list(width: CGFloat, inGrid: Bool) -> some View {
+    /// With the status bar in a rail at the side, the system centers its own
+    /// bars on a line this far down, the one through the camera of the iPhone
+    /// Duo's outer screen (measured in the simulator, closed and open flat).
+    /// The header keeps to that line, as the editor's title does.
+    static let railBarLine: CGFloat = 48
+
+    private func list(width: CGFloat, inGrid: Bool, belowRail: Bool) -> some View {
         let leading: CGFloat = hasRoomForTwo ? 22 : (width < 420 ? 12 : 14)
         let trailing: CGFloat = hasRoomForTwo ? 18 : leading
         return VStack(alignment: .leading, spacing: 12) {
@@ -186,7 +192,7 @@ struct LibraryScreen: View {
                 .scrollPosition(id: $topRow, anchor: .top)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, belowRail ? Self.railBarLine - GlassCircleButton.diameter / 2 : 8)
         .background {
             LinearGradient(colors: [Palette.paperTop.color, Palette.paperBottom.color], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
@@ -269,6 +275,10 @@ private struct LibraryPreview: View {
     /// On the laptop's standing half the actions sit at the top, side by
     /// side. Beside the list they stand at the edge, one over the other.
     let isLaptop: Bool
+    /// Where the status bar has a rail at the side, the actions stand in it,
+    /// the preview takes the whole width up to it, and its first heading
+    /// keeps to the header's line.
+    let actionsInRail: Bool
     let open: (URL) -> Void
     @State private var text = ""
 
@@ -279,11 +289,13 @@ private struct LibraryPreview: View {
                 PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26) {
                     open(entry.url)
                 }
-                .padding(.trailing, isLaptop ? 0 : 52)
-                .padding(.top, isLaptop ? 44 : 0)
+                .padding(.trailing, isLaptop || actionsInRail ? 0 : 52)
+                .padding(.top, isLaptop ? 44 : (actionsInRail ? LibraryScreen.railBarLine - Self.firstHeadingMiddle : 0))
                 actions(for: entry)
-                    .padding(.trailing, 14)
+                    .padding(.trailing, actionsInRail ? Self.railItemsCenter - Self.actionsWidth / 2 : 14)
                     .padding(.top, isLaptop ? 8 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isLaptop ? .topTrailing : .trailing)
+                    .ignoresSafeArea(.container, edges: actionsInRail ? .trailing : [])
             }
         }
         // Read again whenever the list did: the name, the date or the size
@@ -297,6 +309,17 @@ private struct LibraryPreview: View {
         }
     }
 
+    /// How far down the page a first heading's middle sits (measured), to
+    /// bring it onto the header's line beside the rail.
+    private static let firstHeadingMiddle: CGFloat = 39.5
+
+    /// How far from the screen's edge the rail's clock, the camera and the
+    /// system's own buttons in the rail are centered (measured in the
+    /// simulator), and so the actions too.
+    private static let railItemsCenter: CGFloat = 48
+    private static let actionsPadding: CGFloat = 4
+    private static let actionsWidth = GlassCircleButton.diameter + 2 * actionsPadding
+
     private func actions(for entry: DocumentEntry) -> some View {
         let layout = isLaptop ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
         return layout {
@@ -307,7 +330,7 @@ private struct LibraryPreview: View {
                     .labelStyle(.iconOnly)
                     .font(.system(size: 19))
                     .foregroundStyle(Palette.ink.color)
-                    .frame(width: 44, height: 44)
+                    .frame(width: GlassCircleButton.diameter, height: GlassCircleButton.diameter)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -316,12 +339,12 @@ private struct LibraryPreview: View {
                     .labelStyle(.iconOnly)
                     .font(.system(size: 19))
                     .foregroundStyle(Palette.ink.color)
-                    .frame(width: 44, height: 44)
+                    .frame(width: GlassCircleButton.diameter, height: GlassCircleButton.diameter)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
         }
-        .padding(4)
+        .padding(Self.actionsPadding)
         .glassEffect(.regular, in: .capsule)
     }
 }
@@ -394,6 +417,8 @@ private struct BrandSide: View {
 /// A round glass button with an icon, 44 points across, its name for
 /// VoiceOver only.
 struct GlassCircleButton: View {
+    static let diameter: CGFloat = 44
+
     let title: LocalizedStringKey
     let systemImage: String
     let action: () -> Void
@@ -410,7 +435,7 @@ struct GlassCircleButton: View {
                 .labelStyle(.iconOnly)
                 .font(.system(size: 19))
                 .foregroundStyle(Palette.ink.color)
-                .frame(width: 44, height: 44)
+                .frame(width: Self.diameter, height: Self.diameter)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

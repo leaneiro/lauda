@@ -31,3 +31,13 @@ extension GeometryProxy {
         verticalFoldX.map { $0 - size.width / 2 } ?? 0
     }
 }
+
+extension GeometryProxy {
+    /// Whether the status bar stands in a rail at the trailing side, as on an
+    /// iPhone Duo closed and open lying flat: the top is then free, and the
+    /// safe area keeps that one side. An iPhone on its side keeps both.
+    var hasStatusRail: Bool {
+        let insets = safeAreaInsets
+        return insets.top == 0 && insets.leading == 0 && insets.trailing > 0
+    }
+}
