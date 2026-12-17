@@ -286,7 +286,7 @@ private struct LibraryPreview: View {
         ZStack(alignment: isLaptop ? .topTrailing : .trailing) {
             Palette.bg.color.ignoresSafeArea()
             if let entry {
-                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26) {
+                PreviewView(markdown: text, isShown: true, jump: nil, sideMargin: isLaptop ? 44 : 26, folder: entry.url.deletingLastPathComponent()) {
                     open(entry.url)
                 }
                 .padding(.trailing, isLaptop || actionsInRail ? 0 : 52)
@@ -471,7 +471,7 @@ struct DocumentHost: View {
     var body: some View {
         Group {
             if let session, session.state == .open {
-                DocumentScreen(file: Bindable(session).file, saveStatus: session.saveStatus, systemAllowsEditing: true)
+                DocumentScreen(file: Bindable(session).file, folder: session.url.deletingLastPathComponent(), saveStatus: session.saveStatus, systemAllowsEditing: true)
             } else if session?.state == .failed {
                 ContentUnavailableView("Lauda couldn't open this file", systemImage: "exclamationmark.triangle")
             } else {
