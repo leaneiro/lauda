@@ -24,4 +24,10 @@ extension GeometryProxy {
             .first(where: { $0.frame.width > $0.frame.height }) else { return nil }
         return fold.frame.minY...fold.frame.maxY
     }
+
+    /// How far the vertical fold is from the middle of this view, or 0
+    /// without one.
+    var foldShift: CGFloat {
+        verticalFoldX.map { $0 - size.width / 2 } ?? 0
+    }
 }

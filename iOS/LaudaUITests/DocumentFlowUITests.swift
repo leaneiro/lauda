@@ -190,7 +190,12 @@ final class DocumentFlowUITests: XCTestCase {
         let long = "a much longer name than the bar can hold"
         rename(app, to: long)
         XCTAssertEqual(split.frame.midX, window.midX, accuracy: 1, "the modes stay in the middle with a longer name")
-        XCTAssertLessThan(app.buttons[long].frame.maxX, app.buttons["Editor Only"].frame.minX, "the name ends before the modes")
+        // The title the reader sees starts at the left, after the back
+        // button: the system's own title, out of sight, keeps its name too.
+        let title = app.buttons.matching(NSPredicate(format: "label == %@", long)).allElementsBoundByIndex
+            .first { $0.frame.minX < 120 }
+        XCTAssertNotNil(title, "the name shows at the left")
+        XCTAssertLessThan(title?.frame.maxX ?? .infinity, app.buttons["Editor Only"].frame.minX, "the name ends before the modes")
         keep(app, "upright-longer-name")
     }
 

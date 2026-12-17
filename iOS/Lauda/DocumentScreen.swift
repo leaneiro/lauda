@@ -30,6 +30,7 @@ struct DocumentScreen: View {
     @State private var jump: OutlineJump?
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
+    @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
     @State private var keyboardIsUp = false
     @State private var keys = EditorKeys()
     /// Half folded and held upright, like a laptop (IPHONE-09).
@@ -184,13 +185,21 @@ struct DocumentScreen: View {
         // request of 16/12 (IPHONE-02.7). The bar keeps them centered in its
         // room, so room added on one side moves them by half of it, and the
         // split icon's middle line meets the fold. Measured with that room,
-        // the distance stays the same as it grows.
+        // the distance stays the same as it grows, as long as nothing else
+        // pushes the modes: the title keeps clear of them (DocumentHost).
+        // When the bar does push them, as while the name is being edited,
+        // each distance makes the next one, and jumping to it swung between
+        // two places forever: when a measure comes back to the one before
+        // last, the modes settle halfway.
         .padding(.leading, hasRoomForTwo ? max(0, 2 * modesShiftToFold) : 0)
         .padding(.trailing, hasRoomForTwo ? max(0, -2 * modesShiftToFold) : 0)
         .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.verticalFoldX.map { $0 - proxy.size.width / 2 } ?? 0
+            proxy.foldShift
         } action: { shift in
-            modesShiftToFold = shift
+            guard abs(shift - modesShiftToFold) > 0.5 else { return }
+            let swingsBack = abs(shift - shiftsMeasured.beforeLast) < 0.5
+            shiftsMeasured = (beforeLast: shiftsMeasured.last, last: shift)
+            modesShiftToFold = swingsBack ? ((modesShiftToFold + shift) / 2).rounded() : shift
         }
     }
 
