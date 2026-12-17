@@ -234,9 +234,12 @@ struct EditorView: UIViewRepresentable {
 /// for changes: the text reflows then, and the same offset shows another
 /// line.
 final class EditorTextView: UITextView {
-    var onReflow: () -> Void = {}
+    // Optional, and nil until set: made through UIKit's factory initializer,
+    // the view skips this class's default values, and a closure read before
+    // it is set must read as none (an empty one crashed the unit tests).
+    var onReflow: (() -> Void)?
     /// Told when the text comes to have more than fits, or stops having it.
-    var onScrollable: (Bool) -> Void = { _ in }
+    var onScrollable: ((Bool) -> Void)?
     /// The width the text was last laid out for; nil before the first layout.
     private(set) var laidOutWidth: CGFloat?
     private var toldScrollable: Bool?
@@ -255,7 +258,7 @@ final class EditorTextView: UITextView {
         tellScrollable()
         guard bounds.width != laidOutWidth else { return }
         laidOutWidth = bounds.width
-        onReflow()
+        onReflow?()
     }
 
     /// Told on the next turn: the text changes size while SwiftUI updates
@@ -263,8 +266,8 @@ final class EditorTextView: UITextView {
     private func tellScrollable() {
         let insets = adjustedContentInset
         let scrollable = contentSize.height + insets.top + insets.bottom - bounds.height > 1
-        guard scrollable != toldScrollable else { return }
+        guard let onScrollable, scrollable != toldScrollable else { return }
         toldScrollable = scrollable
-        DispatchQueue.main.async { [onScrollable] in onScrollable(scrollable) }
+        DispatchQueue.main.async { onScrollable(scrollable) }
     }
 }
