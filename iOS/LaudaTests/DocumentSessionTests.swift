@@ -105,8 +105,10 @@ struct DocumentSessionTests {
         let second = try session.duplicate(into: library)
         await session.close()
 
-        #expect(copy.lastPathComponent == "windows-1252 copy.md")
-        #expect(second.lastPathComponent == "windows-1252 copy 2.md")
+        // "<name> copy" in the simulator's language ("cópia" in Portuguese).
+        let base = String(localized: "\("windows-1252") copy")
+        #expect(copy.lastPathComponent == "\(base).md")
+        #expect(second.lastPathComponent == "\(base) 2.md")
         #expect(try Data(contentsOf: copy) == Data("# Orçamento\n".utf8))
         #expect(try Data(contentsOf: url) == original)
         #expect(MarkdownFile(data: try Data(contentsOf: copy)).canWrite)
