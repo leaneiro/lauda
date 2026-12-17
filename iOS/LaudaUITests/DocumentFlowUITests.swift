@@ -125,7 +125,9 @@ final class DocumentFlowUITests: XCTestCase {
         app.textViews.firstMatch.typeText("# Second\n\nThe newer one.")
         goBack(app)
 
-        let older = app.staticTexts["The older one."]
+        // The row, by the first line of text in its label: the preview
+        // shows that line too, and other tests leave documents behind.
+        let older = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "The older one.")).firstMatch
         XCTAssertTrue(older.waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == 'Open'")).count, 1, "one row is selected, with its Open button")
         older.tap()
