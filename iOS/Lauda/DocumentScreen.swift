@@ -2,8 +2,8 @@ import SwiftUI
 import LaudaCore
 
 /// Which panes the document shows. Both side by side only where there is
-/// room for two (an iPad, a large iPhone turned sideways). On a narrow
-/// screen the editor and the preview take turns.
+/// room for two (an unfolded iPhone Duo, an iPad). Elsewhere the editor and
+/// the preview take turns.
 enum ViewMode: String {
     case editor, split, preview
 }
@@ -22,6 +22,7 @@ struct DocumentScreen: View {
     let systemAllowsEditing: Bool
 
     @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
     @AppStorage("viewMode") private var chosenMode = ViewMode.editor
     @State private var showsOutline = false
     @State private var jump: OutlineJump?
@@ -29,7 +30,9 @@ struct DocumentScreen: View {
     @State private var modesShiftToFold: CGFloat = 0
     @State private var keyboardIsUp = false
 
-    private var hasRoomForTwo: Bool { widthClass == .regular }
+    /// Two panes need room both ways, as the design handoff decides it: a
+    /// large iPhone turned sideways is wide but short, and keeps one.
+    private var hasRoomForTwo: Bool { widthClass == .regular && heightClass == .regular }
 
     /// From the edge of the screen to the text, for the editor and for the
     /// page and the counts below.
