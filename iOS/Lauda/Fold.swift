@@ -12,3 +12,12 @@ extension GeometryProxy {
         return fold.frame.minX + margins.leading + (fold.frame.width - margins.leading - margins.trailing) / 2
     }
 }
+
+extension GeometryProxy {
+    /// How far the vertical fold is from the middle of this view, or 0
+    /// without one. Measured on the content, the bar's own layout never
+    /// feeds back into it.
+    var foldShift: CGFloat {
+        verticalFoldX.map { $0 - size.width / 2 } ?? 0
+    }
+}

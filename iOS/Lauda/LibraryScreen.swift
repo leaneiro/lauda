@@ -28,9 +28,12 @@ struct LibraryRoot: View {
                 browse: { isBrowsing = true }
             )
             .navigationDestination(for: URL.self) { url in
+                // A file of its own each: the duplicate takes the original's
+                // place in the path, and must not inherit its session.
                 DocumentHost(url: url, library: library, replace: replaceOpenDocument) { final in
                     documentClosed(opened: url, endedAt: final)
                 }
+                .id(url)
             }
         }
         .fileImporter(isPresented: $isBrowsing, allowedContentTypes: MarkdownFile.readableContentTypes) { result in
@@ -371,6 +374,7 @@ struct DocumentHost: View {
     @State private var draftSelection: TextSelection?
     @State private var isSharing = false
     @State private var width: CGFloat = 0
+    @State private var foldShift: CGFloat = 0
     @FocusState private var isEditingName: Bool
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.verticalSizeClass) private var heightClass
@@ -387,7 +391,12 @@ struct DocumentHost: View {
                 ProgressView()
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGSize.self) { proxy in
+            CGSize(width: proxy.size.width, height: proxy.foldShift)
+        } action: { measured in
+            width = measured.width
+            foldShift = measured.height
+        }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
@@ -422,12 +431,14 @@ struct DocumentHost: View {
     /// As wide as the bar leaves between the back button and the modes, so
     /// a long name ends in "…" and never pushes the modes off the middle
     /// (IPHONE-02.7, IPHONE-07.1). With two panes the modes are 144 points
-    /// wide in the middle. With one pane they stand at the end, 96 points
-    /// wide, with the Outline button.
+    /// wide in the middle, plus the room that takes them to the fold. With
+    /// one pane they stand at the end, 96 points wide, with the Outline
+    /// button. The bar pads its items and wants a gap between the title and
+    /// the middle, about 40 points in all, measured on the unfolded Duo.
     private var titleRoom: CGFloat {
         let room = widthClass == .regular && heightClass == .regular
-            ? width / 2 - 72 - (14 + 44 + 6) - 16
-            : width - (8 + 44 + 4) - (4 + 96 + 8 + 44 + 8) - 16
+            ? width / 2 - 72 - abs(foldShift) - (14 + 44 + 6) - 40
+            : width - (8 + 44 + 4) - (4 + 96 + 8 + 44 + 8) - 40
         return max(room, 60)
     }
 
@@ -441,8 +452,15 @@ struct DocumentHost: View {
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .onSubmit(commitRename)
+                // The whole name selected once the field has the keyboard,
+                // so typing replaces it (IPHONE-07.2). Set before that, the
+                // selection doesn't take.
                 .onChange(of: isEditingName) {
-                    if !isEditingName { commitRename() }
+                    if isEditingName {
+                        draftSelection = TextSelection(range: draft.startIndex..<draft.endIndex)
+                    } else {
+                        commitRename()
+                    }
                 }
         } else {
             Menu {
@@ -470,7 +488,6 @@ struct DocumentHost: View {
     /// The name in a field on the bar, all of it selected (IPHONE-07.2).
     private func startRename() {
         draft = name
-        draftSelection = TextSelection(range: draft.startIndex..<draft.endIndex)
         isRenaming = true
         isEditingName = true
     }
