@@ -11,6 +11,8 @@ struct PreviewView: UIViewRepresentable {
     /// renders the latest text when it shows again.
     let isShown: Bool
     let jump: OutlineJump?
+    /// From the pane's edge to the text: wider where both panes show.
+    let sideMargin: CGFloat
 
     /// Where the preview script runs, apart from the document's raw HTML,
     /// as on the Mac.
@@ -19,24 +21,39 @@ struct PreviewView: UIViewRepresentable {
     /// but the script posts them, so someone has to listen.
     static let messageNames = ["previewScrolled", "previewScrollable"]
 
-    /// The phone's margins: the Mac's 2.75rem at each side leaves too short
-    /// a line on a 390-point screen. The page also fills the pane when the
-    /// text is short, and WebKit doesn't enlarge the text when the phone
-    /// turns sideways.
-    static let phoneStyle = """
-    const style = document.createElement("style");
-    style.textContent = "html { -webkit-text-size-adjust: 100%; } body { min-height: 100vh; } article { padding: 1.5rem 1.25rem 4rem; }";
-    document.head.appendChild(style);
-    """
-
-    /// The page's background (`--bg` in preview.css), behind it as well, so
-    /// pulling past the top or the bottom shows the same colour. The editor
-    /// takes it too.
-    static let pageBackground = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x1E / 255, green: 0x1E / 255, blue: 0x21 / 255, alpha: 1)
-            : .white
-    }
+    /// The page as the design handoff draws it on the phone, over the Mac's
+    /// stylesheet, which stays as it is: the handoff's colours, smaller
+    /// headings (smaller still in a narrow pane), rounder code and
+    /// underlined links. The side margin comes from the screen (`--side`),
+    /// since the Mac's 2.75rem leaves too short a line on a phone. The page
+    /// also fills the pane when the text is short, and WebKit doesn't
+    /// enlarge the text when the phone turns sideways.
+    static let phoneStyle: String = {
+        let colors: [(String, PaletteColor)] = [
+            ("--bg", Palette.bg), ("--fg", Palette.ink), ("--muted", Palette.muted), ("--faint", Palette.muted),
+            ("--rule-strong", Palette.line), ("--rule-soft", Palette.line), ("--border", Palette.line),
+            ("--code-bg", Palette.chip), ("--code-border", Palette.line), ("--code-block", Palette.codeBlock),
+            ("--link", Palette.link), ("--quote-border", Palette.quoteBar),
+        ]
+        func variables(dark: Bool) -> String {
+            colors.map { "\($0.0): \($0.1.css(dark: dark));" }.joined(separator: " ")
+        }
+        let css = """
+        html { -webkit-text-size-adjust: 100%; }
+        :root { \(variables(dark: false)) }
+        @media (prefers-color-scheme: dark) { :root { \(variables(dark: true)) } }
+        body { min-height: 100vh; }
+        article { padding: 1.5rem var(--side, 22px) 4rem; }
+        h1 { font-size: 26px; }
+        h2 { font-size: 20px; border-bottom-color: var(--rule-strong); }
+        @media (max-width: 335px) { h1 { font-size: 24px; } h2 { font-size: 19px; } }
+        a { text-decoration: underline; }
+        code { font-size: 14px; border-radius: 6px; }
+        pre { background: var(--code-block); border-radius: 10px; line-height: 22px; }
+        pre code { font-size: 14px; }
+        """
+        return "const style = document.createElement(\"style\"); style.textContent = `\(css)`; document.head.appendChild(style);"
+    }()
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -61,9 +78,11 @@ struct PreviewView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
-        webView.backgroundColor = Self.pageBackground
-        webView.scrollView.backgroundColor = Self.pageBackground
-        webView.underPageBackgroundColor = Self.pageBackground
+        // Behind the page as well, so pulling past the top or the bottom
+        // shows the same colour.
+        webView.backgroundColor = Palette.bg.uiColor
+        webView.scrollView.backgroundColor = Palette.bg.uiColor
+        webView.underPageBackgroundColor = Palette.bg.uiColor
         context.coordinator.webView = webView
         webView.loadHTMLString(PreviewTemplate.html, baseURL: URL(string: "\(PreviewTemplate.documentScheme):///"))
         return webView
@@ -71,6 +90,7 @@ struct PreviewView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
+        coordinator.setSideMargin(sideMargin)
         guard isShown else { return }
         coordinator.setMarkdown(markdown)
         if let jump, jump != coordinator.lastJump {
@@ -174,11 +194,31 @@ struct PreviewView: UIViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {}
 
+        private var sideMargin: CGFloat?
+
+        func setSideMargin(_ margin: CGFloat) {
+            guard margin != sideMargin else { return }
+            sideMargin = margin
+            guard isReady else { return }
+            applySideMargin()
+        }
+
+        private func applySideMargin() {
+            guard let webView, let sideMargin else { return }
+            webView.callAsyncJavaScript(
+                "document.documentElement.style.setProperty('--side', side)",
+                arguments: ["side": "\(Int(sideMargin))px"],
+                in: nil,
+                in: PreviewView.contentWorld
+            ) { Self.logScriptFailure($0) }
+        }
+
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             isReady = true
+            applySideMargin()
             webView.callAsyncJavaScript(
                 "setStyle(family, size, lineHeight)",
-                arguments: ["family": #"-apple-system, "Helvetica Neue", sans-serif"#, "size": 17, "lineHeight": 1.6],
+                arguments: ["family": #"-apple-system, "Helvetica Neue", sans-serif"#, "size": 16, "lineHeight": 1.5],
                 in: nil,
                 in: PreviewView.contentWorld
             ) { Self.logScriptFailure($0) }

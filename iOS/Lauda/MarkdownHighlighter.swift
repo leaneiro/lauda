@@ -1,10 +1,11 @@
 import UIKit
 import LaudaCore
 
-/// The editor's colours and fonts on the iPhone, the same as the Mac's
-/// (`Sources/Lauda/Editor/MarkdownHighlighter.swift`) in UIKit's types.
-/// Where the marks are is the core's (`MarkdownSyntax`). Skipped above a
-/// size threshold to keep typing responsive on huge files.
+/// The editor's colours and fonts on the iPhone, from the design handoff:
+/// the Mac's marks (`Sources/Lauda/Editor/MarkdownHighlighter.swift`) in the
+/// handoff's own colours, light and dark. Where the marks are is the core's
+/// (`MarkdownSyntax`). Skipped above a size threshold to keep typing
+/// responsive on huge files.
 final class MarkdownHighlighter {
     private static let maxHighlightLength = 150_000
 
@@ -12,17 +13,21 @@ final class MarkdownHighlighter {
         didSet {
             boldFont = Self.adding(.traitBold, to: baseFont)
             italicFont = Self.adding(.traitItalic, to: baseFont)
+            headingFont = .monospacedSystemFont(ofSize: baseFont.pointSize, weight: .semibold)
         }
     }
     private var boldFont: UIFont = .monospacedSystemFont(ofSize: 15, weight: .bold)
     private var italicFont: UIFont = .monospacedSystemFont(ofSize: 15, weight: .regular)
+    private var headingFont: UIFont = .monospacedSystemFont(ofSize: 15, weight: .semibold)
 
+    /// Lines 24 points apart at the 15-point size, and in proportion when
+    /// Dynamic Type makes the text larger.
     var baseAttributes: [NSAttributedString.Key: Any] {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.lineHeightMultiple = 1.25
+        paragraph.lineHeightMultiple = baseFont.pointSize * 24 / 15 / baseFont.lineHeight
         return [
             .font: baseFont,
-            .foregroundColor: UIColor.label,
+            .foregroundColor: Palette.ink.uiColor,
             .paragraphStyle: paragraph,
         ]
     }
@@ -53,29 +58,33 @@ final class MarkdownHighlighter {
     private func style(_ mark: MarkdownSyntax.Mark, in textStorage: NSTextStorage, range: NSRange) {
         switch mark {
         case .listMarker:
-            textStorage.addAttribute(.foregroundColor, value: UIColor.systemIndigo, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.accent.uiColor, range: range)
         case .blockquote:
-            textStorage.addAttribute(.foregroundColor, value: UIColor.secondaryLabel, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.muted.uiColor, range: range)
         case .bold:
             textStorage.addAttribute(.font, value: boldFont, range: range)
         case .italic:
             textStorage.addAttribute(.font, value: italicFont, range: range)
+            // SF Mono has no italic face: the letters lean instead.
+            if italicFont == baseFont {
+                textStorage.addAttribute(.obliqueness, value: 0.18, range: range)
+            }
         case .strikethrough:
             textStorage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
         case .underline:
             textStorage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
         case .linkText:
-            textStorage.addAttribute(.foregroundColor, value: UIColor.link, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.syntaxLink.uiColor, range: range)
         case .linkDestination:
-            textStorage.addAttribute(.foregroundColor, value: UIColor.tertiaryLabel, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.muted.uiColor, range: range)
         case .heading:
-            textStorage.addAttribute(.font, value: boldFont, range: range)
-            textStorage.addAttribute(.foregroundColor, value: UIColor.systemIndigo, range: range)
+            textStorage.addAttribute(.font, value: headingFont, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.accent.uiColor, range: range)
         case .inlineCode:
-            textStorage.addAttribute(.foregroundColor, value: UIColor.systemPurple, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.syntaxCode.uiColor, range: range)
         case .codeBlock:
             textStorage.setAttributes(baseAttributes, range: range)
-            textStorage.addAttribute(.foregroundColor, value: UIColor.systemPurple, range: range)
+            textStorage.addAttribute(.foregroundColor, value: Palette.syntaxCode.uiColor, range: range)
         }
     }
 

@@ -11,6 +11,8 @@ struct EditorView: UIViewRepresentable {
     /// keyboard back.
     let isShown: Bool
     let jump: OutlineJump?
+    /// From the screen's edge to the text: wider where both panes show.
+    let sideMargin: CGFloat
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -22,10 +24,12 @@ struct EditorView: UIViewRepresentable {
         textView.delegate = context.coordinator
         // The page's background, so switching to the preview keeps it, as
         // the Mac's two panes share one.
-        textView.backgroundColor = PreviewView.pageBackground
+        textView.backgroundColor = Palette.bg.uiColor
+        textView.tintColor = Palette.accent.uiColor
         textView.alwaysBounceVertical = true
         textView.keyboardDismissMode = .interactive
-        textView.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 32, right: 12)
+        textView.textContainer.lineFragmentPadding = 0
+        textView.textContainerInset = Self.insets(sideMargin)
         // Markdown is plain text: straight quotes and double hyphens stay as typed.
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
@@ -44,6 +48,9 @@ struct EditorView: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.text = $text
         textView.isEditable = canWrite
+        if textView.textContainerInset != Self.insets(sideMargin) {
+            textView.textContainerInset = Self.insets(sideMargin)
+        }
         if textView.text != text {
             coordinator.show(text)
         }
@@ -54,6 +61,10 @@ struct EditorView: UIViewRepresentable {
             coordinator.lastJump = jump
             coordinator.scroll(toLine: jump.line)
         }
+    }
+
+    private static func insets(_ side: CGFloat) -> UIEdgeInsets {
+        UIEdgeInsets(top: 16, left: side, bottom: 32, right: side)
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
