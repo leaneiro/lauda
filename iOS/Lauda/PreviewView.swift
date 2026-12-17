@@ -105,7 +105,11 @@ struct PreviewView: UIViewRepresentable {
         webView.scrollView.backgroundColor = Palette.bg.uiColor
         webView.underPageBackgroundColor = Palette.bg.uiColor
         context.coordinator.webView = webView
+        context.coordinator.link = link
         if let link {
+            // A page made again, as the fold makes it when the phone bends,
+            // starts where the panes were.
+            context.coordinator.follow(link.position)
             link.movePreview = { [weak coordinator = context.coordinator] sync in coordinator?.follow(sync) }
         }
         webView.loadHTMLString(PreviewTemplate.html, baseURL: URL(string: "\(PreviewTemplate.documentScheme):///"))
@@ -117,6 +121,7 @@ struct PreviewView: UIViewRepresentable {
         coordinator.onTap = onTap
         coordinator.images.folder = folder
         coordinator.setSideMargin(sideMargin)
+        coordinator.isShown = isShown
         guard isShown else { return }
         coordinator.setMarkdown(markdown)
     }
@@ -130,6 +135,9 @@ struct PreviewView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
         var onTap: (() -> Void)?
+        weak var link: ScrollLink?
+        /// A hidden page never leads the editor.
+        var isShown = true
         let images = DocumentImageHandler()
 
         @objc func tapped() {
@@ -222,6 +230,9 @@ struct PreviewView: UIViewRepresentable {
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "previewScrolled", let sync = ScrollSync(previewMessage: message.body) else { return }
             lastScroll = sync
+            if isShown {
+                link?.publish(sync)
+            }
         }
 
         private var sideMargin: CGFloat?

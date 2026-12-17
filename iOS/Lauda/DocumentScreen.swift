@@ -90,6 +90,11 @@ struct DocumentScreen: View {
         .task(id: file.text) {
             await counts.update(for: file.text)
         }
+        // Side by side, the panes scroll together (IPHONE-10).
+        .onChange(of: mode == .split, initial: true) { _, sideBySide in
+            scrollLink.setOn(sideBySide)
+        }
+        .keepsTheBar(mode == .split)
         .toolbar {
             // Where there is room, the document's own controls sit in the
             // middle of the bar, as the editor style places them, in a glass
@@ -234,6 +239,21 @@ struct DocumentScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(mode == target ? .isSelected : [])
+    }
+}
+
+private extension View {
+    /// Keeps the bar up while the panes scroll together. iOS 27 tucks the bar
+    /// away as the text scrolls down and brings it back as it scrolls up,
+    /// moving the panes' top edge each time: every scroll the follower made
+    /// moved the panes, which the leader then took for scrolling, and the
+    /// two went on taking turns (measured on the iPhone Duo's simulator).
+    @ViewBuilder func keepsTheBar(_ keeps: Bool) -> some View {
+        if #available(iOS 27.0, *) {
+            toolbarMinimizationBehavior(keeps ? .never : .automatic, for: .navigationBar)
+        } else {
+            self
+        }
     }
 }
 

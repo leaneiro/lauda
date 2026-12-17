@@ -18,14 +18,93 @@ struct ScrollLinkTests {
         var preview: [ScrollSync] = []
     }
 
+    private func position(line: Double, from source: ScrollSync.Source) -> ScrollSync {
+        ScrollSync(line: line, fraction: line / 120, endLine: 100, toEndDistance: 900, source: source)
+    }
+
     /// IPHONE-05.3: a heading picked in the outline takes both panes to it,
     /// side by side or not.
-    @Test func aJumpTakesBothPanes() {
+    @Test(arguments: [true, false])
+    func aJumpTakesBothPanes(sideBySide: Bool) {
         let (link, moves) = makeLink()
+        link.setOn(sideBySide)
+        moves.preview.removeAll()
         let jump = ScrollSync.navigation(toLine: 66, lineCount: 120)
         link.jump(jump)
         #expect(moves.editor == [jump])
         #expect(moves.preview == [jump])
         #expect(link.position == jump)
+    }
+
+    /// With one pane, each keeps its own scrolling (IPHONE-02.5), but the
+    /// link remembers where the one on screen is.
+    @Test func apartNeitherPaneFollows() {
+        let (link, moves) = makeLink()
+        let scrolled = position(line: 66, from: .editor)
+        link.publish(scrolled)
+        link.publish(position(line: 14, from: .preview))
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+        #expect(link.position.line == 14)
+    }
+
+    /// IPHONE-10.1.
+    @Test func sideBySideThePreviewFollowsTheEditor() {
+        let (link, moves) = makeLink()
+        link.setOn(true)
+        moves.preview.removeAll()
+        let scrolled = position(line: 66, from: .editor)
+        link.publish(scrolled)
+        #expect(moves.preview == [scrolled])
+        #expect(moves.editor.isEmpty, "the editor never hears its own position back")
+    }
+
+    /// IPHONE-10.2.
+    @Test func sideBySideTheEditorFollowsThePreview() {
+        let (link, moves) = makeLink()
+        link.setOn(true)
+        moves.preview.removeAll()
+        let scrolled = position(line: 14, from: .preview)
+        link.publish(scrolled)
+        #expect(moves.editor == [scrolled])
+        #expect(moves.preview.isEmpty, "the preview never hears its own position back")
+    }
+
+    @Test func aPositionThatDidntMoveIsNotPassedOn() {
+        let (link, moves) = makeLink()
+        link.setOn(true)
+        link.publish(position(line: 14, from: .preview))
+        link.publish(position(line: 14.001, from: .preview))
+        #expect(moves.editor.count == 1)
+    }
+
+    /// IPHONE-10.4: coming side by side, the pane that was on screen leads.
+    @Test func comingSideBySideThePreviewGoesToTheEditorsBlock() {
+        let (link, moves) = makeLink()
+        let scrolled = position(line: 66, from: .editor)
+        link.publish(scrolled)
+        link.setOn(true)
+        #expect(moves.preview == [scrolled])
+        #expect(moves.editor.isEmpty)
+    }
+
+    @Test func comingSideBySideTheEditorGoesToThePreviewsBlock() {
+        let (link, moves) = makeLink()
+        let scrolled = position(line: 14, from: .preview)
+        link.publish(scrolled)
+        link.setOn(true)
+        #expect(moves.editor == [scrolled])
+        #expect(moves.preview.isEmpty)
+    }
+
+    @Test func partingOrStayingTogetherMovesNothing() {
+        let (link, moves) = makeLink()
+        link.publish(position(line: 66, from: .editor))
+        link.setOn(true)
+        link.setOn(true)
+        link.setOn(false)
+        #expect(moves.preview.count == 1)
+        #expect(moves.editor.isEmpty)
+        #expect(!link.isOn)
     }
 }
