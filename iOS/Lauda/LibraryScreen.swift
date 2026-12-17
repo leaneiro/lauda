@@ -6,18 +6,21 @@ import LaudaCore
 /// list of documents instead of the system's document browser (IPHONE-01.1).
 /// A file opened from outside goes straight to the editor and stays out of
 /// the list (IPHONE-01.5).
+/// A file open in the editor, and whether New Document just made it.
+struct DocumentRoute: Hashable {
+    let url: URL
+    var isNew = false
+}
+
 struct LibraryRoot: View {
     @State private var library = Library()
-    @State private var path: [URL] = []
+    @State private var path: [DocumentRoute] = []
     /// The selected document's path. It outlives the editor and the
     /// folding, so going back or opening the phone finds it again
     /// (LIBRARY-05).
     @State private var selection: String?
     @State private var topRow: String?
     @State private var isBrowsing = false
-    /// Documents New Document made in this run, "Not saved yet" until the
-    /// editor writes them (IPHONE-06.3).
-    @State private var newDocuments: Set<String> = []
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -26,26 +29,28 @@ struct LibraryRoot: View {
                 library: library,
                 selection: $selection,
                 topRow: $topRow,
-                open: open,
+                open: { open($0) },
                 create: create,
                 browse: { isBrowsing = true }
             )
-            .navigationDestination(for: URL.self) { url in
+            // Whether the file is new rides along in the path: kept apart, it
+            // reached the editor a moment late.
+            .navigationDestination(for: DocumentRoute.self) { route in
                 // A file of its own each: the duplicate takes the original's
                 // place in the path, and must not inherit its session.
-                DocumentHost(url: url, isNew: newDocuments.contains(url.path), library: library, replace: replaceOpenDocument) { final in
-                    documentClosed(opened: url, endedAt: final)
+                DocumentHost(url: route.url, isNew: route.isNew, library: library, replace: replaceOpenDocument) { final in
+                    documentClosed(opened: route.url, endedAt: final)
                 }
-                .id(url)
+                .id(route)
             }
         }
         .fileImporter(isPresented: $isBrowsing, allowedContentTypes: MarkdownFile.readableContentTypes) { result in
             if case .success(let url) = result {
-                path.append(url)
+                path.append(DocumentRoute(url: url))
             }
         }
         .onOpenURL { url in
-            path = [url]
+            path = [DocumentRoute(url: url)]
         }
         // Files the Files app put in the folder meanwhile.
         .onChange(of: scenePhase, initial: true) {
@@ -54,16 +59,16 @@ struct LibraryRoot: View {
     }
 
     /// A document of the list, which becomes the selected one.
-    private func open(_ url: URL) {
+    private func open(_ url: URL, isNew: Bool = false) {
         selection = url.path
-        path.append(url)
+        path.append(DocumentRoute(url: url, isNew: isNew))
     }
 
     /// A duplicate opens in the original's place, selected (IPHONE-07.4).
     private func replaceOpenDocument(with url: URL) {
         selection = url.path
         if !path.isEmpty {
-            path[path.count - 1] = url
+            path[path.count - 1] = DocumentRoute(url: url)
         }
     }
 
@@ -78,8 +83,7 @@ struct LibraryRoot: View {
 
     private func create() {
         guard let url = try? library.createDocument() else { return }
-        newDocuments.insert(url.path)
-        open(url)
+        open(url, isNew: true)
     }
 }
 
