@@ -194,6 +194,68 @@ final class DocumentFlowUITests: XCTestCase {
         keep(app, "upright-longer-name")
     }
 
+    /// IPHONE-08.1 and 08.2 to 08.5: the keys over the keyboard put the
+    /// marks in, and Hide keyboard puts the keyboard away.
+    func testTheKeysOverTheKeyboardMarkTheText() {
+        let app = openNewDocument()
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("short")
+        let italic = app.buttons["Italic"]
+        XCTAssertTrue(italic.waitForExistence(timeout: 5), "the keys sit over the keyboard")
+        italic.tap()
+        XCTAssertEqual(editor.value as? String, "*short*")
+        app.buttons["Quote"].tap()
+        XCTAssertEqual(editor.value as? String, "> *short*")
+        keep(app, "keys-over-the-keyboard")
+        app.buttons["Hide keyboard"].tap()
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2), "the keyboard goes away")
+    }
+
+    /// IPHONE-09.1 and 09.2: half folded and held upright, twelve keys with
+    /// labels sit on the base and work with the keyboard down.
+    func testTheLaptopDeckWorksWithTheKeyboardDown() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only a phone that folds has the laptop posture")
+        }
+        let app = openNewDocument()
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("short")
+        app.buttons["Hide keyboard"].tap()
+        hinge.angle = .pi / 2
+        addTeardownBlock {
+            hinge.angle = 0
+            XCUIDevice.shared.orientation = .portrait
+        }
+        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(2)
+            let frame = app.windows.firstMatch.frame
+            if frame.height > frame.width { break }
+        }
+        let tasks = app.buttons["Tasks"]
+        XCTAssertTrue(tasks.waitForExistence(timeout: 5), "the deck shows on the base")
+        XCTAssertGreaterThan(tasks.frame.minY, app.windows.firstMatch.frame.midY, "below the fold")
+        app.buttons["Bold"].tap()
+        XCTAssertEqual(editor.value as? String, "**short**")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "the keyboard stays down")
+        keep(app, "laptop-deck")
+    }
+
+    /// IPHONE-06.3: a new document is "Not saved yet" until the editor
+    /// writes it.
+    func testTheCountsLineTellsTheSaveStatus() {
+        let app = openNewDocument()
+        XCTAssertTrue(app.staticTexts["Not saved yet"].waitForExistence(timeout: 5))
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("# Saved soon")
+        app.buttons["Hide keyboard"].tap()
+        let saved = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Saved · '")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 45), "the document saves on its own and says when")
+    }
+
     private func rename(_ app: XCUIApplication, from old: String, to new: String) {
         let title = app.buttons[old].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 10), "the title shows \(old)")
