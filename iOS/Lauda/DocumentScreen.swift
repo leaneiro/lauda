@@ -65,11 +65,15 @@ struct DocumentScreen: View {
                 StatusLine(counts: counts, margin: editorMargin)
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            keyboardIsUp = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardIsUp = false
+        // The keyboard is in the screen's safe area, measured outside the
+        // counts' own inset so their coming and going doesn't move it. The
+        // keyboard's notifications did: on the folded iPhone Duo, hiding the
+        // counts made the system announce the keyboard again, and the two
+        // took turns without end.
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.safeAreaInsets.bottom > 100
+        } action: { isUp in
+            keyboardIsUp = isUp
         }
         .task(id: file.text) {
             await counts.update(for: file.text)
