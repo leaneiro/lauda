@@ -19,11 +19,6 @@ struct EditorView: UIViewRepresentable {
     /// its base (IPHONE-08, IPHONE-09).
     let keys: EditorKeys
     let showsKeyRow: Bool
-    /// Off on the laptop's base, where the keyboard's row of suggestions
-    /// would take room the keys need. Turning off the corrections alone
-    /// leaves that row up, empty: the spelling and the inline predictions
-    /// keep it.
-    let suggestsWords: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -55,7 +50,6 @@ struct EditorView: UIViewRepresentable {
         coordinator.keys = keys
         keys.textView = textView
         textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-        setSuggestions(of: textView)
         coordinator.highlighter.baseFont = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .monospacedSystemFont(ofSize: 15, weight: .regular))
         coordinator.show(text)
@@ -67,9 +61,8 @@ struct EditorView: UIViewRepresentable {
         coordinator.text = $text
         coordinator.isShown = isShown
         textView.isEditable = canWrite
-        if showsKeyRow != (textView.inputAccessoryView != nil) || suggestsWords != (textView.autocorrectionType != .no) {
+        if showsKeyRow != (textView.inputAccessoryView != nil) {
             textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-            setSuggestions(of: textView)
             textView.reloadInputViews()
         }
         if textView.textContainerInset != Self.insets(sideMargin) {
@@ -81,12 +74,6 @@ struct EditorView: UIViewRepresentable {
         if !isShown, textView.isFirstResponder {
             textView.resignFirstResponder()
         }
-    }
-
-    private func setSuggestions(of textView: UITextView) {
-        textView.autocorrectionType = suggestsWords ? .default : .no
-        textView.spellCheckingType = suggestsWords ? .default : .no
-        textView.inlinePredictionType = suggestsWords ? .default : .no
     }
 
     private static func insets(_ side: CGFloat) -> UIEdgeInsets {

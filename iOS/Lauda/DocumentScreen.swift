@@ -129,7 +129,7 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, suggestsWords: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
@@ -155,27 +155,28 @@ struct DocumentScreen: View {
     /// The laptop: the bar, the panes and the counts on the standing half,
     /// and the keys on the base just below the fold (IPHONE-09.1).
     private func laptop(width: CGFloat, fold: ClosedRange<CGFloat>) -> some View {
-        VStack(spacing: 0) {
+        let keysAboveTheFold = keyboardIsUp ? KeyRow.height : 0
+        return VStack(spacing: 0) {
             // Pinned to the left: the panes lay themselves out from there,
             // and a stack would center them.
             panes(width: width, foldX: nil)
-                .frame(width: width, height: max(fold.lowerBound - 34, 0), alignment: .topLeading)
+                .frame(width: width, height: max(fold.lowerBound - StatusLine.height - keysAboveTheFold, 0), alignment: .topLeading)
                 .clipped()
             StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
-            Color.clear
-                .frame(height: fold.upperBound - fold.lowerBound)
-            // The screen's keyboard takes nearly all of the base on the
-            // iPhone Duo's simulator (about 400 points without suggestions,
-            // where the handoff assumed 346): while it is up, the row of
-            // keys stands on it, and the deck comes back when it goes down.
-            // The row is ours and not the keyboard's accessory, which the
-            // system lifts over the fold, onto the counts. The system also
-            // reports the keyboard from the fold down, whatever its height,
-            // so the row takes the room right under the fold.
+            // The screen's keyboard, with its row of suggestions as in every
+            // other posture, takes nearly all of the base on the iPhone Duo's
+            // simulator (445 of its 455 points, where the handoff assumed
+            // 346): while it is up, the row of keys stands at the foot of
+            // the standing half, right above the fold, and the deck comes
+            // back on the base when it goes down. The row is ours and not
+            // the keyboard's accessory, so it keeps under the counts.
             if keyboardIsUp {
                 KeyRow(keys: keys)
                     .frame(height: KeyRow.height)
-            } else {
+            }
+            Color.clear
+                .frame(height: fold.upperBound - fold.lowerBound)
+            if !keyboardIsUp {
                 KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
             }
             Spacer(minLength: 0)
@@ -285,9 +286,11 @@ private struct StatusLine: View {
         .foregroundStyle(Palette.muted.color)
         .lineLimit(1)
         .padding(.horizontal, margin)
-        .frame(height: 34)
+        .frame(height: Self.height)
         .background(Palette.bg.color)
     }
+
+    static let height: CGFloat = 34
 }
 
 /// Why the text can't be changed: Lauda isn't sure how the file was
