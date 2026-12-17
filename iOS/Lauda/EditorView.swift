@@ -13,12 +13,14 @@ struct EditorView: UIViewRepresentable {
     let jump: OutlineJump?
     /// From the screen's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
-    /// The Markdown keys, over the keyboard unless the laptop's deck has
-    /// them (IPHONE-08, IPHONE-09).
+    /// The Markdown keys, over the keyboard unless the laptop has them on
+    /// its base (IPHONE-08, IPHONE-09).
     let keys: EditorKeys
     let showsKeyRow: Bool
     /// Off on the laptop's base, where the keyboard's row of suggestions
-    /// would take room the keys need.
+    /// would take room the keys need. Turning off the corrections alone
+    /// leaves that row up, empty: the spelling and the inline predictions
+    /// keep it.
     let suggestsWords: Bool
 
     func makeCoordinator() -> Coordinator {
@@ -48,7 +50,7 @@ struct EditorView: UIViewRepresentable {
         coordinator.keys = keys
         keys.textView = textView
         textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-        textView.autocorrectionType = suggestsWords ? .default : .no
+        setSuggestions(of: textView)
         coordinator.highlighter.baseFont = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .monospacedSystemFont(ofSize: 15, weight: .regular))
         coordinator.show(text)
@@ -59,10 +61,9 @@ struct EditorView: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.text = $text
         textView.isEditable = canWrite
-        let suggestions: UITextAutocorrectionType = suggestsWords ? .default : .no
-        if showsKeyRow != (textView.inputAccessoryView != nil) || textView.autocorrectionType != suggestions {
+        if showsKeyRow != (textView.inputAccessoryView != nil) || suggestsWords != (textView.autocorrectionType != .no) {
             textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-            textView.autocorrectionType = suggestions
+            setSuggestions(of: textView)
             textView.reloadInputViews()
         }
         if textView.textContainerInset != Self.insets(sideMargin) {
@@ -78,6 +79,12 @@ struct EditorView: UIViewRepresentable {
             coordinator.lastJump = jump
             coordinator.scroll(toLine: jump.line)
         }
+    }
+
+    private func setSuggestions(of textView: UITextView) {
+        textView.autocorrectionType = suggestsWords ? .default : .no
+        textView.spellCheckingType = suggestsWords ? .default : .no
+        textView.inlinePredictionType = suggestsWords ? .default : .no
     }
 
     private static func insets(_ side: CGFloat) -> UIEdgeInsets {
