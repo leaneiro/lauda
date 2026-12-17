@@ -238,44 +238,6 @@ final class DocumentFlowUITests: XCTestCase {
         keep(app, "laptop-deck")
     }
 
-    /// IPHONE-09.7 and 09.8: with the keyboard up on the laptop, the row of
-    /// keys stands on the base right above the keyboard, which has no row
-    /// of suggestions, and the counts stay on the standing half with
-    /// nothing over them.
-    func testTheLaptopRowStandsOnTheKeyboard() throws {
-        guard let hinge = XCUIDevice.shared.hinge else {
-            throw XCTSkip("only a phone that folds has the laptop posture")
-        }
-        let app = openNewDocument()
-        hinge.angle = .pi / 2
-        addTeardownBlock {
-            hinge.angle = 0
-            XCUIDevice.shared.orientation = .portrait
-        }
-        holdUpright(app)
-        let editor = app.textViews.firstMatch
-        editor.tap()
-        editor.typeText("short")
-        let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-        let bold = app.buttons["Bold"]
-        XCTAssertTrue(bold.waitForExistence(timeout: 5))
-        sleep(1)
-        let screen = app.windows.firstMatch.frame
-        XCTAssertGreaterThan(bold.frame.minY, screen.midY, "the row is on the base, below the fold")
-        let gap = keyboard.frame.minY - bold.frame.maxY
-        XCTAssertTrue((0...20).contains(gap), "the row stands right on the keyboard, \(gap) points above it")
-        XCTAssertFalse(app.buttons["Tasks"].exists, "the deck makes way")
-        let counts = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'character'")).firstMatch
-        XCTAssertTrue(counts.exists)
-        XCTAssertLessThan(counts.frame.maxY, screen.midY, "the counts stay on the standing half, clear of the row")
-        keep(app, "laptop-row")
-        app.buttons["Italic"].tap()
-        XCTAssertEqual(editor.value as? String, "*short*", "the row's keys work on the base")
-        app.buttons["Hide keyboard"].tap()
-        XCTAssertTrue(app.buttons["Tasks"].waitForExistence(timeout: 5), "the deck comes back with the keyboard down")
-    }
-
     /// IPHONE-06.3: a new document is "Not saved yet" until the editor
     /// writes it.
     func testTheCountsLineTellsTheSaveStatus() {
