@@ -10,7 +10,9 @@ struct EditorView: UIViewRepresentable {
     /// False while the preview takes the whole screen: the editor gives the
     /// keyboard back.
     let isShown: Bool
-    let jump: OutlineJump?
+    /// The scroll position shared with the preview, which the outline's
+    /// jumps go through.
+    let link: ScrollLink
     /// From the screen's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
     /// The Markdown keys, over the keyboard unless the laptop has them on
@@ -30,6 +32,10 @@ struct EditorView: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         // TextKit 1, as on the Mac (CONTRIBUTING.md, "The editor uses TextKit 1 on purpose").
         let textView = UITextView(usingTextLayoutManager: false)
+        // Laid out from the top, as on the Mac: with the layout left to be
+        // done where it is needed, the content's height is an estimate, and
+        // a line or the end can't be scrolled to exactly.
+        textView.layoutManager.allowsNonContiguousLayout = false
         textView.delegate = context.coordinator
         // The page's background, so switching to the preview keeps it, as
         // the Mac's two panes share one.
@@ -47,7 +53,9 @@ struct EditorView: UIViewRepresentable {
 
         let coordinator = context.coordinator
         coordinator.textView = textView
+        coordinator.lines.textView = textView
         coordinator.keys = keys
+        link.moveEditor = { [weak coordinator] sync in coordinator?.follow(sync) }
         keys.textView = textView
         textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
         setSuggestions(of: textView)
@@ -75,10 +83,6 @@ struct EditorView: UIViewRepresentable {
         if !isShown, textView.isFirstResponder {
             textView.resignFirstResponder()
         }
-        if let jump, jump != coordinator.lastJump {
-            coordinator.lastJump = jump
-            coordinator.scroll(toLine: jump.line)
-        }
     }
 
     private func setSuggestions(of textView: UITextView) {
@@ -96,7 +100,7 @@ struct EditorView: UIViewRepresentable {
         weak var textView: UITextView?
         weak var keys: EditorKeys?
         let highlighter = MarkdownHighlighter()
-        var lastJump: OutlineJump?
+        let lines = SourceLineLayout()
 
         /// What the last keystroke replaced, so the restyle covers it.
         private var lastEditedRange: NSRange?
@@ -112,6 +116,7 @@ struct EditorView: UIViewRepresentable {
         func show(_ newText: String) {
             guard let textView else { return }
             textView.text = newText
+            lines.invalidate()
             let fences = MarkdownSyntax.fencedBlockRanges(in: newText as NSString)
             lastFenceCount = fences.count
             highlighter.highlight(textView.textStorage, fenceRanges: fences)
@@ -130,6 +135,7 @@ struct EditorView: UIViewRepresentable {
 
         func textViewDidChange(_ textView: UITextView) {
             highlightAfterEdit(in: textView)
+            lines.invalidate()
             keys?.refreshUndo()
             text.wrappedValue = textView.text
         }
@@ -166,19 +172,19 @@ struct EditorView: UIViewRepresentable {
             highlighter.highlight(storage, in: region, fenceRanges: fences)
         }
 
-        /// Puts `line` at the top of the editor, with the caret at its start.
-        func scroll(toLine line: Int) {
+        /// Goes where the shared position says. A jump, as from the outline,
+        /// also puts the caret at the start of its line (IPHONE-05.3), and
+        /// takes no animation, to land with the preview.
+        func follow(_ sync: ScrollSync) {
             guard let textView else { return }
-            let starts = SourceLines.starts(in: textView.text)
-            let offset = starts[min(max(line, 0), starts.count - 1)]
-            textView.selectedRange = NSRange(location: offset, length: 0)
-            let layout = textView.layoutManager
-            let glyph = layout.glyphIndexForCharacter(at: offset)
-            layout.ensureLayout(forGlyphRange: NSRange(location: 0, length: glyph + 1))
-            let lineTop = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY
-            let maxOffset = max(textView.contentSize.height - textView.bounds.height + textView.adjustedContentInset.bottom, 0)
-            let target = min(lineTop + textView.textContainerInset.top - 8, maxOffset)
-            textView.setContentOffset(CGPoint(x: 0, y: max(target, 0) - textView.adjustedContentInset.top), animated: true)
+            if sync.source == .navigation, let line = sync.line {
+                let starts = lines.lineStarts()
+                textView.selectedRange = NSRange(location: starts[min(max(Int(line), 0), starts.count - 1)], length: 0)
+            }
+            guard let target = lines.targetOffset(for: sync) else { return }
+            let y = target.rounded() - textView.adjustedContentInset.top
+            guard abs(y - textView.contentOffset.y) > 0.5 else { return }
+            textView.setContentOffset(CGPoint(x: textView.contentOffset.x, y: y), animated: false)
         }
     }
 }
