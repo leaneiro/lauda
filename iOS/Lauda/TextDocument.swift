@@ -115,12 +115,14 @@ final class DocumentSession {
     nonisolated private static func move(_ from: URL, to target: URL) -> Bool {
         var moved = false
         var coordinationError: NSError?
-        NSFileCoordinator(filePresenter: nil).coordinate(
+        // The move is announced by the coordinator that is coordinating it:
+        // any other one throws.
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        coordinator.coordinate(
             writingItemAt: from, options: .forMoving,
             writingItemAt: target, options: .forReplacing,
             error: &coordinationError
         ) { source, destination in
-            let coordinator = NSFileCoordinator(filePresenter: nil)
             coordinator.item(at: source, willMoveTo: destination)
             moved = (try? FileManager.default.moveItem(at: source, to: destination)) != nil
             if moved { coordinator.item(at: source, didMoveTo: destination) }
