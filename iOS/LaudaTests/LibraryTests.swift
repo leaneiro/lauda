@@ -61,9 +61,9 @@ struct LibraryTests {
 
     /// LIBRARY-04.1: the first free number, counted on the list's names.
     @Test func aNewDocumentTakesTheFirstFreeUntitledName() throws {
-        #expect(Library.untitledName(taken: []) == "Untitled")
-        #expect(Library.untitledName(taken: ["Untitled", "Untitled 2"]) == "Untitled 3")
-        #expect(Library.untitledName(taken: ["Untitled", "Untitled 3"]) == "Untitled 2")
+        #expect(Library.freeName("Untitled", taken: []) == "Untitled")
+        #expect(Library.freeName("Untitled", taken: ["Untitled", "Untitled 2"]) == "Untitled 3")
+        #expect(Library.freeName("Untitled", taken: ["Untitled", "Untitled 3"]) == "Untitled 2")
 
         let library = Library(folder: folder)
         try write("", named: "Untitled.md", minutesAgo: 5)

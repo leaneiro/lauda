@@ -111,17 +111,17 @@ final class Library {
     /// (LIBRARY-04.1).
     func createDocument() throws -> URL {
         reload()
-        let name = Self.untitledName(taken: Set(entries.map(\.name)))
+        let base = String(localized: "Untitled", comment: "The name of a new document, before the writer gives it one.")
+        let name = Self.freeName(base, taken: Set(entries.map(\.name)))
         let url = folder.appending(path: name).appendingPathExtension("md")
         try Data().write(to: url, options: .withoutOverwriting)
         reload()
         return url
     }
 
-    /// "Untitled", or the first "Untitled <n>" from 2 up that no document
-    /// in the list has.
-    static func untitledName(taken: Set<String>) -> String {
-        let base = String(localized: "Untitled", comment: "The name of a new document, before the writer gives it one.")
+    /// `base` ("Untitled", "notes copy"), or the first "<base> <n>" from 2
+    /// up that no document in the list has.
+    static func freeName(_ base: String, taken: Set<String>) -> String {
         guard taken.contains(base) else { return base }
         var number = 2
         while taken.contains("\(base) \(number)") {
