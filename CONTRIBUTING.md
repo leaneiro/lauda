@@ -434,7 +434,9 @@ anyone. Keep these protections in place:
   `callAsyncJavaScript(…, in: PreviewWebView.contentWorld)`, never `.page`.
 - `HTMLRenderer` only keeps links that are relative or use `http`, `https`
   or `mailto` (`ExternalLinks`).
-- `DocumentSchemeHandler` serves only image files inside the document's
-  folder, with symlinks resolved.
+- The preview loads only image files inside the document's folder, with
+  symlinks resolved. The core decides it (`DocumentImages`), and the Mac's
+  `DocumentSchemeHandler` and the iPhone's `DocumentImageHandler` serve
+  nothing else.
 
 If a change needs to loosen any of these, please open an issue first.

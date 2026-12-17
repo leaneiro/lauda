@@ -18,6 +18,8 @@ struct OutlineJump: Equatable {
 
 struct DocumentScreen: View {
     @Binding var file: MarkdownFile
+    /// Where the file is, for the images it names by a relative path.
+    let folder: URL?
     /// Shown at the right of the counts (IPHONE-06.3).
     var saveStatus: SaveStatus = .saved(date: nil)
     /// False when the system opens the file for reading only.
@@ -135,7 +137,7 @@ struct DocumentScreen: View {
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
-            PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump, sideMargin: hasRoomForTwo ? 26 : 22)
+            PreviewView(markdown: file.text, isShown: mode != .editor, jump: jump, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder)
                 .background(Palette.bg.color)
                 .frame(width: mode == .split ? width - dividerX : width)
                 .offset(x: mode == .split ? dividerX : 0)

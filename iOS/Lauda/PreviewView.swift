@@ -13,6 +13,9 @@ struct PreviewView: UIViewRepresentable {
     let jump: OutlineJump?
     /// From the pane's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
+    /// The document's folder, where its images are read from by their
+    /// relative path (IPHONE-04).
+    let folder: URL?
     /// Set where the page is only a look at the document, as in the list's
     /// preview: a tap anywhere, a link too, calls it instead of following
     /// the link (LIBRARY-03.3). Dragging still scrolls.
@@ -72,6 +75,7 @@ struct PreviewView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.dataDetectorTypes = []
+        configuration.setURLSchemeHandler(context.coordinator.images, forURLScheme: PreviewTemplate.documentScheme)
         let controller = configuration.userContentController
         for source in [PreviewTemplate.script, Self.phoneStyle] {
             controller.addUserScript(WKUserScript(
@@ -106,6 +110,7 @@ struct PreviewView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         coordinator.onTap = onTap
+        coordinator.images.folder = folder
         coordinator.setSideMargin(sideMargin)
         guard isShown else { return }
         coordinator.setMarkdown(markdown)
@@ -124,6 +129,7 @@ struct PreviewView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
         var onTap: (() -> Void)?
+        let images = DocumentImageHandler()
 
         @objc func tapped() {
             onTap?()

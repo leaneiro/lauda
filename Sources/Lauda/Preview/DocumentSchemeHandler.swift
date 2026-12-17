@@ -13,20 +13,7 @@ final class DocumentSchemeHandler: NSObject, WKURLSchemeHandler {
     var baseDirectory: URL?
 
     static func resolveTarget(for url: URL, baseDirectory: URL) -> URL? {
-        let relativePath = url.path.removingPercentEncoding ?? url.path
-        guard !relativePath.isEmpty else { return nil }
-
-        // Symlinks are resolved on both sides, so a link inside the folder
-        // can't serve a file from outside it.
-        let base = baseDirectory.canonical
-        let target = base.appendingPathComponent(relativePath).canonical
-        guard target.path == base.path || target.path.hasPrefix(base.path + "/") else {
-            return nil  // path traversal (e.g. ../../…) or a symlink pointing out
-        }
-        guard ImageFileTypes.isImage(target) else {
-            return nil
-        }
-        return target
+        DocumentImages.file(for: url, in: baseDirectory)
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
