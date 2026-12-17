@@ -48,8 +48,14 @@ struct PreviewView: UIViewRepresentable {
         @media (prefers-color-scheme: dark) { :root { \(variables(dark: true)) } }
         body { min-height: 100vh; }
         article { padding: 1.5rem var(--side, 22px) 4rem; }
-        h1 { font-size: 26px; }
-        h2 { font-size: 20px; border-bottom-color: var(--rule-strong); }
+        h1 { font-size: 26px; margin: 1.1em 0 0.6em; }
+        article > :first-child { margin-top: 0; }
+        h2 { font-size: 20px; margin: 1.1em 0 0.55em; border-bottom-color: var(--rule-strong); }
+        h3, h4, h5, h6 { margin: 1.1em 0 0.5em; }
+        p { margin: 0.6em 0; }
+        ul, ol { margin: 0.6em 0; }
+        blockquote { margin: 0.8em 0; padding: 0.1em 1em; }
+        pre { margin: 0.8em 0; }
         @media (max-width: 335px) { h1 { font-size: 24px; } h2 { font-size: 19px; } }
         a { text-decoration: underline; }
         code { font-size: 14px; border-radius: 6px; }
