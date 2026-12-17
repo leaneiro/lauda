@@ -7,6 +7,18 @@ import Observation
 /// came in, and a file Lauda isn't sure of is never written (IPHONE-01).
 final class TextDocument: UIDocument {
     private(set) var file = MarkdownFile()
+    /// Told the text each save wrote, once it is on disk.
+    var saved: ((String) -> Void)?
+
+    override func save(to url: URL, for saveOperation: UIDocument.SaveOperation, completionHandler: ((Bool) -> Void)? = nil) {
+        let text = file.text
+        super.save(to: url, for: saveOperation) { [weak self] success in
+            if success {
+                DispatchQueue.main.async { self?.saved?(text) }
+            }
+            completionHandler?(success)
+        }
+    }
 
     override func contents(forType typeName: String) throws -> Any {
         try file.data()
@@ -37,6 +49,17 @@ final class DocumentSession {
     /// Where the file is, also after a rename.
     private(set) var url: URL
     private(set) var state = State.opening
+    /// The text the file holds: as opened, then as last saved, and when
+    /// that save happened (IPHONE-06.3).
+    private var savedText: String?
+    private var saveDate: Date?
+    /// Made by New Document and not written by the editor yet.
+    private var isNew: Bool
+
+    var saveStatus: SaveStatus {
+        if isNew && saveDate == nil { return .notSavedYet }
+        return file.text == savedText ? .saved(date: saveDate) : .editing
+    }
 
     /// The file's name without its extension, as the title shows it.
     var name: String { url.deletingPathExtension().lastPathComponent }
@@ -50,9 +73,14 @@ final class DocumentSession {
     private var isScoped = false
     private var isClosed = false
 
-    init(url: URL) {
+    init(url: URL, isNew: Bool = false) {
         self.url = url
+        self.isNew = isNew
         document = TextDocument(fileURL: url)
+        document.saved = { [weak self] text in
+            self?.savedText = text
+            self?.saveDate = .now
+        }
     }
 
     func open() async {
@@ -62,6 +90,7 @@ final class DocumentSession {
             return
         }
         file = document.file
+        savedText = file.text
         state = .open
     }
 

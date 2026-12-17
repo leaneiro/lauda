@@ -18,6 +18,8 @@ struct OutlineJump: Equatable {
 
 struct DocumentScreen: View {
     @Binding var file: MarkdownFile
+    /// Shown at the right of the counts (IPHONE-06.3).
+    var saveStatus: SaveStatus = .saved(date: nil)
     /// False when the system opens the file for reading only.
     let systemAllowsEditing: Bool
 
@@ -77,7 +79,7 @@ struct DocumentScreen: View {
         // aside while it is up.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLaptop && (hasRoomForTwo || !keyboardIsUp) {
-                StatusLine(counts: counts, margin: editorMargin)
+                StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
             }
         }
         // The keyboard is in the screen's safe area, measured outside the
@@ -157,7 +159,7 @@ struct DocumentScreen: View {
             panes(width: width, foldX: nil)
                 .frame(height: max(fold.lowerBound - 34, 0))
                 .clipped()
-            StatusLine(counts: counts, margin: editorMargin)
+            StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
             Color.clear
                 .frame(height: fold.upperBound - fold.lowerBound)
             KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
@@ -221,6 +223,7 @@ struct DocumentScreen: View {
 /// straight on the page with no bar of its own.
 private struct StatusLine: View {
     let counts: WordCountModel
+    let saveStatus: SaveStatus
     let margin: CGFloat
 
     var body: some View {
@@ -235,6 +238,7 @@ private struct StatusLine: View {
                 Text(reading)
             }
             Spacer(minLength: 0)
+            Text(saveStatus.label)
         }
         .font(.system(size: 12.5))
         .monospacedDigit()

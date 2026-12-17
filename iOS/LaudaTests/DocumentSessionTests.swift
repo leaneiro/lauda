@@ -112,6 +112,31 @@ struct DocumentSessionTests {
         #expect(MarkdownFile(data: try Data(contentsOf: copy)).canWrite)
     }
 
+    /// IPHONE-06.3: "Saved" as opened, "Editing…" after a change, "Saved ·
+    /// <time>" once written, and "Not saved yet" for a new document until
+    /// the editor writes it.
+    @Test func theSaveStatusFollowsTheText() async throws {
+        let url = try write(Data("# Notes\n".utf8), named: "notes.md")
+        let session = DocumentSession(url: url)
+        await session.open()
+        #expect(session.saveStatus == .saved(date: nil))
+
+        session.file.text = "# Notes x\n"
+        #expect(session.saveStatus == .editing)
+        await session.save()
+        guard case .saved(let date?) = session.saveStatus else {
+            Issue.record("saved with its time, got \(session.saveStatus)")
+            return
+        }
+        #expect(abs(date.timeIntervalSinceNow) < 60)
+        await session.close()
+
+        let fresh = DocumentSession(url: try write(Data(), named: "Untitled.md"), isNew: true)
+        await fresh.open()
+        #expect(fresh.saveStatus == .notSavedYet)
+        await fresh.close()
+    }
+
     private struct Snapshot: Equatable {
         let bytes: Data
         let modified: Date?

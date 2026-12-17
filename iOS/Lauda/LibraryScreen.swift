@@ -15,6 +15,9 @@ struct LibraryRoot: View {
     @State private var selection: String?
     @State private var topRow: String?
     @State private var isBrowsing = false
+    /// Documents New Document made in this run, "Not saved yet" until the
+    /// editor writes them (IPHONE-06.3).
+    @State private var newDocuments: Set<String> = []
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -28,7 +31,7 @@ struct LibraryRoot: View {
                 browse: { isBrowsing = true }
             )
             .navigationDestination(for: URL.self) { url in
-                DocumentHost(url: url, library: library, replace: replaceOpenDocument) { final in
+                DocumentHost(url: url, isNew: newDocuments.contains(url.path), library: library, replace: replaceOpenDocument) { final in
                     documentClosed(opened: url, endedAt: final)
                 }
             }
@@ -72,6 +75,7 @@ struct LibraryRoot: View {
 
     private func create() {
         guard let url = try? library.createDocument() else { return }
+        newDocuments.insert(url.path)
         open(url)
     }
 }
@@ -413,6 +417,7 @@ struct GlassCircleButton: View {
 /// name and opens the document's menu (IPHONE-07).
 struct DocumentHost: View {
     let url: URL
+    let isNew: Bool
     let library: Library
     /// Opens another file in this one's place: its duplicate.
     let replace: (URL) -> Void
@@ -433,7 +438,7 @@ struct DocumentHost: View {
     var body: some View {
         Group {
             if let session, session.state == .open {
-                DocumentScreen(file: Bindable(session).file, systemAllowsEditing: true)
+                DocumentScreen(file: Bindable(session).file, saveStatus: session.saveStatus, systemAllowsEditing: true)
             } else if session?.state == .failed {
                 ContentUnavailableView("Lauda couldn't open this file", systemImage: "exclamationmark.triangle")
             } else {
@@ -460,7 +465,7 @@ struct DocumentHost: View {
         }
         .task {
             guard session == nil else { return }
-            let opened = DocumentSession(url: url)
+            let opened = DocumentSession(url: url, isNew: isNew)
             session = opened
             await opened.open()
         }
