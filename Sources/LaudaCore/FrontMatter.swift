@@ -2,15 +2,16 @@ import Foundation
 
 /// YAML front matter: the metadata block between `---` lines that opens a
 /// file for Jekyll, Hugo or Pandoc. It is never part of the published page,
-/// so the preview, the export, the outline and the word count read the
-/// document without it, while the editor shows and saves it as it is.
-enum FrontMatter {
+/// so the preview, the export, the outline, the word count and the iPhone's
+/// document list read the document without it, while the editor shows and
+/// saves it as it is.
+public enum FrontMatter {
     private static let lineBreaks: Set<Character> = ["\n", "\r\n", "\r"]
 
     /// The text with the front matter's lines emptied. Their breaks stay, so
     /// every line after the block keeps the number scroll sync and the
     /// outline know it by.
-    static func hidden(in text: String) -> String {
+    public static func hidden(in text: String) -> String {
         guard let end = end(in: text) else { return text }
         return text[..<end].filter(lineBreaks.contains) + text[end...]
     }
