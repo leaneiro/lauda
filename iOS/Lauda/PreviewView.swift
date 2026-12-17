@@ -22,6 +22,9 @@ struct PreviewView: UIViewRepresentable {
     /// preview: a tap anywhere, a link too, calls it instead of following
     /// the link (LIBRARY-03.3). Dragging still scrolls.
     var onTap: (() -> Void)? = nil
+    /// Told whether the page has more than fits in the pane, which is when
+    /// the chain between the panes has something to part (IPHONE-10).
+    var onScrollable: ((Bool) -> Void)? = nil
 
     /// Where the preview script runs, apart from the document's raw HTML,
     /// as on the Mac.
@@ -111,6 +114,7 @@ struct PreviewView: UIViewRepresentable {
             // starts where the panes were.
             context.coordinator.follow(link.position)
             link.movePreview = { [weak coordinator = context.coordinator] sync in coordinator?.follow(sync) }
+            link.previewPosition = { [weak coordinator = context.coordinator] in coordinator?.position }
         }
         webView.loadHTMLString(PreviewTemplate.html, baseURL: URL(string: "\(PreviewTemplate.documentScheme):///"))
         return webView
@@ -119,6 +123,7 @@ struct PreviewView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         coordinator.onTap = onTap
+        coordinator.onScrollable = onScrollable
         coordinator.images.folder = folder
         coordinator.setSideMargin(sideMargin)
         coordinator.isShown = isShown
@@ -135,6 +140,7 @@ struct PreviewView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
         var onTap: (() -> Void)?
+        var onScrollable: ((Bool) -> Void)?
         weak var link: ScrollLink?
         /// A hidden page never leads the editor.
         var isShown = true
@@ -204,6 +210,16 @@ struct PreviewView: UIViewRepresentable {
             }
         }
 
+        /// Where the page is, as the shared position would say it: where the
+        /// reader scrolled it, or the last position it was given. Nil before
+        /// the page is up.
+        var position: ScrollSync? {
+            guard isReady else { return nil }
+            var here = lastScroll
+            here.source = .preview
+            return here
+        }
+
         /// Goes where the shared position says, or, before the page is up,
         /// as soon as its text is in.
         func follow(_ sync: ScrollSync) {
@@ -228,6 +244,10 @@ struct PreviewView: UIViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "previewScrollable", let scrollable = message.body as? Bool {
+                onScrollable?(scrollable)
+                return
+            }
             guard message.name == "previewScrolled", let sync = ScrollSync(previewMessage: message.body) else { return }
             lastScroll = sync
             if isShown {

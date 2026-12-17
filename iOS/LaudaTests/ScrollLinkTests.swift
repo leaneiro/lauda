@@ -27,7 +27,7 @@ struct ScrollLinkTests {
     @Test(arguments: [true, false])
     func aJumpTakesBothPanes(sideBySide: Bool) {
         let (link, moves) = makeLink()
-        link.setOn(sideBySide)
+        link.showPanes(editor: true, preview: sideBySide)
         moves.preview.removeAll()
         let jump = ScrollSync.navigation(toLine: 66, lineCount: 120)
         link.jump(jump)
@@ -51,7 +51,7 @@ struct ScrollLinkTests {
     /// IPHONE-10.1.
     @Test func sideBySideThePreviewFollowsTheEditor() {
         let (link, moves) = makeLink()
-        link.setOn(true)
+        link.showPanes(editor: true, preview: true)
         moves.preview.removeAll()
         let scrolled = position(line: 66, from: .editor)
         link.publish(scrolled)
@@ -62,7 +62,7 @@ struct ScrollLinkTests {
     /// IPHONE-10.2.
     @Test func sideBySideTheEditorFollowsThePreview() {
         let (link, moves) = makeLink()
-        link.setOn(true)
+        link.showPanes(editor: true, preview: true)
         moves.preview.removeAll()
         let scrolled = position(line: 14, from: .preview)
         link.publish(scrolled)
@@ -72,7 +72,7 @@ struct ScrollLinkTests {
 
     @Test func aPositionThatDidntMoveIsNotPassedOn() {
         let (link, moves) = makeLink()
-        link.setOn(true)
+        link.showPanes(editor: true, preview: true)
         link.publish(position(line: 14, from: .preview))
         link.publish(position(line: 14.001, from: .preview))
         #expect(moves.editor.count == 1)
@@ -81,30 +81,145 @@ struct ScrollLinkTests {
     /// IPHONE-10.4: coming side by side, the pane that was on screen leads.
     @Test func comingSideBySideThePreviewGoesToTheEditorsBlock() {
         let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: false)
         let scrolled = position(line: 66, from: .editor)
         link.publish(scrolled)
-        link.setOn(true)
+        link.showPanes(editor: true, preview: true)
         #expect(moves.preview == [scrolled])
         #expect(moves.editor.isEmpty)
     }
 
     @Test func comingSideBySideTheEditorGoesToThePreviewsBlock() {
         let (link, moves) = makeLink()
+        link.showPanes(editor: false, preview: true)
         let scrolled = position(line: 14, from: .preview)
         link.publish(scrolled)
-        link.setOn(true)
+        link.showPanes(editor: true, preview: true)
         #expect(moves.editor == [scrolled])
         #expect(moves.preview.isEmpty)
     }
 
     @Test func partingOrStayingTogetherMovesNothing() {
         let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: false)
         link.publish(position(line: 66, from: .editor))
-        link.setOn(true)
-        link.setOn(true)
-        link.setOn(false)
+        link.showPanes(editor: true, preview: true)
+        link.showPanes(editor: true, preview: true)
+        link.showPanes(editor: true, preview: false)
         #expect(moves.preview.count == 1)
         #expect(moves.editor.isEmpty)
         #expect(!link.isOn)
+    }
+
+    /// IPHONE-10.9: a document opens with the panes joined.
+    @Test func thePanesStartJoined() {
+        #expect(ScrollLink().isLinked)
+    }
+
+    /// IPHONE-10.7: parted by the chain, side by side, each pane scrolls on
+    /// its own.
+    @Test func partedNeitherPaneFollows() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: true)
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.publish(position(line: 14, from: .preview))
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+        #expect(!link.isLinked)
+    }
+
+    /// IPHONE-10.8: joined again, the editor comes to where the preview is,
+    /// and the preview stays.
+    @Test func joinedAgainTheEditorComesToThePreview() {
+        let (link, moves) = makeLink()
+        let page = position(line: 14, from: .preview)
+        link.previewPosition = { page }
+        link.showPanes(editor: true, preview: true)
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.setLinked(true)
+        #expect(moves.editor == [page])
+        #expect(moves.preview.isEmpty)
+        #expect(link.position == page)
+    }
+
+    /// The chain is only between panes side by side: joined again with one
+    /// pane, nothing moves.
+    @Test func joinedAgainWithOnePaneNothingMoves() {
+        let (link, moves) = makeLink()
+        let page = position(line: 14, from: .preview)
+        link.previewPosition = { page }
+        link.setLinked(false)
+        link.setLinked(true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// IPHONE-10.4 only while joined: parted, coming side by side moves
+    /// neither pane.
+    @Test func partedComingSideBySideMovesNothing() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: false)
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.showPanes(editor: true, preview: true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// IPHONE-05.3: parted, the outline still takes both panes to the
+    /// heading, and they stay parted.
+    @Test func partedAJumpTakesBothPanes() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: true)
+        link.setLinked(false)
+        let jump = ScrollSync.navigation(toLine: 66, lineCount: 120)
+        link.jump(jump)
+        #expect(moves.editor == [jump])
+        #expect(moves.preview == [jump])
+        #expect(!link.isLinked)
+    }
+
+    /// IPHONE-02.5: from the editor alone to the preview alone, the preview
+    /// comes to the editor's block.
+    @Test func thePreviewAloneComesToTheEditorsBlock() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: false)
+        let scrolled = position(line: 66, from: .editor)
+        link.publish(scrolled)
+        link.showPanes(editor: false, preview: true)
+        #expect(moves.preview == [scrolled])
+        #expect(moves.editor.isEmpty)
+    }
+
+    @Test func theEditorAloneComesToThePreviewsBlock() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: false, preview: true)
+        let scrolled = position(line: 14, from: .preview)
+        link.publish(scrolled)
+        link.showPanes(editor: true, preview: false)
+        #expect(moves.editor == [scrolled])
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// The document's first showing has no pane to follow.
+    @Test func theFirstShowingMovesNothing() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// IPHONE-10.9: parted, the pane that comes on screen stays where it was.
+    @Test func partedThePaneAloneStaysWhereItWas() {
+        let (link, moves) = makeLink()
+        link.showPanes(editor: true, preview: true)
+        link.setLinked(false)
+        link.showPanes(editor: true, preview: false)
+        link.publish(position(line: 66, from: .editor))
+        link.showPanes(editor: false, preview: true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
     }
 }

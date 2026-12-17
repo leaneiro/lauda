@@ -1597,6 +1597,88 @@
         }
       }
     },
+    "Scroll the panes separately": {
+      "comment": "VoiceOver name of the chain between the panes while they scroll together: a tap parts them.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bereiche getrennt scrollen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desplazar los paneles por separado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Faire défiler les volets séparément"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パネルを別々にスクロール"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rolar os painéis separadamente"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "分别滚动两个栏"
+          }
+        }
+      }
+    },
+    "Scroll the panes together": {
+      "comment": "VoiceOver name of the chain between the panes while each scrolls on its own: a tap joins them.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bereiche gemeinsam scrollen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desplazar los paneles juntos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Faire défiler les volets ensemble"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パネルを一緒にスクロール"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rolar os painéis juntos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "一起滚动两个栏"
+          }
+        }
+      }
+    },
     "Share": {
       "comment": "Shares the document's file.",
       "localizations": {

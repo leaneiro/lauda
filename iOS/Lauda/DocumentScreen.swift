@@ -22,6 +22,13 @@ struct DocumentScreen: View {
     @AppStorage("viewMode") private var chosenMode = ViewMode.editor
     @State private var showsOutline = false
     @State private var scrollLink = ScrollLink()
+    /// Whether the panes scroll together, which the chain between them
+    /// flips; a document opens with them joined (IPHONE-10.9).
+    @State private var panesLinked = true
+    /// Whether each pane has more than fits in it: the chain shows only
+    /// while both have (IPHONE-10.5).
+    @State private var editorScrolls = false
+    @State private var previewScrolls = false
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
     @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
@@ -90,11 +97,15 @@ struct DocumentScreen: View {
         .task(id: file.text) {
             await counts.update(for: file.text)
         }
-        // Side by side, the panes scroll together (IPHONE-10).
-        .onChange(of: mode == .split, initial: true) { _, sideBySide in
-            scrollLink.setOn(sideBySide)
+        // The pane that comes on screen goes where the other was, and side
+        // by side the panes scroll together (IPHONE-02.5, IPHONE-10).
+        .onChange(of: mode, initial: true) { _, mode in
+            scrollLink.showPanes(editor: mode != .preview, preview: mode != .editor)
         }
-        .keepsTheBar(hasRoomForTwo)
+        .onChange(of: panesLinked) { _, linked in
+            scrollLink.setLinked(linked)
+        }
+        .keepsTheBarUp()
         .toolbar {
             // Where there is room, the document's own controls sit in the
             // middle of the bar, as the editor style places them, in a glass
@@ -129,12 +140,12 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, suggestsWords: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, onScrollable: { editorScrolls = $0 })
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
-            PreviewView(markdown: file.text, isShown: mode != .editor, link: scrollLink, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder)
+            PreviewView(markdown: file.text, isShown: mode != .editor, link: scrollLink, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder, onScrollable: { previewScrolls = $0 })
                 .background(Palette.bg.color)
                 .frame(width: mode == .split ? width - dividerX : width)
                 .offset(x: mode == .split ? dividerX : 0)
@@ -149,33 +160,39 @@ struct DocumentScreen: View {
                     .frame(width: 1)
                     .offset(x: dividerX)
             }
+            if mode == .split && editorScrolls && previewScrolls {
+                PaneChain(linked: $panesLinked)
+                    .frame(maxHeight: .infinity)
+                    .offset(x: dividerX - GlassCircleButton.diameter / 2)
+            }
         }
     }
 
     /// The laptop: the bar, the panes and the counts on the standing half,
     /// and the keys on the base just below the fold (IPHONE-09.1).
     private func laptop(width: CGFloat, fold: ClosedRange<CGFloat>) -> some View {
-        VStack(spacing: 0) {
+        let keysAboveTheFold = keyboardIsUp ? KeyRow.height : 0
+        return VStack(spacing: 0) {
             // Pinned to the left: the panes lay themselves out from there,
             // and a stack would center them.
             panes(width: width, foldX: nil)
-                .frame(width: width, height: max(fold.lowerBound - 34, 0), alignment: .topLeading)
+                .frame(width: width, height: max(fold.lowerBound - StatusLine.height - keysAboveTheFold, 0), alignment: .topLeading)
                 .clipped()
             StatusLine(counts: counts, saveStatus: saveStatus, margin: editorMargin)
-            Color.clear
-                .frame(height: fold.upperBound - fold.lowerBound)
-            // The screen's keyboard takes nearly all of the base on the
-            // iPhone Duo's simulator (about 400 points without suggestions,
-            // where the handoff assumed 346): while it is up, the row of
-            // keys stands on it, and the deck comes back when it goes down.
-            // The row is ours and not the keyboard's accessory, which the
-            // system lifts over the fold, onto the counts. The system also
-            // reports the keyboard from the fold down, whatever its height,
-            // so the row takes the room right under the fold.
+            // The screen's keyboard, with its row of suggestions as in every
+            // other posture, takes nearly all of the base on the iPhone Duo's
+            // simulator (445 of its 455 points, where the handoff assumed
+            // 346): while it is up, the row of keys stands at the foot of
+            // the standing half, right above the fold, and the deck comes
+            // back on the base when it goes down. The row is ours and not
+            // the keyboard's accessory, so it keeps under the counts.
             if keyboardIsUp {
                 KeyRow(keys: keys)
                     .frame(height: KeyRow.height)
-            } else {
+            }
+            Color.clear
+                .frame(height: fold.upperBound - fold.lowerBound)
+            if !keyboardIsUp {
                 KeyDeck(keys: keys, isEnabled: canWrite && mode != .preview)
             }
             Spacer(minLength: 0)
@@ -243,19 +260,48 @@ struct DocumentScreen: View {
 }
 
 private extension View {
-    /// Keeps the bar up where the screen has room for two panes, so the
-    /// modes stay in reach whatever the text's scroll (IPHONE-02.2). iOS 27
-    /// tucks the bar away as the text scrolls down and brings it back as it
-    /// scrolls up, moving the panes' top edge each time: side by side, every
-    /// scroll the follower made moved the panes, which the leader then took
-    /// for scrolling, and the two went on taking turns (measured on the
-    /// iPhone Duo's simulator).
-    @ViewBuilder func keepsTheBar(_ keeps: Bool) -> some View {
+    /// Keeps the bar up however the text scrolls, with one pane or two, so
+    /// the modes and the outline stay in reach (IPHONE-02). iOS 27 tucks the
+    /// bar away as the text scrolls down and brings it back as it scrolls
+    /// up, moving the panes' top edge each time: side by side, every scroll
+    /// the follower made moved the panes, which the leader then took for
+    /// scrolling, and the two went on taking turns (measured on the iPhone
+    /// Duo's simulator).
+    @ViewBuilder func keepsTheBarUp() -> some View {
         if #available(iOS 27.0, *) {
-            toolbarMinimizationBehavior(keeps ? .never : .automatic, for: .navigationBar)
+            toolbarMinimizationBehavior(.never, for: .navigationBar)
         } else {
             self
         }
+    }
+}
+
+/// The chain in the middle of the line between the panes, as on the Mac's
+/// divider: closed while the panes scroll together, open while each scrolls
+/// on its own (IPHONE-10.5 to IPHONE-10.8). With no pointer to bring it up,
+/// it stays in view while both panes have something to scroll.
+private struct PaneChain: View {
+    @Binding var linked: Bool
+
+    /// How the Mac's toolbar symbols, the chain among them, change state.
+    private static let change = Animation.spring(response: 0.28, dampingFraction: 0.75)
+
+    var body: some View {
+        Button {
+            linked.toggle()
+        } label: {
+            ChainIcon(linked: linked, ink: Palette.ink.color, change: Self.change)
+                .frame(width: GlassCircleButton.diameter, height: GlassCircleButton.diameter)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel(title)
+    }
+
+    /// What a tap does (IPHONE-10.6).
+    private var title: LocalizedStringKey {
+        linked ? "Scroll the panes separately" : "Scroll the panes together"
     }
 }
 
@@ -285,9 +331,11 @@ private struct StatusLine: View {
         .foregroundStyle(Palette.muted.color)
         .lineLimit(1)
         .padding(.horizontal, margin)
-        .frame(height: 34)
+        .frame(height: Self.height)
         .background(Palette.bg.color)
     }
+
+    static let height: CGFloat = 34
 }
 
 /// Why the text can't be changed: Lauda isn't sure how the file was

@@ -30,6 +30,8 @@ targets:
     platform: iOS
     sources:
       - Lauda
+      # The chain between the panes, drawn as the Mac's divider draws it.
+      - path: ../Sources/Lauda/Window/ChainIcon.swift
     dependencies:
       - package: Lauda
         product: LaudaCore

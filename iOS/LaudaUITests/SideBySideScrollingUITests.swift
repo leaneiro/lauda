@@ -19,8 +19,8 @@ final class SideBySideScrollingUITests: XCTestCase {
     }
 
     /// IPHONE-10.1: the block of the editor's top line comes to the top of
-    /// the preview, the editor back at the top brings the preview to the
-    /// top, and the bar has no button to unlink the panes.
+    /// the preview, and the editor back at the top brings the preview to the
+    /// top.
     func testScrollingTheEditorBringsThePreviewAlong() throws {
         let app = try openSideBySide()
         let editor = typeLongDocument(app)
@@ -34,14 +34,6 @@ final class SideBySideScrollingUITests: XCTestCase {
         fling(editor, toTheEnd: false)
         keep(app, "sync-editor-back-at-top")
         assertPreviewAtTop(app, "the editor back at the top brings the preview to the top")
-
-        let bar = app.buttons["Outline"].frame
-        let known: Set = ["Outline", "Editor Only", "Editor and Preview", "Preview Only"]
-        let others = app.buttons.allElementsBoundByIndex
-            .filter { (bar.minY...bar.maxY).contains($0.frame.midY) }
-            .filter { $0.identifier != "BackButton" && !$0.label.hasPrefix("Untitled") && !known.contains($0.label) }
-            .map(\.label)
-        XCTAssertEqual(others, [], "the bar has no button to unlink the panes")
     }
 
     /// IPHONE-10.2: the line of the preview's top block comes to the top of

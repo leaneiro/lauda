@@ -49,7 +49,7 @@ struct EditorScrollingTests {
     /// IPHONE-10.1.
     @Test func thePreviewHearsWhereTheReaderScrolledTheEditor() throws {
         let editor = Editor()
-        editor.link.setOn(true)
+        editor.link.showPanes(editor: true, preview: true)
         try editor.scroll(toLine: 120)
         let told = try #require(editor.previewMoves.last)
         #expect(told.source == .editor)
@@ -61,7 +61,7 @@ struct EditorScrollingTests {
     /// isn't told back as the reader's.
     @Test func theEditorFollowsThePreviewWithoutAnEcho() {
         let editor = Editor()
-        editor.link.setOn(true)
+        editor.link.showPanes(editor: true, preview: true)
         editor.previewMoves.removeAll()
         editor.link.publish(previewPosition(line: 200))
         #expect(abs(editor.topLine - 200) < 0.02, "at line \(editor.topLine)")
@@ -73,7 +73,7 @@ struct EditorScrollingTests {
     /// editor to its own.
     @Test func thePreviewAtItsEndTakesTheEditorToItsEnd() {
         let editor = Editor()
-        editor.link.setOn(true)
+        editor.link.showPanes(editor: true, preview: true)
         editor.link.publish(previewPosition(line: 280, toEndDistance: 0))
         #expect(abs(editor.coordinator.lines.offset - editor.coordinator.lines.maxOffset) < 1)
     }
@@ -82,7 +82,7 @@ struct EditorScrollingTests {
     /// the editor keeps the line at its top, and tells nothing.
     @Test func aReflowKeepsTheLineAtTheTop() throws {
         let editor = Editor()
-        editor.link.setOn(true)
+        editor.link.showPanes(editor: true, preview: true)
         try editor.scroll(toLine: 120)
         let offsetBefore = editor.textView.contentOffset.y
         let told = editor.previewMoves.count
@@ -95,7 +95,7 @@ struct EditorScrollingTests {
 
     @Test func beforeItsFirstLayoutTheEditorTellsNothing() {
         let editor = Editor(laidOut: false)
-        editor.link.setOn(true)
+        editor.link.showPanes(editor: true, preview: true)
         editor.previewMoves.removeAll()
         editor.textView.contentOffset = CGPoint(x: 0, y: 900)
         #expect(editor.previewMoves.isEmpty)

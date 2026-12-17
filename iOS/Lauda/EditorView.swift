@@ -19,11 +19,9 @@ struct EditorView: UIViewRepresentable {
     /// its base (IPHONE-08, IPHONE-09).
     let keys: EditorKeys
     let showsKeyRow: Bool
-    /// Off on the laptop's base, where the keyboard's row of suggestions
-    /// would take room the keys need. Turning off the corrections alone
-    /// leaves that row up, empty: the spelling and the inline predictions
-    /// keep it.
-    let suggestsWords: Bool
+    /// Told whether the text has more than fits in the pane, which is when
+    /// the chain between the panes has something to part (IPHONE-10).
+    var onScrollable: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -50,12 +48,12 @@ struct EditorView: UIViewRepresentable {
         textView.smartInsertDeleteType = .no
         textView.isFindInteractionEnabled = true
 
+        textView.onScrollable = onScrollable
         let coordinator = context.coordinator
         coordinator.attach(textView, scrollingWith: link)
         coordinator.keys = keys
         keys.textView = textView
         textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-        setSuggestions(of: textView)
         coordinator.highlighter.baseFont = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .monospacedSystemFont(ofSize: 15, weight: .regular))
         coordinator.show(text)
@@ -67,9 +65,9 @@ struct EditorView: UIViewRepresentable {
         coordinator.text = $text
         coordinator.isShown = isShown
         textView.isEditable = canWrite
-        if showsKeyRow != (textView.inputAccessoryView != nil) || suggestsWords != (textView.autocorrectionType != .no) {
+        textView.onScrollable = onScrollable
+        if showsKeyRow != (textView.inputAccessoryView != nil) {
             textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
-            setSuggestions(of: textView)
             textView.reloadInputViews()
         }
         if textView.textContainerInset != Self.insets(sideMargin) {
@@ -81,12 +79,6 @@ struct EditorView: UIViewRepresentable {
         if !isShown, textView.isFirstResponder {
             textView.resignFirstResponder()
         }
-    }
-
-    private func setSuggestions(of textView: UITextView) {
-        textView.autocorrectionType = suggestsWords ? .default : .no
-        textView.spellCheckingType = suggestsWords ? .default : .no
-        textView.inlinePredictionType = suggestsWords ? .default : .no
     }
 
     private static func insets(_ side: CGFloat) -> UIEdgeInsets {
@@ -242,14 +234,40 @@ struct EditorView: UIViewRepresentable {
 /// for changes: the text reflows then, and the same offset shows another
 /// line.
 final class EditorTextView: UITextView {
-    var onReflow: () -> Void = {}
+    // Optional, and nil until set: made through UIKit's factory initializer,
+    // the view skips this class's default values, and a closure read before
+    // it is set must read as none (an empty one crashed the unit tests).
+    var onReflow: (() -> Void)?
+    /// Told when the text comes to have more than fits, or stops having it.
+    var onScrollable: ((Bool) -> Void)?
     /// The width the text was last laid out for; nil before the first layout.
     private(set) var laidOutWidth: CGFloat?
+    private var toldScrollable: Bool?
+
+    override var contentSize: CGSize {
+        didSet { tellScrollable() }
+    }
+
+    override func adjustedContentInsetDidChange() {
+        super.adjustedContentInsetDidChange()
+        tellScrollable()
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        tellScrollable()
         guard bounds.width != laidOutWidth else { return }
         laidOutWidth = bounds.width
-        onReflow()
+        onReflow?()
+    }
+
+    /// Told on the next turn: the text changes size while SwiftUI updates
+    /// the editor, which must not change the screen's state in passing.
+    private func tellScrollable() {
+        let insets = adjustedContentInset
+        let scrollable = contentSize.height + insets.top + insets.bottom - bounds.height > 1
+        guard let onScrollable, scrollable != toldScrollable else { return }
+        toldScrollable = scrollable
+        DispatchQueue.main.async { onScrollable(scrollable) }
     }
 }

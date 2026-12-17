@@ -5,14 +5,18 @@ import SwiftUI
 /// one: hooked into each other while the panes scroll together, each link
 /// passing over the other at one crossing and under it at the other; a
 /// little apart while they don't; and one state eases into the other.
+/// The Mac's divider and the iPhone's both draw it, each with its own ink
+/// and the change its other symbols make.
 struct ChainIcon: View {
     let linked: Bool
+    let ink: Color
+    let change: Animation
 
     var body: some View {
         Color.clear
             .frame(width: ChainDrawing.side, height: ChainDrawing.side)
-            .modifier(ChainDrawing(openness: linked ? 0 : 1))
-            .animation(ToolbarIcon.stateChange, value: linked)
+            .modifier(ChainDrawing(openness: linked ? 0 : 1, inkColor: ink))
+            .animation(change, value: linked)
     }
 }
 
@@ -20,6 +24,7 @@ struct ChainIcon: View {
 /// between them animates through.
 private struct ChainDrawing: ViewModifier, Animatable {
     var openness: Double
+    let inkColor: Color
 
     var animatableData: Double {
         get { openness }
@@ -55,7 +60,7 @@ private struct ChainDrawing: ViewModifier, Animatable {
                 let distance = Self.hooked + (Self.length + Self.gap - Self.hooked) * openness
                 let lower = Self.link(at: -distance / 2, from: centre, along: axis)
                 let upper = Self.link(at: distance / 2, from: centre, along: axis)
-                let ink = GraphicsContext.Shading.color(ToolbarIcon.ink)
+                let ink = GraphicsContext.Shading.color(inkColor)
                 // Erasing takes the source's alpha, and the label colour is
                 // not quite opaque: an opaque colour erases whole.
                 let eraser = GraphicsContext.Shading.color(.black)

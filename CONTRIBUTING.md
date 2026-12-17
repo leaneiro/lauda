@@ -131,7 +131,10 @@ The iPhone and iPad app, in `iOS/`, is an Xcode project that
 counts and the typing rules are the Mac's. What it adds is the iPhone's
 views: the document from the Files app (`MarkdownFile`), the editor on a
 `UITextView` (TextKit 1, as on the Mac) with its own colours and fonts, and
-the preview on a `WKWebView` that loads the core's page. Its tests are in
+the preview on a `WKWebView` that loads the core's page. It also compiles
+one file of the Mac app, `Window/ChainIcon.swift`: the chain that parts the
+panes is drawn by hand, since the system has no open chain, and both apps
+draw it the same, each with its own ink. Its tests are in
 `iOS/LaudaTests` (unit) and `iOS/LaudaUITests` (the app driven on a
 simulator, with a screenshot of each step), and run with `xcodebuild test`
 on any iPhone simulator.
