@@ -29,6 +29,7 @@ struct DocumentScreen: View {
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
     @State private var keyboardIsUp = false
+    @State private var keys = EditorKeys()
 
     /// Two panes need room both ways, as the design handoff decides it: a
     /// large iPhone turned sideways is wide but short, and keeps one.
@@ -112,7 +113,7 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, jump: jump, sideMargin: editorMargin, keys: keys, showsKeyRow: true)
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)

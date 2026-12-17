@@ -13,6 +13,10 @@ struct EditorView: UIViewRepresentable {
     let jump: OutlineJump?
     /// From the screen's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
+    /// The Markdown keys, over the keyboard unless the laptop's deck has
+    /// them (IPHONE-08, IPHONE-09).
+    let keys: EditorKeys
+    let showsKeyRow: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -38,6 +42,9 @@ struct EditorView: UIViewRepresentable {
 
         let coordinator = context.coordinator
         coordinator.textView = textView
+        coordinator.keys = keys
+        keys.textView = textView
+        textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
         coordinator.highlighter.baseFont = UIFontMetrics(forTextStyle: .body)
             .scaledFont(for: .monospacedSystemFont(ofSize: 15, weight: .regular))
         coordinator.show(text)
@@ -48,6 +55,10 @@ struct EditorView: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.text = $text
         textView.isEditable = canWrite
+        if showsKeyRow != (textView.inputAccessoryView != nil) {
+            textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
+            textView.reloadInputViews()
+        }
         if textView.textContainerInset != Self.insets(sideMargin) {
             textView.textContainerInset = Self.insets(sideMargin)
         }
@@ -70,6 +81,7 @@ struct EditorView: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate {
         var text: Binding<String>
         weak var textView: UITextView?
+        weak var keys: EditorKeys?
         let highlighter = MarkdownHighlighter()
         var lastJump: OutlineJump?
 
@@ -105,6 +117,7 @@ struct EditorView: UIViewRepresentable {
 
         func textViewDidChange(_ textView: UITextView) {
             highlightAfterEdit(in: textView)
+            keys?.refreshUndo()
             text.wrappedValue = textView.text
         }
 
