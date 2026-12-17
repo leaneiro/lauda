@@ -59,6 +59,61 @@ struct DocumentSessionTests {
         #expect(try snapshot(url) == before)
     }
 
+    /// IPHONE-07.2: a new name in the same folder, with the same extension,
+    /// bytes and date.
+    @Test func renamingMovesTheFileAndKeepsItsBytes() async throws {
+        let url = try write(Data("# Tables\n".utf8), named: "gfm-tables-tasks.md", dated: .now.addingTimeInterval(-3600))
+        let before = try snapshot(url)
+        let session = DocumentSession(url: url)
+        await session.open()
+
+        #expect(await session.rename(to: "tables"))
+        await session.close()
+
+        let renamed = folder.appending(path: "tables.md")
+        #expect(session.url.lastPathComponent == "tables.md")
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(try snapshot(renamed) == before)
+    }
+
+    /// IPHONE-07.3: an empty name, or one another file has, changes nothing.
+    @Test func aNameTheFolderCantTakeLeavesTheFileAsItWas() async throws {
+        let url = try write(Data("# Tables\n".utf8), named: "gfm-tables-tasks.md")
+        try write(Data("# FAQ\n".utf8), named: "homebrew-faq.md")
+        let session = DocumentSession(url: url)
+        await session.open()
+
+        #expect(await session.rename(to: "   ") == false)
+        #expect(await session.rename(to: "homebrew-faq") == false)
+        await session.close()
+
+        #expect(session.url == url)
+        #expect(try Data(contentsOf: url) == Data("# Tables\n".utf8))
+        #expect(try Data(contentsOf: folder.appending(path: "homebrew-faq.md")) == Data("# FAQ\n".utf8))
+    }
+
+    /// IPHONE-07.4: the text on screen, in UTF-8 without a BOM, under the
+    /// first free "<name> copy" name, and the original untouched.
+    @Test func duplicatingWritesAUTF8CopyNextToTheList() async throws {
+        let original = Data("# Or".utf8) + Data([0xE7]) + Data("amento\n".utf8)
+        let url = try write(original, named: "windows-1252.md")
+        let library = Library(folder: folder)
+        let session = DocumentSession(url: url)
+        await session.open()
+
+        let copy = try session.duplicate(into: library)
+        let second = try session.duplicate(into: library)
+        await session.close()
+
+        // "<name> copy" in the simulator's language ("cópia" in Portuguese).
+        let base = String(localized: "\("windows-1252") copy")
+        #expect(copy.lastPathComponent == "\(base).md")
+        #expect(second.lastPathComponent == "\(base) 2.md")
+        #expect(try Data(contentsOf: copy) == Data("# Orçamento\n".utf8))
+        #expect(try Data(contentsOf: url) == original)
+        #expect(MarkdownFile(data: try Data(contentsOf: copy)).canWrite)
+    }
+
     private struct Snapshot: Equatable {
         let bytes: Data
         let modified: Date?
@@ -71,6 +126,7 @@ struct DocumentSessionTests {
         )
     }
 
+    @discardableResult
     private func write(_ data: Data, named name: String, dated date: Date? = nil) throws -> URL {
         let url = folder.appending(path: name)
         try data.write(to: url)

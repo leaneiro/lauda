@@ -62,11 +62,11 @@ struct LibraryTests {
     /// LIBRARY-04.1: the first free number, counted on the list's names.
     /// The name is the simulator's language's ("Sem título" in Portuguese).
     @Test func aNewDocumentTakesTheFirstFreeUntitledName() throws {
-        let base = String(localized: "Untitled")
-        #expect(Library.untitledName(taken: []) == base)
-        #expect(Library.untitledName(taken: [base, "\(base) 2"]) == "\(base) 3")
-        #expect(Library.untitledName(taken: [base, "\(base) 3"]) == "\(base) 2")
+        #expect(Library.freeName("Untitled", taken: []) == "Untitled")
+        #expect(Library.freeName("Untitled", taken: ["Untitled", "Untitled 2"]) == "Untitled 3")
+        #expect(Library.freeName("Untitled", taken: ["Untitled", "Untitled 3"]) == "Untitled 2")
 
+        let base = String(localized: "Untitled")
         let library = Library(folder: folder)
         try write("", named: "\(base).md", minutesAgo: 5)
         let url = try library.createDocument()

@@ -28,6 +28,7 @@ struct DocumentScreen: View {
     @State private var jump: OutlineJump?
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
+    @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
     @State private var keyboardIsUp = false
 
     /// Two panes need room both ways, as the design handoff decides it: a
@@ -85,7 +86,7 @@ struct DocumentScreen: View {
             ToolbarItem(placement: hasRoomForTwo ? .secondaryAction : .topBarTrailing) {
                 modePicker
             }
-            .sharedBackgroundVisibility(hasRoomForTwo ? .hidden : .automatic)
+            .sharedBackgroundVisibility(.hidden)
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -135,56 +136,57 @@ struct DocumentScreen: View {
         }
     }
 
-    /// Three modes where both panes fit, as the Mac's toolbar has them: in
-    /// the bar's glass, as tall as its other buttons, the chosen one on a
-    /// pill. On a narrow screen there are two, so one button goes to the
-    /// other, and shows where it goes.
-    @ViewBuilder private var modePicker: some View {
-        if hasRoomForTwo {
-            HStack(spacing: 4) {
-                modeButton(.editor, "Editor Only", systemImage: "doc.plaintext")
+    /// The view modes as one glass capsule of icon segments, the chosen one
+    /// on a pill (IPHONE-02.1, IPHONE-02.2): the Mac's three where both
+    /// panes fit, in the middle of the bar, and the editor and the preview
+    /// where they take turns.
+    private var modePicker: some View {
+        HStack(spacing: 0) {
+            modeButton(.editor, "Editor Only", systemImage: "doc.plaintext")
+            if hasRoomForTwo {
                 modeButton(.split, "Editor and Preview", systemImage: "rectangle.split.2x1")
-                modeButton(.preview, "Preview Only", systemImage: "doc.richtext")
             }
-            .padding(4)
-            .glassEffect(.regular, in: .capsule)
-            // The bar keeps the modes centered in its room, so room added
-            // on one side moves them by half of it, and the split icon's
-            // middle line meets the fold. Measured with that room, the
-            // distance stays the same as it grows.
-            .padding(.leading, max(0, 2 * modesShiftToFold))
-            .padding(.trailing, max(0, -2 * modesShiftToFold))
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.verticalFoldX.map { $0 - proxy.size.width / 2 } ?? 0
-            } action: { shift in
-                modesShiftToFold = shift
-            }
-        } else if mode == .preview {
-            Button {
-                chosenMode = .editor
-            } label: {
-                Label("Editor Only", systemImage: "doc.plaintext")
-            }
-        } else {
-            Button {
-                chosenMode = .preview
-            } label: {
-                Label("Preview Only", systemImage: "doc.richtext")
-            }
+            modeButton(.preview, "Preview Only", systemImage: "doc.richtext")
+        }
+        .glassEffect(.regular, in: .capsule)
+        // On an unfolded iPhone Duo the modes meet the fold, by Leandro's
+        // request of 16/12 (IPHONE-02.7). The bar keeps them centered in its
+        // room, so room added on one side moves them by half of it, and the
+        // split icon's middle line meets the fold. Measured with that room,
+        // the distance stays the same as it grows, as long as nothing else
+        // pushes the modes: the title keeps clear of them (DocumentHost).
+        // When the bar does push them, as while the name is being edited,
+        // each distance makes the next one, and jumping to it swung between
+        // two places forever: when a measure comes back to the one before
+        // last, the modes settle halfway.
+        .padding(.leading, hasRoomForTwo ? max(0, 2 * modesShiftToFold) : 0)
+        .padding(.trailing, hasRoomForTwo ? max(0, -2 * modesShiftToFold) : 0)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.foldShift
+        } action: { shift in
+            guard abs(shift - modesShiftToFold) > 0.5 else { return }
+            let swingsBack = abs(shift - shiftsMeasured.beforeLast) < 0.5
+            shiftsMeasured = (beforeLast: shiftsMeasured.last, last: shift)
+            modesShiftToFold = swingsBack ? ((modesShiftToFold + shift) / 2).rounded() : shift
         }
     }
 
+    /// 48 by 44 points, the pill 4 points in, the chosen icon in ink and the
+    /// others a step lighter. Choosing the mode already shown changes
+    /// nothing, so Split chosen on a wide screen survives a look at the
+    /// narrow one (IPHONE-02.4).
     private func modeButton(_ target: ViewMode, _ title: LocalizedStringKey, systemImage: String) -> some View {
         Button {
-            chosenMode = target
+            if mode != target { chosenMode = target }
         } label: {
             Label(title, systemImage: systemImage)
                 .labelStyle(.iconOnly)
                 .font(.system(size: 19))
-                .frame(width: 52, height: 36)
+                .foregroundStyle(mode == target ? Palette.ink.color : Palette.ink2.color)
+                .frame(width: 48, height: 44)
                 .background {
                     if mode == target {
-                        Capsule().fill(Color(uiColor: .tertiarySystemFill))
+                        Capsule().fill(Palette.segmentSelected.color).padding(4)
                     }
                 }
                 .contentShape(Capsule())

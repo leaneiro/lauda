@@ -141,6 +141,78 @@ final class DocumentFlowUITests: XCTestCase {
         keep(app, "two-panes-back")
     }
 
+    /// IPHONE-07.2 and 07.4: the title menu renames the file in place and
+    /// duplicates it, the copy opening in the original's place and both
+    /// in the list afterwards.
+    func testRenameAndDuplicateFromTheTitle() {
+        let app = openNewDocument()
+        let editor = app.textViews.firstMatch
+        editor.tap()
+        editor.typeText("# Notes\n\nKept in the copy.")
+        rename(app, to: "notes")
+
+        app.buttons["notes"].firstMatch.tap()
+        app.buttons["Duplicate"].tap()
+        XCTAssertTrue(app.buttons["notes copy"].waitForExistence(timeout: 10), "the copy opens in the original's place")
+        XCTAssertTrue((app.textViews.firstMatch.value as? String ?? "").contains("Kept in the copy."))
+        goBack(app)
+        XCTAssertTrue(app.staticTexts["notes copy"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["notes"].exists)
+        keep(app, "renamed-and-duplicated")
+    }
+
+    /// IPHONE-02.7 and 07.1: held upright and open flat, a long name ends
+    /// in "…" and the modes stay in the middle, within a point.
+    func testALongNameKeepsTheModesInTheMiddle() throws {
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("only a phone that unfolds has the open screen")
+        }
+        hinge.angle = .pi
+        addTeardownBlock {
+            hinge.angle = 0
+            XCUIDevice.shared.orientation = .portrait
+        }
+        let app = openNewDocument()
+        rename(app, to: "gfm-tables-tasks")
+        for orientation in [UIDeviceOrientation.landscapeLeft, .landscapeRight, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(2)
+            let frame = app.windows.firstMatch.frame
+            if frame.height > frame.width { break }
+        }
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.height, window.width, "held upright")
+        let split = app.buttons["Editor and Preview"]
+        XCTAssertTrue(split.waitForExistence(timeout: 5))
+        XCTAssertEqual(split.frame.midX, window.midX, accuracy: 1, "the modes stay in the middle with \"gfm-tables-tasks\"")
+        keep(app, "upright-gfm-tables-tasks")
+
+        let long = "a much longer name than the bar can hold"
+        rename(app, to: long)
+        keep(app, "upright-longer-name")
+        XCTAssertEqual(split.frame.midX, window.midX, accuracy: 1, "the modes stay in the middle with a longer name")
+        // The title the reader sees starts at the left, after the back
+        // button: the system's own title, out of sight, keeps its name too.
+        let title = app.buttons.matching(NSPredicate(format: "label == %@", long)).allElementsBoundByIndex
+            .first { $0.frame.minX < 120 }
+        XCTAssertNotNil(title, "the name shows at the left")
+        XCTAssertLessThan(title?.frame.maxX ?? .infinity, app.buttons["Editor Only"].frame.minX, "the name ends before the modes")
+    }
+
+    /// Through the title's menu. The title is the only button that opens
+    /// it: other tests leave "Untitled" documents behind, so the new one's
+    /// number varies.
+    private func rename(_ app: XCUIApplication, to new: String) {
+        let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Untitled' OR label == 'gfm-tables-tasks'")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "the title shows the document's name")
+        title.tap()
+        app.buttons["Rename"].tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the name becomes a field")
+        field.typeText(new + "\n")
+        XCTAssertTrue(app.buttons[new].firstMatch.waitForExistence(timeout: 10), "the title shows \(new)")
+    }
+
     private func openNewDocument() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

@@ -28,7 +28,12 @@ struct LibraryRoot: View {
                 browse: { isBrowsing = true }
             )
             .navigationDestination(for: URL.self) { url in
-                DocumentHost(url: url) { library.reload() }
+                // A file of its own each: the duplicate takes the original's
+                // place in the path, and must not inherit its session.
+                DocumentHost(url: url, library: library, replace: replaceOpenDocument) { final in
+                    documentClosed(opened: url, endedAt: final)
+                }
+                .id(url)
             }
         }
         .fileImporter(isPresented: $isBrowsing, allowedContentTypes: MarkdownFile.readableContentTypes) { result in
@@ -49,6 +54,23 @@ struct LibraryRoot: View {
     private func open(_ url: URL) {
         selection = url.path
         path.append(url)
+    }
+
+    /// A duplicate opens in the original's place, selected (IPHONE-07.4).
+    private func replaceOpenDocument(with url: URL) {
+        selection = url.path
+        if !path.isEmpty {
+            path[path.count - 1] = url
+        }
+    }
+
+    /// A renamed document stays the selected one, under its new name
+    /// (IPHONE-07.2).
+    private func documentClosed(opened: URL, endedAt final: URL) {
+        if selection == opened.path {
+            selection = final.path
+        }
+        library.reload()
     }
 
     private func create() {
@@ -337,11 +359,27 @@ struct GlassCircleButton: View {
 
 /// The editor for one file: it opens the file, shows it, and when the
 /// reader goes back, saves what changed and closes it before telling the
-/// list (LIBRARY-05.2).
+/// list where the file ended up (LIBRARY-05.2). The title is the file's
+/// name and opens the document's menu (IPHONE-07).
 struct DocumentHost: View {
     let url: URL
-    let closed: () -> Void
+    let library: Library
+    /// Opens another file in this one's place: its duplicate.
+    let replace: (URL) -> Void
+    let closed: (URL) -> Void
+
     @State private var session: DocumentSession?
+    @State private var isRenaming = false
+    @State private var draft = ""
+    @State private var draftSelection: TextSelection?
+    @State private var isSharing = false
+    @State private var width: CGFloat = 0
+    @State private var foldShift: CGFloat = 0
+    @FocusState private var isEditingName: Bool
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
+
+    private var name: String { session?.name ?? url.deletingPathExtension().lastPathComponent }
 
     var body: some View {
         Group {
@@ -353,9 +391,28 @@ struct DocumentHost: View {
                 ProgressView()
             }
         }
-        .navigationTitle(url.deletingPathExtension().lastPathComponent)
+        .onGeometryChange(for: CGSize.self) { proxy in
+            CGSize(width: proxy.size.width, height: proxy.foldShift)
+        } action: { measured in
+            width = measured.width
+            foldShift = measured.height
+        }
+        .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
+        .toolbar(removing: .title)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                title
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
+        .sheet(isPresented: $isSharing) {
+            if let session {
+                ShareSheet(url: session.url)
+                    .presentationDetents([.medium, .large])
+            }
+        }
         .task {
             guard session == nil else { return }
             let opened = DocumentSession(url: url)
@@ -365,8 +422,111 @@ struct DocumentHost: View {
         .onDisappear {
             Task {
                 await session?.close()
-                closed()
+                closed(session?.url ?? url)
             }
         }
     }
+
+    /// As wide as the bar leaves between the back button and the modes, so
+    /// a long name ends in "…" and never pushes the modes off the middle
+    /// (IPHONE-02.7, IPHONE-07.1). With two panes the modes are 144 points
+    /// wide in the middle, plus the room that takes them to the fold. With
+    /// one pane they stand at the end, 96 points wide, with the Outline
+    /// button. Measured on the Duo held upright: the title starts 90 points
+    /// from the edge, after the back button and the bar's own padding, and
+    /// the bar moves the modes unless 24 points stay free before them.
+    private var titleRoom: CGFloat {
+        let titleStart: CGFloat = 90
+        let gap: CGFloat = 24
+        let room = widthClass == .regular && heightClass == .regular
+            ? width / 2 - 72 - abs(foldShift) - titleStart - gap
+            : width - titleStart - (96 + 8 + 44 + 20) - gap
+        return max(room, 60)
+    }
+
+    @ViewBuilder private var title: some View {
+        if isRenaming {
+            TextField("Name", text: $draft, selection: $draftSelection)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Palette.ink.color)
+                .focused($isEditingName)
+                .submitLabel(.done)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(width: titleRoom)
+                .onSubmit(commitRename)
+                // The whole name selected once the field has the keyboard,
+                // so typing replaces it (IPHONE-07.2). Set before that, the
+                // selection doesn't take.
+                .onChange(of: isEditingName) {
+                    if isEditingName {
+                        draftSelection = TextSelection(range: draft.startIndex..<draft.endIndex)
+                    } else {
+                        commitRename()
+                    }
+                }
+        } else {
+            Menu {
+                Button("Rename", systemImage: "pencil", action: startRename)
+                Button("Duplicate", systemImage: "plus.square.on.square", action: duplicate)
+                Button("Share", systemImage: "square.and.arrow.up", action: share)
+            } label: {
+                HStack(spacing: 4) {
+                    Text(name)
+                        .font(.system(size: 15, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Palette.ink.color)
+                // Capped here, inside the label: a width set on the menu
+                // from outside, the bar didn't keep, and a long name ran
+                // under the modes.
+                .frame(maxWidth: titleRoom, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .disabled(session?.state != .open)
+        }
+    }
+
+    /// The name in a field on the bar, all of it selected (IPHONE-07.2).
+    private func startRename() {
+        draft = name
+        isRenaming = true
+        isEditingName = true
+    }
+
+    /// Return or a tap elsewhere. A name the folder can't take leaves the
+    /// old one (IPHONE-07.3).
+    private func commitRename() {
+        guard isRenaming else { return }
+        isRenaming = false
+        let newName = draft
+        Task { await session?.rename(to: newName) }
+    }
+
+    private func duplicate() {
+        guard let session, let copy = try? session.duplicate(into: library) else { return }
+        replace(copy)
+    }
+
+    private func share() {
+        Task {
+            await session?.save()
+            isSharing = true
+        }
+    }
+}
+
+/// The system's share sheet with one file.
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

@@ -34,8 +34,12 @@ final class TextDocument: UIDocument {
 final class DocumentSession {
     enum State { case opening, open, failed }
 
-    let url: URL
+    /// Where the file is, also after a rename.
+    private(set) var url: URL
     private(set) var state = State.opening
+
+    /// The file's name without its extension, as the title shows it.
+    var name: String { url.deletingPathExtension().lastPathComponent }
     /// What the editor shows and changes. Setting it hands the text to the
     /// document, which saves it when it changed.
     var file = MarkdownFile() {
@@ -59,6 +63,63 @@ final class DocumentSession {
         }
         file = document.file
         state = .open
+    }
+
+    /// Gives the file a new name in its folder, with the same extension and
+    /// the same bytes. An empty name, a name another file there already has
+    /// or a folder Lauda can't write to leaves it as it was (IPHONE-07.2,
+    /// IPHONE-07.3). The move is coordinated off the main thread: the open
+    /// document answers the coordinator on the main thread, and waiting for
+    /// it there would never end.
+    @discardableResult
+    func rename(to newName: String) async -> Bool {
+        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let from = url
+        let target = from.deletingLastPathComponent().appending(path: trimmed).appendingPathExtension(from.pathExtension)
+        guard !trimmed.isEmpty, !trimmed.contains("/"), target.lastPathComponent != from.lastPathComponent,
+              !FileManager.default.fileExists(atPath: target.path) else { return false }
+        let moved = await Task.detached { Self.move(from, to: target) }.value
+        if moved { url = target }
+        return moved
+    }
+
+    nonisolated private static func move(_ from: URL, to target: URL) -> Bool {
+        var moved = false
+        var coordinationError: NSError?
+        // The move is announced by the coordinator that is coordinating it:
+        // any other one throws.
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        coordinator.coordinate(
+            writingItemAt: from, options: .forMoving,
+            writingItemAt: target, options: .forReplacing,
+            error: &coordinationError
+        ) { source, destination in
+            coordinator.item(at: source, willMoveTo: destination)
+            moved = (try? FileManager.default.moveItem(at: source, to: destination)) != nil
+            if moved { coordinator.item(at: source, didMoveTo: destination) }
+        }
+        return moved && coordinationError == nil
+    }
+
+    /// A copy of the text on screen in Lauda's folder, in UTF-8 without a
+    /// BOM and with the original's extension, named "<name> copy" or the
+    /// first free "<name> copy <n>" (IPHONE-07.4). A file Lauda couldn't
+    /// write becomes an editable one this way.
+    func duplicate(into library: Library) throws -> URL {
+        library.reload()
+        let base = String(localized: "\(name) copy", comment: "The name of a document's duplicate. The argument is the original's name.")
+        let copyName = Library.freeName(base, taken: Set(library.entries.map(\.name)))
+        let target = library.folder.appending(path: copyName).appendingPathExtension(url.pathExtension)
+        try Data(file.text.utf8).write(to: target, options: .withoutOverwriting)
+        library.reload()
+        return target
+    }
+
+    /// Writes a change not saved yet, before the file leaves the app
+    /// (IPHONE-07.5).
+    func save() async {
+        guard state == .open, document.hasUnsavedChanges else { return }
+        _ = await document.save(to: document.fileURL, for: .forOverwriting)
     }
 
     /// Saves what changed, then lets the file go. Once.
