@@ -6,6 +6,12 @@ public struct TextEdit: Equatable, Sendable {
     public var range: NSRange
     public var replacement: String
     public var selection: NSRange
+
+    public init(range: NSRange, replacement: String, selection: NSRange) {
+        self.range = range
+        self.replacement = replacement
+        self.selection = selection
+    }
 }
 
 /// ⌘B / ⌘I / ⌘U / ⇧⌘X (markers) and ⌘K (links) as plain text rules.
