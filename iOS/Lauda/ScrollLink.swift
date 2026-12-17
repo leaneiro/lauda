@@ -9,8 +9,11 @@ final class ScrollLink {
     /// Where the panes are: the last position the pane on screen told, or
     /// a jump took them to.
     private(set) var position = ScrollSync()
+    /// Which panes are on screen; neither before the document first shows.
+    private var editorShown = false
+    private var previewShown = false
     /// Whether the panes show side by side (IPHONE-10).
-    private(set) var isOn = false
+    var isOn: Bool { editorShown && previewShown }
     /// Whether the reader keeps them scrolling together: the chain on the
     /// line between them parts them, to read one place while writing in
     /// another, and joins them again. A document opens with them joined.
@@ -42,13 +45,16 @@ final class ScrollLink {
         follow(sync)
     }
 
-    /// The panes come side by side, or part. Coming together joined, the
-    /// pane that was on screen, which told the position last, leads, and
-    /// the other goes to its block (IPHONE-10.4).
-    func setOn(_ on: Bool) {
-        guard on != isOn else { return }
-        isOn = on
-        if follows {
+    /// The mode changed. A pane that comes on screen goes to the block of
+    /// the one that was there, which told the position last: the preview
+    /// alone after the editor alone, as well as side by side (IPHONE-02.5,
+    /// IPHONE-10.4). Parted by the chain, each pane stays where it was.
+    func showPanes(editor: Bool, preview: Bool) {
+        let isFirstShow = !editorShown && !previewShown
+        let comesUp = (editor && !editorShown) || (preview && !previewShown)
+        editorShown = editor
+        previewShown = preview
+        if comesUp, !isFirstShow, isLinked {
             follow(position)
         }
     }

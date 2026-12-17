@@ -97,9 +97,10 @@ struct DocumentScreen: View {
         .task(id: file.text) {
             await counts.update(for: file.text)
         }
-        // Side by side, the panes scroll together (IPHONE-10).
-        .onChange(of: mode == .split, initial: true) { _, sideBySide in
-            scrollLink.setOn(sideBySide)
+        // The pane that comes on screen goes where the other was, and side
+        // by side the panes scroll together (IPHONE-02.5, IPHONE-10).
+        .onChange(of: mode, initial: true) { _, mode in
+            scrollLink.showPanes(editor: mode != .preview, preview: mode != .editor)
         }
         .onChange(of: panesLinked) { _, linked in
             scrollLink.setLinked(linked)
