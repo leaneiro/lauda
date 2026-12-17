@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 import UniformTypeIdentifiers
 import LaudaCore
 
@@ -7,12 +7,12 @@ extension UTType {
     static let markdownText = UTType(importedAs: "net.daringfireball.markdown", conformingTo: .plainText)
 }
 
-/// A Markdown file as the Files app hands it over. It goes back to the file
-/// in the encoding it was read in, and a file Lauda isn't sure of is never
-/// written over (ENCODING-01.3), as on the Mac.
-struct MarkdownFile: FileDocument {
+/// A Markdown file's text. It goes back to the file in the encoding it was
+/// read in, and a file Lauda isn't sure of is never written over
+/// (ENCODING-01.3), as on the Mac.
+struct MarkdownFile {
+    /// What Lauda opens: Markdown and plain text, as on the Mac.
     static let readableContentTypes: [UTType] = [.markdownText, .plainText]
-    static let writableContentTypes: [UTType] = [.markdownText, .plainText]
 
     var text: String
     /// Nil when Lauda isn't sure how the file was encoded.
@@ -31,19 +31,8 @@ struct MarkdownFile: FileDocument {
         encoding = decoded.encoding
     }
 
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        self.init(data: data)
-    }
-
     func data() throws -> Data {
         guard let encoding else { throw CocoaError(.fileWriteNoPermission) }
         return encoding.encode(text)
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: try data())
     }
 }

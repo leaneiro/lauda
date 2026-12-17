@@ -13,6 +13,10 @@ struct PreviewView: UIViewRepresentable {
     let jump: OutlineJump?
     /// From the pane's edge to the text: wider where both panes show.
     let sideMargin: CGFloat
+    /// Set where the page is only a look at the document, as in the list's
+    /// preview: a tap anywhere, a link too, calls it instead of following
+    /// the link (LIBRARY-03.3). Dragging still scrolls.
+    var onTap: (() -> Void)? = nil
 
     /// Where the preview script runs, apart from the document's raw HTML,
     /// as on the Mac.
@@ -77,6 +81,11 @@ struct PreviewView: UIViewRepresentable {
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
+        if onTap != nil {
+            let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
+            tap.delegate = context.coordinator
+            webView.addGestureRecognizer(tap)
+        }
         webView.isOpaque = false
         // Behind the page as well, so pulling past the top or the bottom
         // shows the same colour.
@@ -90,6 +99,7 @@ struct PreviewView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
+        coordinator.onTap = onTap
         coordinator.setSideMargin(sideMargin)
         guard isShown else { return }
         coordinator.setMarkdown(markdown)
@@ -105,8 +115,19 @@ struct PreviewView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UIGestureRecognizerDelegate {
         weak var webView: WKWebView?
+        var onTap: (() -> Void)?
+
+        @objc func tapped() {
+            onTap?()
+        }
+
+        /// The page's own taps (on a link) still happen, and are turned
+        /// down in the navigation policy.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            true
+        }
         var lastJump: OutlineJump?
 
         private var isReady = false
@@ -240,9 +261,11 @@ struct PreviewView: UIViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
-            // A tapped link opens in Safari or Mail.
+            // A tapped link opens in Safari or Mail, unless a tap on the
+            // page means something else here.
             if navigationAction.navigationType == .linkActivated {
-                if let url = navigationAction.request.url,
+                if onTap == nil,
+                   let url = navigationAction.request.url,
                    let scheme = url.scheme?.lowercased(),
                    ExternalLinks.allowedSchemes.contains(scheme) {
                     UIApplication.shared.open(url)
