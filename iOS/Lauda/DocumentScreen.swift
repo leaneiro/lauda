@@ -94,7 +94,7 @@ struct DocumentScreen: View {
         .onChange(of: mode == .split, initial: true) { _, sideBySide in
             scrollLink.setOn(sideBySide)
         }
-        .keepsTheBar(mode == .split)
+        .keepsTheBar(hasRoomForTwo)
         .toolbar {
             // Where there is room, the document's own controls sit in the
             // middle of the bar, as the editor style places them, in a glass
@@ -243,11 +243,13 @@ struct DocumentScreen: View {
 }
 
 private extension View {
-    /// Keeps the bar up while the panes scroll together. iOS 27 tucks the bar
-    /// away as the text scrolls down and brings it back as it scrolls up,
-    /// moving the panes' top edge each time: every scroll the follower made
-    /// moved the panes, which the leader then took for scrolling, and the
-    /// two went on taking turns (measured on the iPhone Duo's simulator).
+    /// Keeps the bar up where the screen has room for two panes, so the
+    /// modes stay in reach whatever the text's scroll (IPHONE-02.2). iOS 27
+    /// tucks the bar away as the text scrolls down and brings it back as it
+    /// scrolls up, moving the panes' top edge each time: side by side, every
+    /// scroll the follower made moved the panes, which the leader then took
+    /// for scrolling, and the two went on taking turns (measured on the
+    /// iPhone Duo's simulator).
     @ViewBuilder func keepsTheBar(_ keeps: Bool) -> some View {
         if #available(iOS 27.0, *) {
             toolbarMinimizationBehavior(keeps ? .never : .automatic, for: .navigationBar)
