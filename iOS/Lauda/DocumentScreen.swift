@@ -22,6 +22,13 @@ struct DocumentScreen: View {
     @AppStorage("viewMode") private var chosenMode = ViewMode.editor
     @State private var showsOutline = false
     @State private var scrollLink = ScrollLink()
+    /// Whether the panes scroll together, which the chain between them
+    /// flips; a document opens with them joined (IPHONE-10.9).
+    @State private var panesLinked = true
+    /// Whether each pane has more than fits in it: the chain shows only
+    /// while both have (IPHONE-10.5).
+    @State private var editorScrolls = false
+    @State private var previewScrolls = false
     @State private var counts = WordCountModel()
     @State private var modesShiftToFold: CGFloat = 0
     @State private var shiftsMeasured: (beforeLast: CGFloat, last: CGFloat) = (.nan, .nan)
@@ -94,6 +101,9 @@ struct DocumentScreen: View {
         .onChange(of: mode == .split, initial: true) { _, sideBySide in
             scrollLink.setOn(sideBySide)
         }
+        .onChange(of: panesLinked) { _, linked in
+            scrollLink.setLinked(linked)
+        }
         .keepsTheBarUp()
         .toolbar {
             // Where there is room, the document's own controls sit in the
@@ -129,12 +139,12 @@ struct DocumentScreen: View {
     private func panes(width: CGFloat, foldX: CGFloat?) -> some View {
         let dividerX = foldX.flatMap { (0...width).contains($0) ? $0 : nil } ?? (width / 2).rounded()
         return ZStack(alignment: .topLeading) {
-            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop)
+            EditorView(text: $file.text, canWrite: canWrite, isShown: mode != .preview, link: scrollLink, sideMargin: editorMargin, keys: keys, showsKeyRow: !isLaptop, onScrollable: { editorScrolls = $0 })
                 .frame(width: mode == .split ? dividerX : width)
                 .opacity(mode == .preview ? 0 : 1)
                 .allowsHitTesting(mode != .preview)
                 .accessibilityHidden(mode == .preview)
-            PreviewView(markdown: file.text, isShown: mode != .editor, link: scrollLink, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder)
+            PreviewView(markdown: file.text, isShown: mode != .editor, link: scrollLink, sideMargin: hasRoomForTwo ? 26 : 22, folder: folder, onScrollable: { previewScrolls = $0 })
                 .background(Palette.bg.color)
                 .frame(width: mode == .split ? width - dividerX : width)
                 .offset(x: mode == .split ? dividerX : 0)
@@ -148,6 +158,11 @@ struct DocumentScreen: View {
                     .fill(Palette.line.color)
                     .frame(width: 1)
                     .offset(x: dividerX)
+            }
+            if mode == .split && editorScrolls && previewScrolls {
+                PaneChain(linked: $panesLinked)
+                    .frame(maxHeight: .infinity)
+                    .offset(x: dividerX - GlassCircleButton.diameter / 2)
             }
         }
     }
@@ -257,6 +272,35 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+/// The chain in the middle of the line between the panes, as on the Mac's
+/// divider: closed while the panes scroll together, open while each scrolls
+/// on its own (IPHONE-10.5 to IPHONE-10.8). With no pointer to bring it up,
+/// it stays in view while both panes have something to scroll.
+private struct PaneChain: View {
+    @Binding var linked: Bool
+
+    /// How the Mac's toolbar symbols, the chain among them, change state.
+    private static let change = Animation.spring(response: 0.28, dampingFraction: 0.75)
+
+    var body: some View {
+        Button {
+            linked.toggle()
+        } label: {
+            ChainIcon(linked: linked, ink: Palette.ink.color, change: Self.change)
+                .frame(width: GlassCircleButton.diameter, height: GlassCircleButton.diameter)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel(title)
+    }
+
+    /// What a tap does (IPHONE-10.6).
+    private var title: LocalizedStringKey {
+        linked ? "Scroll the panes separately" : "Scroll the panes together"
     }
 }
 

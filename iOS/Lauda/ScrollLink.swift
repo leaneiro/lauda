@@ -9,39 +9,59 @@ final class ScrollLink {
     /// Where the panes are: the last position the pane on screen told, or
     /// a jump took them to.
     private(set) var position = ScrollSync()
-    /// Whether the panes show side by side, and scroll together (IPHONE-10).
-    /// There is no chain to part them, as the Mac's divider has.
+    /// Whether the panes show side by side (IPHONE-10).
     private(set) var isOn = false
+    /// Whether the reader keeps them scrolling together: the chain on the
+    /// line between them parts them, to read one place while writing in
+    /// another, and joins them again. A document opens with them joined.
+    private(set) var isLinked = true
     /// Set by each pane when it is made: takes it to a position.
     var moveEditor: (ScrollSync) -> Void = { _ in }
     var movePreview: (ScrollSync) -> Void = { _ in }
+    /// Set by the preview when it is made: where its page is, nil before
+    /// the page is up.
+    var previewPosition: () -> ScrollSync? = { nil }
 
-    /// Where the reader scrolled a pane to. Side by side, the other pane
-    /// follows, and the one that told never hears it back.
+    /// Side by side and joined, scrolling one pane takes the other along.
+    private var follows: Bool { isOn && isLinked }
+
+    /// Where the reader scrolled a pane to. Side by side and joined, the
+    /// other pane follows, and the one that told never hears it back.
     func publish(_ sync: ScrollSync) {
         guard sync.differs(from: position) else { return }
         position = sync
-        if isOn {
+        if follows {
             follow(sync)
         }
     }
 
-    /// Takes both panes to `sync`, side by side or not, as a heading picked
-    /// in the outline does (IPHONE-05.3).
+    /// Takes both panes to `sync`, side by side or not, joined or apart, as
+    /// a heading picked in the outline does (IPHONE-05.3).
     func jump(_ sync: ScrollSync) {
         position = sync
         follow(sync)
     }
 
-    /// The panes come side by side, or part. Coming together, the pane that
-    /// was on screen, which told the position last, leads, and the other
-    /// goes to its block (IPHONE-10.4).
+    /// The panes come side by side, or part. Coming together joined, the
+    /// pane that was on screen, which told the position last, leads, and
+    /// the other goes to its block (IPHONE-10.4).
     func setOn(_ on: Bool) {
         guard on != isOn else { return }
         isOn = on
-        if on {
+        if follows {
             follow(position)
         }
+    }
+
+    /// The chain parts the panes or joins them. Joined again, the editor
+    /// comes to the preview, as on the Mac: the two may have drifted far
+    /// apart, and the reader was reading there.
+    func setLinked(_ linked: Bool) {
+        guard linked != isLinked else { return }
+        isLinked = linked
+        guard follows, let here = previewPosition() else { return }
+        position = here
+        follow(here)
     }
 
     private func follow(_ sync: ScrollSync) {

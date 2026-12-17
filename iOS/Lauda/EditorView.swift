@@ -19,6 +19,9 @@ struct EditorView: UIViewRepresentable {
     /// its base (IPHONE-08, IPHONE-09).
     let keys: EditorKeys
     let showsKeyRow: Bool
+    /// Told whether the text has more than fits in the pane, which is when
+    /// the chain between the panes has something to part (IPHONE-10).
+    var onScrollable: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -45,6 +48,7 @@ struct EditorView: UIViewRepresentable {
         textView.smartInsertDeleteType = .no
         textView.isFindInteractionEnabled = true
 
+        textView.onScrollable = onScrollable
         let coordinator = context.coordinator
         coordinator.attach(textView, scrollingWith: link)
         coordinator.keys = keys
@@ -61,6 +65,7 @@ struct EditorView: UIViewRepresentable {
         coordinator.text = $text
         coordinator.isShown = isShown
         textView.isEditable = canWrite
+        textView.onScrollable = onScrollable
         if showsKeyRow != (textView.inputAccessoryView != nil) {
             textView.inputAccessoryView = showsKeyRow ? KeyRowAccessory(keys: keys) : nil
             textView.reloadInputViews()
@@ -230,13 +235,36 @@ struct EditorView: UIViewRepresentable {
 /// line.
 final class EditorTextView: UITextView {
     var onReflow: () -> Void = {}
+    /// Told when the text comes to have more than fits, or stops having it.
+    var onScrollable: (Bool) -> Void = { _ in }
     /// The width the text was last laid out for; nil before the first layout.
     private(set) var laidOutWidth: CGFloat?
+    private var toldScrollable: Bool?
+
+    override var contentSize: CGSize {
+        didSet { tellScrollable() }
+    }
+
+    override func adjustedContentInsetDidChange() {
+        super.adjustedContentInsetDidChange()
+        tellScrollable()
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        tellScrollable()
         guard bounds.width != laidOutWidth else { return }
         laidOutWidth = bounds.width
         onReflow()
+    }
+
+    /// Told on the next turn: the text changes size while SwiftUI updates
+    /// the editor, which must not change the screen's state in passing.
+    private func tellScrollable() {
+        let insets = adjustedContentInset
+        let scrollable = contentSize.height + insets.top + insets.bottom - bounds.height > 1
+        guard scrollable != toldScrollable else { return }
+        toldScrollable = scrollable
+        DispatchQueue.main.async { [onScrollable] in onScrollable(scrollable) }
     }
 }

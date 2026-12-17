@@ -107,4 +107,73 @@ struct ScrollLinkTests {
         #expect(moves.editor.isEmpty)
         #expect(!link.isOn)
     }
+
+    /// IPHONE-10.9: a document opens with the panes joined.
+    @Test func thePanesStartJoined() {
+        #expect(ScrollLink().isLinked)
+    }
+
+    /// IPHONE-10.7: parted by the chain, side by side, each pane scrolls on
+    /// its own.
+    @Test func partedNeitherPaneFollows() {
+        let (link, moves) = makeLink()
+        link.setOn(true)
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.publish(position(line: 14, from: .preview))
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+        #expect(!link.isLinked)
+    }
+
+    /// IPHONE-10.8: joined again, the editor comes to where the preview is,
+    /// and the preview stays.
+    @Test func joinedAgainTheEditorComesToThePreview() {
+        let (link, moves) = makeLink()
+        let page = position(line: 14, from: .preview)
+        link.previewPosition = { page }
+        link.setOn(true)
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.setLinked(true)
+        #expect(moves.editor == [page])
+        #expect(moves.preview.isEmpty)
+        #expect(link.position == page)
+    }
+
+    /// The chain is only between panes side by side: joined again with one
+    /// pane, nothing moves.
+    @Test func joinedAgainWithOnePaneNothingMoves() {
+        let (link, moves) = makeLink()
+        let page = position(line: 14, from: .preview)
+        link.previewPosition = { page }
+        link.setLinked(false)
+        link.setLinked(true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// IPHONE-10.4 only while joined: parted, coming side by side moves
+    /// neither pane.
+    @Test func partedComingSideBySideMovesNothing() {
+        let (link, moves) = makeLink()
+        link.setLinked(false)
+        link.publish(position(line: 66, from: .editor))
+        link.setOn(true)
+        #expect(moves.editor.isEmpty)
+        #expect(moves.preview.isEmpty)
+    }
+
+    /// IPHONE-05.3: parted, the outline still takes both panes to the
+    /// heading, and they stay parted.
+    @Test func partedAJumpTakesBothPanes() {
+        let (link, moves) = makeLink()
+        link.setOn(true)
+        link.setLinked(false)
+        let jump = ScrollSync.navigation(toLine: 66, lineCount: 120)
+        link.jump(jump)
+        #expect(moves.editor == [jump])
+        #expect(moves.preview == [jump])
+        #expect(!link.isLinked)
+    }
 }
